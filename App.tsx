@@ -1,12 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ImageBackground, Linking, Modal, Platform, Pressable, ScrollView, StatusBar,
+  Image, ImageBackground, Linking, Modal, Platform, Pressable, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import { useFonts } from 'expo-font';
-import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { GlassButton } from './src/components/GlassButton';
 import { LazyImage } from './src/components/LazyImage';
@@ -26,13 +23,6 @@ const navItems = [
 ];
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    BarlowBlackItalic: BarlowCondensed_900Black_Italic,
-    InterRegular: Inter_400Regular,
-    InterMedium: Inter_500Medium,
-    InterSemiBold: Inter_600SemiBold,
-    InterBold: Inter_700Bold,
-  });
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
@@ -51,6 +41,17 @@ export default function App() {
   const menuProgress = useSharedValue(0);
   const heroZoom = useSharedValue(1);
   const heroImageMotion = useAnimatedStyle(() => ({ transform: [{ scale: heroZoom.value }] }));
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const doc = (globalThis as any).document;
+    if (!doc || doc.querySelector('link[data-lustosao-font]')) return;
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap';
+    link.setAttribute('data-lustosao-font', 'true');
+    doc.head.appendChild(link);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setActiveSlide((current) => (current + 1) % HERO_IMAGES.length), 6200);
@@ -93,16 +94,13 @@ export default function App() {
     setFormSent(true);
   };
 
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: BLACK }} />;
-
   return (
     <View style={styles.app}>
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28 }]}>
           <Pressable onPress={() => goTo('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, início" style={styles.brandLockup}>
-            <View style={styles.logoMark}><FontAwesome name="car" size={18} color={BLACK} /></View>
-            <View><Text style={styles.brandName}>LUSTOSÃO</Text><Text style={styles.brandSub}>VEÍCULOS</Text></View>
+            <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
           </Pressable>
           {!compact ? (
             <View style={styles.navRow}>
@@ -191,7 +189,7 @@ export default function App() {
                 <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais um sonho realizado</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View><View style={styles.galleryExpand}><Feather name="maximize-2" size={17} color={WHITE} /></View>
               </Pressable>)}
             </View>
-            <Text style={styles.photoNotice}>Galeria ilustrativa · substitua pelas fotos reais das entregas da loja.</Text>
+            <Text style={styles.photoNotice}>Entrega registrada na Lustosão Veículos — mais um sonho realizado.</Text>
           </View>
         </View>
 
@@ -267,7 +265,7 @@ export default function App() {
         <View style={styles.footer}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={[styles.footerTop, { flexDirection: compact ? 'column' : 'row' }]}>
-              <View style={styles.footerBrand}><View style={styles.footerLogoRow}><View style={styles.logoMark}><FontAwesome name="car" size={18} color={BLACK} /></View><View><Text style={styles.brandName}>LUSTOSÃO</Text><Text style={styles.brandSub}>VEÍCULOS</Text></View></View><Text style={styles.footerTag}>Seu próximo carro começa aqui.</Text></View>
+              <View style={styles.footerBrand}><View style={styles.footerLogoRow}><View style={[styles.logoFrame, styles.footerLogoFrame]}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.footerLogo} accessibilityLabel="Logo Lustosão Veículos" /></View></View><Text style={styles.footerTag}>Seu próximo carro começa aqui.</Text></View>
               <View style={styles.footerLinks}><Text style={styles.footerHeading}>NAVEGUE</Text>{navItems.map((item) => <Pressable key={item.id} onPress={() => goTo(item.id)}><Text style={styles.footerLink}>{item.label}</Text></Pressable>)}</View>
               <View style={styles.footerLinks}><Text style={styles.footerHeading}>FALE COM A GENTE</Text><Pressable onPress={() => Linking.openURL(waLink('Olá!'))}><Text style={styles.footerLink}>{BUSINESS.phoneLabel}</Text></Pressable><Text style={styles.footerLink}>{BUSINESS.address}</Text><View style={styles.socials}><Pressable onPress={() => Linking.openURL(BUSINESS.instagram)} accessibilityLabel="Instagram Lustosão Veículos" style={styles.socialButton}><Feather name="instagram" size={17} color={YELLOW} /></Pressable><Pressable onPress={() => Linking.openURL(waLink('Olá!'))} accessibilityLabel="WhatsApp Lustosão Veículos" style={styles.socialButton}><FontAwesome name="whatsapp" size={17} color={YELLOW} /></Pressable></View></View>
             </View>
@@ -294,126 +292,128 @@ const styles = StyleSheet.create({
   app: { flex: 1, backgroundColor: BLACK },
   header: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(10,10,10,0.18)' },
   headerSolid: { backgroundColor: 'rgba(10,10,10,0.92)' },
-  headerInner: { height: 82, width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logoMark: { height: 38, width: 38, borderRadius: 13, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-8deg' }] },
-  brandName: { color: WHITE, fontFamily: 'BarlowBlackItalic', fontSize: 22, lineHeight: 21, letterSpacing: 0.3 },
-  brandSub: { color: YELLOW, fontFamily: 'InterBold', fontSize: 9, letterSpacing: 2.8, marginTop: 2 },
+  headerInner: { height: 88, width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brandLockup: { flexDirection: 'row', alignItems: 'center' },
+  logoFrame: { width: 184, height: 62, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 10, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },
+  headerLogo: { width: 166, height: 52 },
+  headerLogoCompact: { width: 136, height: 44 },
+  footerLogoFrame: { width: 174, height: 58 },
+  footerLogo: { width: 156, height: 48 },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 22 },
   navButton: { paddingVertical: 12 },
-  navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'InterMedium', fontSize: 13 },
+  navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13 },
   mobileHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   mobileWhats: { height: 39, width: 39, borderRadius: 20, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   hamburger: { height: 40, width: 40, alignItems: 'center', justifyContent: 'center' },
   mobilePanel: { paddingHorizontal: 22, paddingBottom: 22, paddingTop: 8, backgroundColor: 'rgba(10,10,10,0.98)', borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   mobileNavItem: { minHeight: 54, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.11)', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  mobileNavText: { color: WHITE, fontFamily: 'InterSemiBold', fontSize: 16 },
+  mobileNavText: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '600', fontSize: 16 },
   hero: { width: '100%', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#111111' },
   heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.44)' },
   heroContent: { width: '100%', alignSelf: 'center', flex: 1, justifyContent: 'center', paddingBottom: 42 },
-  heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
+  heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   eyebrowDash: { width: 30, height: 2, backgroundColor: YELLOW },
-  heroEyebrowText: { color: YELLOW, fontFamily: 'InterBold', fontSize: 11, letterSpacing: 2 },
-  heroTitle: { color: WHITE, fontFamily: 'BarlowBlackItalic', lineHeight: 0.97, letterSpacing: -1.1 },
+  heroEyebrowText: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
+  heroTitle: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', lineHeight: 0.97, letterSpacing: -1.1 },
   yellowText: { color: YELLOW },
-  heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'InterRegular', lineHeight: 26, marginTop: 18 },
-  heroActions: { gap: 13, marginTop: 28 },
+  heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi', fontWeight: '400', lineHeight: 26, marginTop: 16 },
+  heroActions: { gap: 13, marginTop: 24 },
   buttonArrow: { color: BLACK, fontWeight: '900' },
-  metricsRow: { gap: 0, marginTop: 42 },
+  metricsRow: { gap: 0, marginTop: 34 },
   metric: { paddingVertical: 2, paddingRight: 28, marginRight: 28, marginBottom: 9 },
   metricBorder: { borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.25)', paddingLeft: 28 },
-  metricValue: { color: WHITE, fontFamily: 'BarlowBlackItalic', fontSize: 27, lineHeight: 28 },
-  metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'InterRegular', fontSize: 11, marginTop: 2 },
+  metricValue: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 27, lineHeight: 28 },
+  metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 2 },
   heroBottom: { position: 'absolute', bottom: 30, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   slideDots: { flexDirection: 'row', gap: 8 },
   dot: { height: 4, width: 24, backgroundColor: 'rgba(255,255,255,0.4)', borderRadius: 99 },
   dotActive: { width: 42, backgroundColor: YELLOW },
   scrollHint: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  scrollHintText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'InterBold', fontSize: 9, letterSpacing: 1.6 },
+  scrollHintText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.6 },
   scrollLine: { width: 35, height: 1, backgroundColor: YELLOW },
-  section: { paddingVertical: 92 },
+  section: { paddingVertical: 84 },
   lightSection: { backgroundColor: '#F7F7F5' },
   darkSection: { backgroundColor: BLACK },
   container: { width: '100%', maxWidth, alignSelf: 'center' },
-  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 30, marginBottom: 32, flexWrap: 'wrap' },
-  kicker: { fontFamily: 'InterBold', color: '#9A7400', fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
-  sectionTitle: { color: BLACK, fontFamily: 'BarlowBlackItalic', lineHeight: 0.98, letterSpacing: -0.3 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 26, marginBottom: 28, flexWrap: 'wrap' },
+  kicker: { fontFamily: 'Satoshi', fontWeight: '700', color: '#9A7400', fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
+  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', lineHeight: 0.98, letterSpacing: -0.3 },
   whiteTitle: { color: WHITE },
-  sectionIntro: { color: '#626262', fontFamily: 'InterRegular', fontSize: 14, lineHeight: 23 },
+  sectionIntro: { color: '#626262', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 14, lineHeight: 23 },
   darkIntro: { color: 'rgba(255,255,255,0.67)' },
   filtersRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   filterChip: { borderRadius: 999, borderWidth: 1, borderColor: '#D4D4D4', paddingHorizontal: 15, paddingVertical: 9, backgroundColor: 'transparent' },
   filterActive: { backgroundColor: BLACK, borderColor: BLACK },
-  filterText: { color: '#565656', fontFamily: 'InterSemiBold', fontSize: 12 },
+  filterText: { color: '#565656', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 12 },
   filterTextActive: { color: WHITE },
-  sampleNote: { color: '#7A7A7A', fontFamily: 'InterRegular', fontSize: 11, marginLeft: 'auto' },
+  sampleNote: { color: '#7A7A7A', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginLeft: 'auto' },
   vehicleGrid: { gap: 18, alignItems: 'stretch', flexWrap: 'wrap' },
-  stockDisclaimer: { color: '#7B7B7B', fontFamily: 'InterRegular', fontSize: 11, marginTop: 16 },
+  stockDisclaimer: { color: '#7B7B7B', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 16 },
   galleryGrid: { gap: 16 },
   galleryTile: { borderRadius: 22, overflow: 'hidden', backgroundColor: '#242424', position: 'relative' },
   galleryImage: { width: '100%', height: '100%' },
   galleryShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
   galleryCaption: { position: 'absolute', left: 18, bottom: 18 },
-  galleryCaptionMain: { color: WHITE, fontFamily: 'BarlowBlackItalic', fontSize: 24 },
-  galleryCaptionSub: { color: YELLOW, fontFamily: 'InterBold', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
+  galleryCaptionMain: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 24 },
+  galleryCaptionSub: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
   galleryExpand: { position: 'absolute', top: 15, right: 15, height: 38, width: 38, borderRadius: 19, backgroundColor: 'rgba(10,10,10,0.5)', alignItems: 'center', justifyContent: 'center' },
-  photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'InterRegular', fontSize: 10, marginTop: 14 },
+  photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 10, marginTop: 14 },
   benefitGrid: { gap: 12, flexWrap: 'wrap' },
   benefitCard: { flex: 1, minHeight: 215, backgroundColor: WHITE, padding: 22, borderRadius: 20, borderWidth: 1, borderColor: '#ECECEC' },
   benefitIcon: { height: 44, width: 44, borderRadius: 15, backgroundColor: YELLOW, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  benefitTitle: { fontFamily: 'InterBold', fontSize: 15, color: BLACK, marginBottom: 9 },
-  benefitBody: { fontFamily: 'InterRegular', fontSize: 13, lineHeight: 21, color: '#666666' },
+  benefitTitle: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 15, color: BLACK, marginBottom: 9 },
+  benefitBody: { fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13, lineHeight: 21, color: '#666666' },
   aboutLayout: { flexDirection: 'row', alignItems: 'center', gap: 56 },
   aboutImageWrap: { borderRadius: 26, overflow: 'hidden', backgroundColor: '#252525', position: 'relative' },
   aboutImage: { width: '100%', height: '100%' },
   aboutImageTag: { position: 'absolute', left: 16, bottom: 16, borderRadius: 12, backgroundColor: YELLOW, paddingHorizontal: 14, paddingVertical: 9 },
-  aboutImageTagText: { color: BLACK, fontFamily: 'InterBold', fontSize: 9, letterSpacing: 1.4 },
+  aboutImageTagText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.4 },
   aboutTextCol: { flex: 1, paddingVertical: 20 },
   aboutPoints: { gap: 13, marginTop: 24 },
   aboutPoint: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  aboutPointText: { color: 'rgba(255,255,255,0.86)', fontFamily: 'InterMedium', fontSize: 13 },
+  aboutPointText: { color: 'rgba(255,255,255,0.86)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13 },
   testimonialSection: { backgroundColor: '#ECEBE7', paddingVertical: 84 },
   testimonialCard: { width: '100%', maxWidth: 730, padding: 30, marginTop: 26, borderRadius: 24, backgroundColor: WHITE, alignItems: 'center', borderWidth: 1, borderColor: '#E5E3DD' },
-  quoteMark: { color: YELLOW, fontFamily: 'BarlowBlackItalic', fontSize: 62, lineHeight: 60, marginBottom: 8 },
-  testimonialQuote: { color: BLACK, fontFamily: 'BarlowBlackItalic', textAlign: 'center', lineHeight: 1.1, maxWidth: 610 },
+  quoteMark: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 62, lineHeight: 60, marginBottom: 8 },
+  testimonialQuote: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', textAlign: 'center', lineHeight: 1.1, maxWidth: 610 },
   stars: { flexDirection: 'row', gap: 4, marginTop: 18 },
-  testimonialNote: { color: '#777777', fontFamily: 'InterRegular', fontSize: 11, marginTop: 10, textAlign: 'center' },
+  testimonialNote: { color: '#777777', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 10, textAlign: 'center' },
   testimonialControls: { flexDirection: 'row', alignItems: 'center', gap: 22, marginTop: 20 },
   testimonialArrow: { height: 40, width: 40, borderRadius: 20, backgroundColor: '#F2F2F2', alignItems: 'center', justifyContent: 'center' },
-  testimonialCount: { color: '#777777', fontFamily: 'InterBold', fontSize: 10, letterSpacing: 1.3 },
+  testimonialCount: { color: '#777777', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 10, letterSpacing: 1.3 },
   contactGrid: { gap: 24, alignItems: 'stretch' },
   contactCard: { backgroundColor: WHITE, borderRadius: 22, padding: 24, borderWidth: 1, borderColor: '#E6E6E6' },
-  contactHeading: { color: BLACK, fontFamily: 'BarlowBlackItalic', fontSize: 28 },
-  contactSub: { color: '#6C6C6C', fontFamily: 'InterRegular', fontSize: 12, marginTop: 5, marginBottom: 22 },
-  inputLabel: { color: '#2A2A2A', fontFamily: 'InterBold', fontSize: 11, marginBottom: 6, marginTop: 11 },
-  input: { minHeight: 46, borderRadius: 12, backgroundColor: '#F7F7F5', borderWidth: 1, borderColor: '#E7E7E4', paddingHorizontal: 13, color: BLACK, fontFamily: 'InterRegular', fontSize: 13 },
+  contactHeading: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 28 },
+  contactSub: { color: '#6C6C6C', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, marginTop: 5, marginBottom: 22 },
+  inputLabel: { color: '#2A2A2A', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 11, marginBottom: 6, marginTop: 11 },
+  input: { minHeight: 46, borderRadius: 12, backgroundColor: '#F7F7F5', borderWidth: 1, borderColor: '#E7E7E4', paddingHorizontal: 13, color: BLACK, fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13 },
   textArea: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top', marginBottom: 18 },
   contactInfo: { backgroundColor: YELLOW, borderRadius: 22, padding: 24, justifyContent: 'space-between' },
   infoLine: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 5 },
   infoIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: 'rgba(10,10,10,0.08)', alignItems: 'center', justifyContent: 'center' },
-  infoLabel: { fontFamily: 'InterBold', fontSize: 9, letterSpacing: 1.5, color: 'rgba(10,10,10,0.58)', marginBottom: 4 },
-  infoValue: { fontFamily: 'InterBold', fontSize: 14, color: BLACK, marginTop: 2 },
-  infoSmall: { fontFamily: 'InterRegular', fontSize: 11, color: 'rgba(10,10,10,0.62)', marginTop: 4 },
+  infoLabel: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.5, color: 'rgba(10,10,10,0.58)', marginBottom: 4 },
+  infoValue: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14, color: BLACK, marginTop: 2 },
+  infoSmall: { fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, color: 'rgba(10,10,10,0.62)', marginTop: 4 },
   infoDivider: { height: 1, backgroundColor: 'rgba(10,10,10,0.15)', marginVertical: 17 },
   mapCard: { height: 155, borderRadius: 17, overflow: 'hidden', backgroundColor: '#D9D4C0', alignItems: 'center', justifyContent: 'center', position: 'relative', marginTop: 17 },
   mapPattern: { ...StyleSheet.absoluteFillObject, opacity: 0.75, backgroundColor: '#E4E0D0' },
   mapPin: { height: 48, width: 48, borderRadius: 24, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: 'rgba(255,255,255,0.75)' },
   mapPill: { position: 'absolute', bottom: 11, right: 11, flexDirection: 'row', gap: 7, alignItems: 'center', backgroundColor: WHITE, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  mapPillText: { color: BLACK, fontFamily: 'InterBold', fontSize: 8, letterSpacing: 0.8 },
+  mapPillText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 8, letterSpacing: 0.8 },
   footer: { backgroundColor: BLACK, paddingTop: 60, paddingBottom: 24 },
   footerTop: { gap: 48, justifyContent: 'space-between' },
   footerBrand: { minWidth: 230 },
   footerLogoRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  footerTag: { color: 'rgba(255,255,255,0.56)', fontFamily: 'InterRegular', fontSize: 12, marginTop: 16 },
+  footerTag: { color: 'rgba(255,255,255,0.56)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, marginTop: 16 },
   footerLinks: { gap: 11, maxWidth: 300 },
-  footerHeading: { color: YELLOW, fontFamily: 'InterBold', fontSize: 10, letterSpacing: 1.6, marginBottom: 3 },
-  footerLink: { color: 'rgba(255,255,255,0.76)', fontFamily: 'InterRegular', fontSize: 12, lineHeight: 19 },
+  footerHeading: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 10, letterSpacing: 1.6, marginBottom: 3 },
+  footerLink: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, lineHeight: 19 },
   socials: { flexDirection: 'row', gap: 9, marginTop: 6 },
   socialButton: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: 'rgba(255,193,7,0.45)', alignItems: 'center', justifyContent: 'center' },
   footerRule: { height: 1, backgroundColor: 'rgba(255,255,255,0.14)', marginTop: 44, marginBottom: 17 },
   footerBottom: { justifyContent: 'space-between', gap: 10 },
-  copyright: { color: 'rgba(255,255,255,0.48)', fontFamily: 'InterRegular', fontSize: 10 },
-  footerCity: { color: YELLOW, fontFamily: 'InterBold', fontSize: 9, letterSpacing: 1.3 },
+  copyright: { color: 'rgba(255,255,255,0.48)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 10 },
+  footerCity: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.3 },
   floatingWhats: { position: 'absolute', zIndex: 18, width: 56, height: 56, borderRadius: 28, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.82)', shadowColor: YELLOW, shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 }, elevation: 9 },
   lightbox: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center' },
   lightboxImage: { borderRadius: 16 },
