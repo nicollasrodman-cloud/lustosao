@@ -23,10 +23,9 @@ export function VehicleCard({ vehicle, onInterest }: { vehicle: Vehicle; onInter
           <View style={styles.meta}><Feather name="calendar" size={14} color="#6A6A6A" /><Text style={styles.metaText}>{vehicle.year}</Text></View>
           <View style={styles.meta}><Feather name="activity" size={14} color="#6A6A6A" /><Text style={styles.metaText}>{vehicle.km}</Text></View>
         </View>
-        <View style={styles.rule} />
         <View style={styles.priceRow}><Text style={styles.priceLabel}>A partir de</Text><Text style={styles.price}>{vehicle.price}</Text></View>
         <GlassButton compact onPress={() => onInterest(vehicle)} accessibilityLabel={`Tenho interesse no ${vehicle.model}`} style={styles.button}>
-          Tenho interesse <Text style={{ fontWeight: '900' }}>↗</Text>
+          Tenho interesse
         </GlassButton>
       </View>
     </View>
@@ -34,7 +33,7 @@ export function VehicleCard({ vehicle, onInterest }: { vehicle: Vehicle; onInter
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: '#ECECEC', flex: 1, minWidth: 260, maxWidth: 400 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 22, overflow: 'hidden', flex: 1, minWidth: 260, maxWidth: 400 },
   photoWrap: { height: 220, backgroundColor: '#E5E5E5' },
   photo: { width: '100%', height: '100%' },
   badge: { position: 'absolute', top: 14, left: 14, backgroundColor: '#FFC107', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
@@ -47,7 +46,6 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 13 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metaText: { color: '#555555', fontSize: 12 },
-  rule: { height: 1, backgroundColor: '#ECECEC', marginVertical: 15 },
   priceRow: { gap: 3, marginBottom: 15 },
   priceLabel: { color: '#777777', fontSize: 11 },
   price: { color: '#111111', fontSize: 23, fontWeight: '900' },
