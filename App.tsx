@@ -203,7 +203,7 @@ export default function App() {
         <View onLayout={(e) => setPosition('sobre', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection]}>
           <View style={[styles.container, styles.aboutLayout, { paddingHorizontal: compact ? 20 : 30, flexDirection: compact ? 'column' : 'row' }]}>
             <View style={[styles.aboutImageWrap, { height: compact ? 310 : 480, width: compact ? '100%' : '48%' }]}>
-              <LazyImage source={{ uri: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85' }} style={styles.aboutImage} resizeMode="cover" accessibilityLabel="Automóvel em destaque; substituir pela fachada real da loja" />
+              <LazyImage source={{ uri: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Fiat_Argo_1.3_Drive_(facelift,_Brazil).jpg?width=1200' }} style={styles.aboutImage} resizeMode="cover" accessibilityLabel="Fiat Argo Drive, modelo popular em destaque" />
               <View style={styles.aboutImageTag}><Text style={styles.aboutImageTagText}>LUSTOSÃO VEÍCULOS</Text></View>
             </View>
             <View style={styles.aboutTextCol}>
