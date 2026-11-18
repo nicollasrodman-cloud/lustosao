@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Lustosão Veículos",
+    "slug": "lustosao-veiculos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "lustosaoveiculos",
+    "splash": {
+      "backgroundColor": "#0A0A0A"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#0A0A0A" } },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Lustosão Veículos",
+      "shortName": "Lustosão",
+      "description": "Seu próximo carro começa aqui. Veículos selecionados, procedência e atendimento de confiança em Marabá, Pará.",
+      "themeColor": "#0A0A0A",
+      "favicon": "./public/favicon.svg"
+    }
+  }
+}
