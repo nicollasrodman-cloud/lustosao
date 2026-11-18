@@ -11,6 +11,7 @@ export const VEHICLES = [
   {
     id: 'fiat-argo-drive',
     brand: 'Fiat',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/FIAT_logo_(2020).svg?width=180',
     model: 'Argo Drive 1.0',
     year: '2023/2024',
     km: '35.000 km',
@@ -22,6 +23,7 @@ export const VEHICLES = [
   {
     id: 'chevrolet-onix-lt',
     brand: 'Chevrolet',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chevrolet-logo.svg?width=180',
     model: 'Onix LT 1.0',
     year: '2022/2023',
     km: '42.000 km',
@@ -33,6 +35,7 @@ export const VEHICLES = [
   {
     id: 'hyundai-hb20-comfort',
     brand: 'Hyundai',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hyundai_logo.svg?width=180',
     model: 'HB20 Comfort 1.0',
     year: '2021/2022',
     km: '48.000 km',
@@ -44,6 +47,7 @@ export const VEHICLES = [
   {
     id: 'volkswagen-polo-track',
     brand: 'Volkswagen',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Volkswagen_logo_2019.svg?width=180',
     model: 'Polo Track 1.0',
     year: '2023/2024',
     km: '29.000 km',
@@ -55,6 +59,7 @@ export const VEHICLES = [
   {
     id: 'toyota-corolla-xei',
     brand: 'Toyota',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_Logo.svg?width=180',
     model: 'Corolla XEi 2.0',
     year: '2021/2022',
     km: '52.000 km',
@@ -66,6 +71,7 @@ export const VEHICLES = [
   {
     id: 'jeep-renegade-sport',
     brand: 'Jeep',
+    brandLogo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jeepnewlogo.svg?width=180',
     model: 'Renegade Sport 1.8',
     year: '2021/2021',
     km: '48.000 km',
