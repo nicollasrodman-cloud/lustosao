@@ -33,14 +33,17 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
 
   const isPrimary = variant === 'primary';
   const isDark = variant === 'dark';
-  const glassColor = isPrimary ? 'rgba(255, 193, 7, 0.24)' : isDark ? 'rgba(10, 10, 10, 0.56)' : 'rgba(255, 255, 255, 0.14)';
+  const glassColor = isPrimary ? 'rgba(255, 193, 7, 0.96)' : isDark ? 'rgba(10, 10, 10, 0.82)' : 'rgba(10, 10, 10, 0.62)';
   const textColor = isPrimary ? '#0A0A0A' : '#FFFFFF';
+  const buttonBorder = isPrimary ? 'rgba(255, 224, 130, 0.96)' : isDark ? 'rgba(255, 193, 7, 0.64)' : 'rgba(255, 255, 255, 0.96)';
 
   const background: ViewStyle = {
     minHeight: compact ? 44 : 52,
     paddingHorizontal: compact ? 18 : 24,
     borderRadius: 999,
     backgroundColor: glassColor,
+    borderWidth: 1,
+    borderColor: buttonBorder,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -52,7 +55,7 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
   return (
     <Animated.View
       onLayout={(event) => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}
-      style={[{ borderRadius: 999, shadowColor: '#FFC107', shadowOpacity: isPrimary ? 0.24 : 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: isPrimary ? 6 : 1 }, motionStyle, style]}
+      style={[{ borderRadius: 999, shadowColor: '#FFC107', shadowOpacity: isPrimary ? 0.38 : 0.22, shadowRadius: isPrimary ? 20 : 14, shadowOffset: { width: 0, height: 6 }, elevation: isPrimary ? 8 : 3 }, motionStyle, style]}
     >
       <Pressable
         accessibilityRole="button"
@@ -77,7 +80,7 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
       >
         {Platform.OS === 'ios' ? (
           <GlassView glassEffectStyle="regular" tintColor={glassColor as any} style={[background, webBlur]}>
-            <Text style={[{ color: textColor, fontWeight: '800', fontSize: 14, letterSpacing: 0.1 }, textStyle]}>{children}</Text>
+            <Text style={[{ color: textColor, fontWeight: '800', fontSize: 14, letterSpacing: 0.15 }, textStyle]}>{children}</Text>
           </GlassView>
         ) : (
           <View style={[background, webBlur]}>
