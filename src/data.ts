@@ -1,8 +1,8 @@
 export const BUSINESS = {
   whatsapp: '5594991320060',
   phoneLabel: '(94) 99132-0060',
-  address: 'BR-230, Jardim Vitória · Marabá, PA',
-  mapQuery: 'Lustosa Vidal Veículos, BR-230, Jardim Vitória, Marabá, PA',
+  address: 'O Posto Lustosão, após o aeroporto, 500 m após a entrada · BR-230, R. do Aeroporto, Jardim Vitória, Marabá - PA, 68501-660',
+  mapQuery: 'O Posto Lustosão, BR-230, Rua do Aeroporto, Jardim Vitória, Marabá - PA, 68501-660',
   hours: ['Segunda a sexta · 08h às 18h', 'Sábado · 08h às 12h'],
   instagram: 'https://www.instagram.com/lustosao_veiculos/',
 };
