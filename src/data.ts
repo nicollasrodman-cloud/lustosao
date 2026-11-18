@@ -45,16 +45,8 @@ export const VEHICLES = [
 
 export const DELIVERY_IMAGES = [
   {
-    uri: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Veículo em destaque na loja',
-  },
-  {
-    uri: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Carro esportivo em um cenário ao ar livre',
-  },
-  {
-    uri: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=85',
-    alt: 'Automóvel pronto para uma nova jornada',
+    uri: '/images/entrega-lustosao.png',
+    alt: 'Família recebe um veículo com laço vermelho na Lustosão Veículos',
   },
 ];
 
