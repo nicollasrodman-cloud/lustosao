@@ -18,8 +18,7 @@
       "name": "Lustosão Veículos",
       "shortName": "Lustosão",
       "description": "Seu próximo carro começa aqui. Veículos selecionados, procedência e atendimento de confiança em Marabá, Pará.",
-      "themeColor": "#0A0A0A",
-      "favicon": "./public/favicon.svg"
+      "themeColor": "#0A0A0A"
     }
   }
 }
