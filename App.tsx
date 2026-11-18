@@ -134,7 +134,7 @@ export default function App() {
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><View style={styles.eyebrowDash} /><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
-              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 54 : 82, maxWidth: compact ? 600 : 800 }]}>
+              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 46 : 70, lineHeight: compact ? 54 : 78, maxWidth: compact ? 600 : 800 }]}>
                 Seu próximo <Text style={styles.yellowText}>carro</Text>{'\n'}começa aqui.
               </Animated.Text>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540 }]}>
@@ -158,7 +158,7 @@ export default function App() {
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500)} style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56 }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
+              <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56, lineHeight: compact ? 48 : 64 }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370 }]}>Opções para diferentes estilos de vida e caminhos. Fale com a equipe para confirmar disponibilidade.</Text>
             </Animated.View>
             <View style={styles.filtersRow}>
@@ -196,7 +196,7 @@ export default function App() {
         <View style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <Text style={styles.kicker}>SEU PRÓXIMO CARRO, COM TRANQUILIDADE</Text>
-            <Text style={[styles.sectionTitle, { fontSize: compact ? 39 : 54, marginBottom: 28 }]}>Por que escolher a <Text style={styles.yellowText}>Lustosão?</Text></Text>
+            <Text style={[styles.sectionTitle, { fontSize: compact ? 39 : 54, lineHeight: compact ? 47 : 62, marginBottom: 28 }]}>Por que escolher a <Text style={styles.yellowText}>Lustosão?</Text></Text>
             <View style={[styles.benefitGrid, { flexDirection: compact ? 'column' : 'row' }]}>
               {BENEFITS.map((benefit, index) => <Animated.View key={benefit.title} entering={reduceMotion ? undefined : FadeInDown.delay(index * 85)} style={[styles.benefitCard, { minWidth: compact ? '100%' : 210 }]}>
                 <View style={styles.benefitIcon}><Feather name={benefit.icon as any} size={21} color={BLACK} /></View>
@@ -214,7 +214,7 @@ export default function App() {
             </View>
             <View style={styles.aboutTextCol}>
               <Text style={styles.kicker}>SOBRE A LOJA</Text>
-              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
+              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58, lineHeight: compact ? 50 : 66 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>A Lustosão Veículos ajuda você a encontrar um carro que combina com a sua rotina e com os seus planos. Atendimento próximo, opções selecionadas e clareza do primeiro contato até a entrega.</Text>
               <View style={styles.aboutPoints}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
               <GlassButton variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja <Text style={styles.buttonArrow}>↗</Text></GlassButton>
@@ -225,7 +225,7 @@ export default function App() {
         <View style={[styles.section, styles.testimonialSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }]}>
             <Text style={[styles.kicker, { textAlign: 'center' }]}>A SUA PRÓXIMA HISTÓRIA</Text>
-            <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, textAlign: 'center' }]}>Histórias de quem <Text style={styles.yellowText}>confia</Text></Text>
+            <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, lineHeight: compact ? 48 : 62, textAlign: 'center' }]}>Histórias de quem <Text style={styles.yellowText}>confia</Text></Text>
             <View style={styles.testimonialCard}>
               <Text style={styles.quoteMark}>“</Text>
               <Text style={[styles.testimonialQuote, { fontSize: compact ? 21 : 27 }]}>{['Em breve, relatos reais de clientes que encontraram seu próximo carro na Lustosão.', 'Cada entrega começa com uma conversa. A próxima pode ser a sua.', 'Quer compartilhar sua experiência? Fale com a nossa equipe.'][testimonial]}</Text>
@@ -239,7 +239,7 @@ export default function App() {
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>FALE COM A LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56 }]}>Vamos conversar?</Text></View>
+              <View><Text style={styles.kicker}>FALE COM A LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64 }]}>Vamos conversar?</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: 350 }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
             <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   eyebrowDash: { width: 30, height: 2, backgroundColor: YELLOW },
   heroEyebrowText: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
-  heroTitle: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', lineHeight: 0.97, letterSpacing: -1.1 },
+  heroTitle: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
   yellowText: { color: YELLOW },
   heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi', fontWeight: '400', lineHeight: 26, marginTop: 16 },
   heroActions: { gap: 13, marginTop: 24 },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   container: { width: '100%', maxWidth, alignSelf: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 26, marginBottom: 28, flexWrap: 'wrap' },
   kicker: { fontFamily: 'Satoshi', fontWeight: '700', color: '#9A7400', fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
-  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', lineHeight: 0.98, letterSpacing: -0.3 },
+  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
   whiteTitle: { color: WHITE },
   sectionIntro: { color: '#626262', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 14, lineHeight: 23 },
   darkIntro: { color: 'rgba(255,255,255,0.67)' },
