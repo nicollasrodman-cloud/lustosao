@@ -1,11 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from './GlassButton';
 import { LazyImage } from './LazyImage';
 
 type Vehicle = {
-  id: string; brand: string; model: string; year: string; km: string; price: string; type: string; image: string; alt: string;
+  id: string; brand: string; brandLogo: string; model: string; year: string; km: string; price: string; type: string; image: string; alt: string;
 };
 
 export function VehicleCard({ vehicle, onInterest }: { vehicle: Vehicle; onInterest: (vehicle: Vehicle) => void }) {
@@ -17,7 +17,7 @@ export function VehicleCard({ vehicle, onInterest }: { vehicle: Vehicle; onInter
         <View style={styles.typeBadge}><Text style={styles.typeText}>{vehicle.type}</Text></View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.brand}>{vehicle.brand}</Text>
+        <View style={styles.brandRow}><Text style={styles.brand}>{vehicle.brand}</Text><Image source={{ uri: vehicle.brandLogo }} style={styles.brandLogo} resizeMode="contain" accessibilityLabel={`Logo ${vehicle.brand}`} /></View>
         <Text style={styles.model}>{vehicle.model}</Text>
         <View style={styles.metaRow}>
           <View style={styles.meta}><Feather name="calendar" size={14} color="#6A6A6A" /><Text style={styles.metaText}>{vehicle.year}</Text></View>
@@ -41,6 +41,8 @@ const styles = StyleSheet.create({
   typeBadge: { position: 'absolute', right: 14, bottom: 14, backgroundColor: 'rgba(10,10,10,0.76)', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
   typeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   body: { padding: 19 },
+  brandRow: { minHeight: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brandLogo: { width: 62, height: 28 },
   brand: { color: '#8A8A8A', fontSize: 11, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
   model: { color: '#111111', fontSize: 20, fontWeight: '900', marginTop: 3 },
   metaRow: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 13 },
