@@ -40,8 +40,6 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
     minHeight: compact ? 44 : 52,
     paddingHorizontal: compact ? 18 : 24,
     borderRadius: 999,
-    borderWidth: isPrimary ? 0 : 1,
-    borderColor: isPrimary ? 'transparent' : 'rgba(255,255,255,0.35)',
     backgroundColor: glassColor,
     overflow: 'hidden',
     alignItems: 'center',
