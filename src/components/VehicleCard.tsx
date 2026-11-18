@@ -1,0 +1,55 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { GlassButton } from './GlassButton';
+import { LazyImage } from './LazyImage';
+
+type Vehicle = {
+  id: string; brand: string; model: string; year: string; km: string; price: string; type: string; image: string; alt: string;
+};
+
+export function VehicleCard({ vehicle, onInterest }: { vehicle: Vehicle; onInterest: (vehicle: Vehicle) => void }) {
+  return (
+    <View style={styles.card}>
+      <View style={styles.photoWrap}>
+        <LazyImage source={{ uri: vehicle.image }} accessibilityLabel={vehicle.alt} style={styles.photo} resizeMode="cover" />
+        <View style={styles.badge}><Text style={styles.badgeText}>EXEMPLO</Text></View>
+        <View style={styles.typeBadge}><Text style={styles.typeText}>{vehicle.type}</Text></View>
+      </View>
+      <View style={styles.body}>
+        <Text style={styles.brand}>{vehicle.brand}</Text>
+        <Text style={styles.model}>{vehicle.model}</Text>
+        <View style={styles.metaRow}>
+          <View style={styles.meta}><Feather name="calendar" size={14} color="#6A6A6A" /><Text style={styles.metaText}>{vehicle.year}</Text></View>
+          <View style={styles.meta}><Feather name="activity" size={14} color="#6A6A6A" /><Text style={styles.metaText}>{vehicle.km}</Text></View>
+        </View>
+        <View style={styles.rule} />
+        <View style={styles.priceRow}><Text style={styles.priceLabel}>A partir de</Text><Text style={styles.price}>{vehicle.price}</Text></View>
+        <GlassButton compact onPress={() => onInterest(vehicle)} accessibilityLabel={`Tenho interesse no ${vehicle.model}`} style={styles.button}>
+          Tenho interesse <Text style={{ fontWeight: '900' }}>↗</Text>
+        </GlassButton>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: '#FFFFFF', borderRadius: 22, overflow: 'hidden', borderWidth: 1, borderColor: '#ECECEC', flex: 1, minWidth: 260, maxWidth: 400 },
+  photoWrap: { height: 220, backgroundColor: '#E5E5E5' },
+  photo: { width: '100%', height: '100%' },
+  badge: { position: 'absolute', top: 14, left: 14, backgroundColor: '#FFC107', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  badgeText: { color: '#111111', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  typeBadge: { position: 'absolute', right: 14, bottom: 14, backgroundColor: 'rgba(10,10,10,0.76)', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
+  typeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  body: { padding: 19 },
+  brand: { color: '#8A8A8A', fontSize: 11, fontWeight: '800', letterSpacing: 1.1, textTransform: 'uppercase' },
+  model: { color: '#111111', fontSize: 20, fontWeight: '900', marginTop: 3 },
+  metaRow: { flexDirection: 'row', gap: 14, flexWrap: 'wrap', marginTop: 13 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  metaText: { color: '#555555', fontSize: 12 },
+  rule: { height: 1, backgroundColor: '#ECECEC', marginVertical: 15 },
+  priceRow: { gap: 3, marginBottom: 15 },
+  priceLabel: { color: '#777777', fontSize: 11 },
+  price: { color: '#111111', fontSize: 23, fontWeight: '900' },
+  button: { width: '100%' },
+});
