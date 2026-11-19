@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="190" viewBox="0 0 600 190" role="img" aria-labelledby="title desc">
+  <title id="title">Mix Lustosão Supermercado</title>
+  <desc id="desc">Logo Mix Lustosão Supermercado</desc>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="900">
+    <text x="8" y="76" fill="#FFC107" font-size="66" letter-spacing="4">MIX</text>
+    <text x="8" y="148" fill="#FFFFFF" font-size="66" letter-spacing="-2">LUSTOSÃO</text>
+    <text x="365" y="148" fill="#FFC107" font-size="20" letter-spacing="3">SUPERMERCADO</text>
+  </g>
+</svg>
