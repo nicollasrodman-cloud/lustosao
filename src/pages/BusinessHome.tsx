@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
@@ -16,12 +16,13 @@ function visit(path: string) {
 export function BusinessHome() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
+  useEffect(() => { if (Platform.OS !== 'web' || typeof document === 'undefined' || document.querySelector('link[data-lustosao-font]')) return; const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap'; link.setAttribute('data-lustosao-font', 'true'); document.head.appendChild(link); }, []);
   return (
     <View style={styles.page}>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
         <View style={styles.shade} />
         <View style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
-          <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão" />
+          <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
             <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
             <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>

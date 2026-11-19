@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
@@ -22,12 +22,13 @@ function visit(path: string) {
 export function SupermarketPage() {
   const { width } = useWindowDimensions();
   const compact = width < 760;
+  useEffect(() => { if (Platform.OS !== 'web' || typeof document === 'undefined' || document.querySelector('link[data-lustosao-font]')) return; const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap'; link.setAttribute('data-lustosao-font', 'true'); document.head.appendChild(link); }, []);
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { height: compact ? 580 : 680 }]} imageStyle={styles.heroPhoto}>
         <View style={styles.shade} />
         <View style={[styles.header, { paddingHorizontal: compact ? 18 : 48 }]}>
-          <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão" /></Pressable>
+          <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
           <View style={styles.nav}>
             {!compact ? <Pressable onPress={() => visit('/veiculos')}><Text style={styles.navText}>Veículos</Text></Pressable> : null}
             <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.whats}><Feather name="phone" size={15} color={BLACK} /><Text style={styles.whatsText}>Falar com a loja</Text></Pressable>
@@ -68,7 +69,7 @@ export function SupermarketPage() {
         </View>
       </View>
       <View style={styles.footer}>
-        <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.footerLogo} accessibilityLabel="Lustosão" /></Pressable>
+        <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.footerLogo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
         <Pressable onPress={() => visit('/veiculos')}><Text style={styles.footerLink}>Lustosão Veículos</Text></Pressable>
         <Text style={styles.copyright}>© Lustosão · Marabá, Pará</Text>
       </View>
