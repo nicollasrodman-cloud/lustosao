@@ -25,7 +25,7 @@ export function BusinessHome() {
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
             <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
-            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable></View>
+            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></View>
           </View> : null}
         </View>
         <View style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
