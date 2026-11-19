@@ -34,14 +34,12 @@ export function BusinessHome() {
           <Text style={styles.description}>Escolha como quer viver a experiência Lustosão: encontre seu próximo carro ou conheça o supermercado da nossa família.</Text>
           <View style={[styles.options, compact ? styles.optionsCompact : null]}>
             <View style={[styles.option, compact ? styles.optionCompact : null]}>
-              <View style={styles.optionIcon}><Feather name="truck" size={24} color={YELLOW} /></View>
-              <Text style={styles.optionTitle}>Lustosão Veículos</Text>
+              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.vehicleLogo} accessibilityLabel="Logo Lustosão Veículos" /></View>
               <Text style={styles.optionDescription}>Carros populares, atendimento próximo e opções para você encontrar seu próximo veículo.</Text>
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
             </View>
             <View style={[styles.option, compact ? styles.optionCompact : null]}>
-              <View style={styles.optionIcon}><Feather name="shopping-cart" size={24} color={YELLOW} /></View>
-              <Text style={styles.optionTitle}>Mix Lustosão Supermercado</Text>
+              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-mix-lustosao.svg' }} resizeMode="contain" style={styles.marketLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
               <Text style={styles.optionDescription}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
               <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
             </View>
@@ -75,8 +73,9 @@ const styles = StyleSheet.create({
   optionsCompact: { flexDirection: 'column', gap: 12, marginTop: 26 },
   option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.74)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   optionCompact: { padding: 20, borderRadius: 18 },
-  optionIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,193,7,0.13)', alignItems: 'center', justifyContent: 'center', marginBottom: 17 },
-  optionTitle: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 20, lineHeight: 26 },
+  optionLogo: { width: '100%', height: 76, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
+  vehicleLogo: { width: 228, height: 76 },
+  marketLogo: { width: 224, height: 76 },
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
   action: { width: '100%', marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
