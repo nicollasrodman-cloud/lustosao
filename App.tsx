@@ -136,8 +136,7 @@ function VehiclesPage() {
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 46 : 70, lineHeight: compact ? 54 : 78, maxWidth: compact ? 600 : 800 }]}>
-                Seu próximo <Text style={styles.yellowText}>carro</Text>{'
-'}começa aqui.
+                Seu próximo <Text style={styles.yellowText}>carro</Text>{'\n'}começa aqui.
               </Animated.Text>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540 }]}>
                 Confiança, procedência e condições facilitadas para você dirigir a próxima conquista.
