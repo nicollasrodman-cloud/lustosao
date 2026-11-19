@@ -17,7 +17,7 @@ export const VEHICLES = [
     km: '35.000 km',
     price: 'R$ 76.900',
     type: 'Hatch',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Fiat_Argo_1.3_Drive_(facelift,_Brazil).jpg?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Fiat_Argo_1.3_Drive_(facelift,_Brazil).jpg?width=2200',
     alt: 'Fiat Argo Drive 2023, hatch compacto fotografado de frente',
   },
   {
@@ -29,7 +29,7 @@ export const VEHICLES = [
     km: '42.000 km',
     price: 'R$ 78.900',
     type: 'Hatch',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chevrolet_Onix_1.0T_Premier_2023.jpg?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Chevrolet_Onix_1.0T_Premier_2023.jpg?width=2200',
     alt: 'Chevrolet Onix 2023, hatch compacto fotografado de frente',
   },
   {
@@ -41,7 +41,7 @@ export const VEHICLES = [
     km: '48.000 km',
     price: 'R$ 69.900',
     type: 'Hatch',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Hyundai_HB20_1.0_T-GDi_Platinum_Plus_(Brazil)_front_view_02.png?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Hyundai_HB20_1.0_T-GDi_Platinum_Plus_(Brazil)_front_view_02.png?width=2200',
     alt: 'Hyundai HB20 2023, hatch compacto fotografado de frente',
   },
   {
@@ -53,7 +53,7 @@ export const VEHICLES = [
     km: '29.000 km',
     price: 'R$ 84.900',
     type: 'Hatch',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Volkswagen_Polo_1.6_Track,_1st_edition.jpg?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2023_Volkswagen_Polo_1.6_Track,_1st_edition.jpg?width=2200',
     alt: 'Volkswagen Polo Track 2023, hatch compacto fotografado de frente',
   },
   {
@@ -65,7 +65,7 @@ export const VEHICLES = [
     km: '52.000 km',
     price: 'R$ 126.900',
     type: 'Sedã',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_Corolla_2.0_XEi_2022.jpg?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_Corolla_2.0_XEi_2022.jpg?width=2200',
     alt: 'Toyota Corolla XEi 2022, sedã fotografado de frente',
   },
   {
@@ -77,7 +77,7 @@ export const VEHICLES = [
     km: '48.000 km',
     price: 'R$ 99.900',
     type: 'SUV',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2022_Jeep_Renegade.jpg?width=1100',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/2022_Jeep_Renegade.jpg?width=2200',
     alt: 'Jeep Renegade 2022, SUV fotografado de frente',
   },
 ];
