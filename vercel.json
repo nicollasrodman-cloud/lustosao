@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/veiculos",
+      "destination": "/"
+    },
+    {
+      "source": "/supermercado",
+      "destination": "/"
+    }
+  ]
+}

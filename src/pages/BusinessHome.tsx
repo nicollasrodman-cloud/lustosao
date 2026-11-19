@@ -1,0 +1,87 @@
+import React from 'react';
+import { Image, ImageBackground, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { GlassButton } from '../components/GlassButton';
+
+const BLACK = '#0A0A0A';
+const YELLOW = '#FFC107';
+const WHATSAPP = 'https://wa.me/5594991320060?text=Olá! Gostaria de falar com a equipe Lustosão.';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=O+Posto+Lustosão%2C+BR-230%2C+Rua+do+Aeroporto%2C+Jardim+Vitória%2C+Marabá+-+PA';
+
+function visit(path: string) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path);
+  else Linking.openURL(path);
+}
+
+export function BusinessHome() {
+  const { width, height } = useWindowDimensions();
+  const compact = width < 760;
+  return (
+    <View style={styles.page}>
+      <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
+        <View style={styles.shade} />
+        <View style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
+          <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão" />
+          {!compact ? <View style={styles.headerLinks}>
+            <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
+            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>
+          </View> : null}
+        </View>
+        <View style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
+          <Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text>
+          <Text style={[styles.title, compact ? styles.titleCompact : null]}>Lustosão.{ '\n' }Tudo mais perto de você.</Text>
+          <Text style={styles.description}>Escolha como quer viver a experiência Lustosão: encontre seu próximo carro ou conheça o supermercado da nossa família.</Text>
+          <View style={[styles.options, compact ? styles.optionsCompact : null]}>
+            <Pressable onPress={() => visit('/veiculos')} style={[styles.option, compact ? styles.optionCompact : null]}>
+              <View style={styles.optionIcon}><Feather name="truck" size={24} color={YELLOW} /></View>
+              <Text style={styles.optionTitle}>Lustosão Veículos</Text>
+              <Text style={styles.optionDescription}>Carros populares, atendimento próximo e opções para você encontrar seu próximo veículo.</Text>
+              <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action}>Conhecer a loja</GlassButton>
+            </Pressable>
+            <Pressable onPress={() => visit('/supermercado')} style={[styles.option, compact ? styles.optionCompact : null]}>
+              <View style={styles.optionIcon}><Feather name="shopping-cart" size={24} color={YELLOW} /></View>
+              <Text style={styles.optionTitle}>Mix Lustosão Supermercado</Text>
+              <Text style={styles.optionDescription}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
+              <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action}>Conhecer o supermercado</GlassButton>
+            </Pressable>
+          </View>
+          <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.address}>
+            <Feather name="map-pin" size={16} color={YELLOW} />
+            <Text style={styles.addressText}>BR-230 · Jardim Vitória · Marabá, PA</Text>
+          </Pressable>
+        </View>
+        <View style={styles.bottom}><Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text><Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contact}><Feather name="phone" size={15} color={YELLOW} /><Text style={styles.contactText}>Fale com a nossa equipe</Text></Pressable></View>
+      </ImageBackground>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: BLACK },
+  hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden' },
+  photo: { opacity: 0.92 },
+  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(5,7,9,0.62)' },
+  header: { width: '100%', minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.42)' },
+  logo: { width: 174, height: 62 },
+  headerLinks: { flexDirection: 'row', alignItems: 'center', gap: 30 },
+  headerLink: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14 },
+  content: { width: '100%', alignItems: 'flex-start', paddingBottom: 54 },
+  eyebrow: { color: YELLOW, fontFamily: 'Satoshi', fontSize: 11, fontWeight: '900', letterSpacing: 2.2, marginBottom: 15 },
+  title: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -1.8 },
+  titleCompact: { fontSize: 40, lineHeight: 46 },
+  description: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi', fontSize: 16, lineHeight: 25, maxWidth: 580, marginTop: 16 },
+  options: { width: '100%', maxWidth: 960, flexDirection: 'row', gap: 16, marginTop: 34 },
+  optionsCompact: { flexDirection: 'column', gap: 12, marginTop: 26 },
+  option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.74)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  optionCompact: { padding: 20, borderRadius: 18 },
+  optionIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,193,7,0.13)', alignItems: 'center', justifyContent: 'center', marginBottom: 17 },
+  optionTitle: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 20, lineHeight: 26 },
+  optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
+  action: { alignSelf: 'flex-start', marginTop: 16 },
+  address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
+  addressText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 13 },
+  bottom: { minHeight: 62, paddingHorizontal: 26, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, backgroundColor: 'rgba(10,10,10,0.66)' },
+  bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  contactText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 12 },
+});

@@ -8,6 +8,8 @@ import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useReducedMoti
 import { GlassButton } from './src/components/GlassButton';
 import { LazyImage } from './src/components/LazyImage';
 import { VehicleCard } from './src/components/VehicleCard';
+import { BusinessHome } from './src/pages/BusinessHome';
+import { SupermarketPage } from './src/pages/SupermarketPage';
 import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES, METRICS, VEHICLES } from './src/data';
 
 const BLACK = '#0A0A0A';
@@ -17,12 +19,13 @@ const maxWidth = 1160;
 
 type Vehicle = (typeof VEHICLES)[number];
 const waLink = (message: string) => `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
+const goToSite = (path: string) => { if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path); else Linking.openURL(path); };
 const navItems = [
   { label: 'Início', id: 'inicio' }, { label: 'Estoque', id: 'estoque' }, { label: 'Entregas', id: 'entregas' },
   { label: 'Sobre', id: 'sobre' }, { label: 'Contato', id: 'contato' },
 ];
 
-export default function App() {
+function VehiclesPage() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
@@ -98,7 +101,9 @@ export default function App() {
           </Pressable>
           {!compact ? (
             <View style={styles.navRow}>
-              {navItems.map((item) => <Pressable key={item.id} onPress={() => goTo(item.id)} style={styles.navButton}><Text style={styles.navText}>{item.label}</Text></Pressable>)}
+              <Pressable onPress={() => goToSite('/')} style={styles.navButton}><Text style={styles.navText}>Início</Text></Pressable>
+              {navItems.filter((item) => item.id !== 'inicio').map((item) => <Pressable key={item.id} onPress={() => goTo(item.id)} style={styles.navButton}><Text style={styles.navText}>{item.label}</Text></Pressable>)}
+              <Pressable onPress={() => goToSite('/supermercado')} style={styles.navButton}><Text style={styles.navText}>Supermercado</Text></Pressable>
               <GlassButton compact onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}>Falar no WhatsApp</GlassButton>
             </View>
           ) : (
@@ -110,7 +115,9 @@ export default function App() {
         </View>
         {compact && menuOpen && (
           <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(180)} exiting={reduceMotion ? undefined : FadeOut.duration(130)} style={[styles.mobilePanel, menuStyle]}>
-            {navItems.map((item, index) => <Animated.View key={item.id} entering={reduceMotion ? undefined : FadeInDown.delay(index * 45).duration(260)}><Pressable onPress={() => goTo(item.id)} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>{item.label}</Text></Pressable></Animated.View>)}
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(25).duration(260)}><Pressable onPress={() => goToSite('/')} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>Início</Text></Pressable></Animated.View>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(70).duration(260)}><Pressable onPress={() => goToSite('/supermercado')} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>Supermercado</Text></Pressable></Animated.View>
+            {navItems.filter((item) => item.id !== 'inicio').map((item, index) => <Animated.View key={item.id} entering={reduceMotion ? undefined : FadeInDown.delay(index * 45).duration(260)}><Pressable onPress={() => goTo(item.id)} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>{item.label}</Text></Pressable></Animated.View>)}
             <GlassButton onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} style={{ marginTop: 14 }}>Falar no WhatsApp</GlassButton>
           </Animated.View>
         )}
@@ -129,7 +136,8 @@ export default function App() {
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 46 : 70, lineHeight: compact ? 54 : 78, maxWidth: compact ? 600 : 800 }]}>
-                Seu próximo <Text style={styles.yellowText}>carro</Text>{'\n'}começa aqui.
+                Seu próximo <Text style={styles.yellowText}>carro</Text>{'
+'}começa aqui.
               </Animated.Text>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540 }]}>
                 Confiança, procedência e condições facilitadas para você dirigir a próxima conquista.
@@ -398,3 +406,11 @@ const styles = StyleSheet.create({
   lightboxImage: { borderRadius: 16 },
   lightboxClose: { position: 'absolute', top: 50, right: 24, height: 44, width: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
 });
+
+
+export default function App() {
+  const path = Platform.OS === 'web' && typeof window !== 'undefined' ? (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) : '/';
+  if (path === '/veiculos') return <VehiclesPage />;
+  if (path === '/supermercado') return <SupermarketPage />;
+  return <BusinessHome />;
+}
