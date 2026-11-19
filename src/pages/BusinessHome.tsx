@@ -25,7 +25,7 @@ export function BusinessHome() {
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
             <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
-            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>
+            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></View>
           </View> : null}
         </View>
         <View style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
@@ -33,18 +33,18 @@ export function BusinessHome() {
           <Text style={[styles.title, compact ? styles.titleCompact : null]}>Lustosão.{ '\n' }Tudo mais perto de você.</Text>
           <Text style={styles.description}>Escolha como quer viver a experiência Lustosão: encontre seu próximo carro ou conheça o supermercado da nossa família.</Text>
           <View style={[styles.options, compact ? styles.optionsCompact : null]}>
-            <Pressable onPress={() => visit('/veiculos')} style={[styles.option, compact ? styles.optionCompact : null]}>
+            <View style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionIcon}><Feather name="truck" size={24} color={YELLOW} /></View>
               <Text style={styles.optionTitle}>Lustosão Veículos</Text>
               <Text style={styles.optionDescription}>Carros populares, atendimento próximo e opções para você encontrar seu próximo veículo.</Text>
-              <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action}>Conhecer a loja</GlassButton>
-            </Pressable>
-            <Pressable onPress={() => visit('/supermercado')} style={[styles.option, compact ? styles.optionCompact : null]}>
+              <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
+            </View>
+            <View style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionIcon}><Feather name="shopping-cart" size={24} color={YELLOW} /></View>
               <Text style={styles.optionTitle}>Mix Lustosão Supermercado</Text>
               <Text style={styles.optionDescription}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
-              <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action}>Conhecer o supermercado</GlassButton>
-            </Pressable>
+              <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
+            </View>
           </View>
           <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.address}>
             <Feather name="map-pin" size={16} color={YELLOW} />
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   optionIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: 'rgba(255,193,7,0.13)', alignItems: 'center', justifyContent: 'center', marginBottom: 17 },
   optionTitle: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 20, lineHeight: 26 },
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
-  action: { alignSelf: 'flex-start', marginTop: 16 },
+  action: { width: '100%', marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
   addressText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 13 },
   bottom: { minHeight: 62, paddingHorizontal: 26, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, backgroundColor: 'rgba(10,10,10,0.66)' },
