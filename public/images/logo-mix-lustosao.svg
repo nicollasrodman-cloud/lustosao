@@ -3,7 +3,7 @@
   <desc id="desc">Logo Mix Lustosão Supermercado</desc>
   <g font-family="Arial, Helvetica, sans-serif" font-weight="900">
     <text x="8" y="76" fill="#FFC107" font-size="66" letter-spacing="4">MIX</text>
-    <text x="8" y="148" fill="#FFFFFF" font-size="66" letter-spacing="-2">LUSTOSÃO</text>
+    <text x="8" y="148" fill="#0A0A0A" font-size="66" letter-spacing="-2">LUSTOSÃO</text>
     <text x="365" y="148" fill="#FFC107" font-size="20" letter-spacing="3">SUPERMERCADO</text>
   </g>
 </svg>
