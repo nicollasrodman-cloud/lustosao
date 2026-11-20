@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React from 'react';
+import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
@@ -7,11 +7,6 @@ const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const WHATSAPP = 'https://wa.me/5594991320060?text=Olá! Gostaria de falar com o Mix Lustosão Supermercado.';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=O+Posto+Lustosão%2C+BR-230%2C+Rua+do+Aeroporto%2C+Jardim+Vitória%2C+Marabá+-+PA';
-const marketPhotos = [
-  { src: '/images/mercado-visao-geral.jpg', title: 'O mercado por dentro', description: 'Um lugar completo para resolver o seu dia.', alt: 'Visão geral do interior do Mix Lustosão' },
-  { src: '/images/mercado-padaria.jpg', title: 'Padaria e lanchonete', description: 'Café, doces, salgados e opções para a pausa.', alt: 'Padaria e lanchonete do Mix Lustosão' },
-  { src: '/images/mercado-hortifruti.jpg', title: 'Hortifruti, frios e congelados', description: 'Mais variedade para as compras da casa.', alt: 'Hortifruti, frios e congelados do Mix Lustosão' },
-] as const;
 const departments = [
   { icon: 'coffee', title: 'Padaria e lanchonete', description: 'Pães, lanches e opções para uma pausa no seu dia.' },
   { icon: 'shopping-bag', title: 'Açougue', description: 'Uma seção dedicada para as compras da sua casa e do seu churrasco.' },
@@ -27,25 +22,6 @@ function visit(path: string) {
 export function SupermarketPage() {
   const { width } = useWindowDimensions();
   const compact = width < 760;
-  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const photoOpacity = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      Animated.timing(photoOpacity, { toValue: 0, duration: 320, useNativeDriver: false }).start(({ finished }) => {
-        if (!finished) return;
-        setActivePhotoIndex((current) => (current + 1) % marketPhotos.length);
-        Animated.timing(photoOpacity, { toValue: 1, duration: 520, useNativeDriver: false }).start();
-      });
-    }, 4600);
-
-    return () => {
-      clearInterval(interval);
-      photoOpacity.stopAnimation();
-    };
-  }, [photoOpacity]);
-
-  const activePhoto = marketPhotos[activePhotoIndex];
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <ImageBackground source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.hero, { height: compact ? 580 : 680 }]} imageStyle={styles.heroPhoto}>
@@ -88,20 +64,18 @@ export function SupermarketPage() {
       <View style={[styles.photoSection, { paddingHorizontal: compact ? 18 : 48 }]}>
         <Text style={styles.sectionEyebrow}>CONHEÇA O MIX LUSTOSÃO</Text>
         <Text style={[styles.sectionTitle, compact ? { fontSize: 30, lineHeight: 36 } : null]}>Cada área, do seu jeito.</Text>
-        <View style={styles.slideshow}>
-          <Animated.View style={[styles.slideshowFrame, { height: compact ? 430 : 640, opacity: photoOpacity }]}>
-            <Image
-              key={activePhoto.src}
-              source={{ uri: activePhoto.src }}
-              resizeMode="cover"
-              style={styles.slideshowPhoto}
-              accessibilityLabel={activePhoto.alt}
-            />
-          </Animated.View>
-          <View style={styles.slideshowCaption}>
-            <Text style={styles.photoCount}>{String(activePhotoIndex + 1).padStart(2, '0')} / 03</Text>
-            <Text style={styles.photoTitle}>{activePhoto.title}</Text>
-            <Text style={styles.photoText}>{activePhoto.description}</Text>
+        <View style={[styles.photoGrid, compact && styles.photoGridCompact]}>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Visão geral do interior do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>O mercado por dentro</Text><Text style={styles.photoText}>Um lugar completo para resolver o seu dia.</Text></View>
+          </View>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-padaria.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Padaria e lanchonete do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>Padaria e lanchonete</Text><Text style={styles.photoText}>Café, doces, salgados e opções para a pausa.</Text></View>
+          </View>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-hortifruti.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Hortifruti, frios e congelados do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>Hortifruti, frios e congelados</Text><Text style={styles.photoText}>Mais variedade para as compras da casa.</Text></View>
           </View>
         </View>
       </View>
@@ -157,11 +131,11 @@ const styles = StyleSheet.create({
   cardTitle: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
   cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
   photoSection: { paddingBottom: 62, paddingTop: 8, maxWidth: 1296, width: '100%', alignSelf: 'center' },
-  slideshow: { width: '100%', maxWidth: 560, alignSelf: 'center', marginTop: 26 },
-  slideshowFrame: { width: '100%', overflow: 'hidden', borderRadius: 20, backgroundColor: '#f1f1f1' },
-  slideshowPhoto: { width: '100%', height: '100%', alignSelf: 'center', borderRadius: 20, backgroundColor: '#f1f1f1' },
-  slideshowCaption: { alignItems: 'center', gap: 5, paddingTop: 14, paddingBottom: 8, paddingHorizontal: 12 },
-  photoCount: { color: '#888', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 12, letterSpacing: 1.5 },
+  photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 26 },
+  photoGridCompact: { flexDirection: 'column' },
+  photoCard: { flex: 1, minWidth: 190, overflow: 'hidden', borderRadius: 16, backgroundColor: '#fff' },
+  galleryPhoto: { width: '100%', borderRadius: 16 },
+  photoCaption: { marginTop: 13, gap: 5, paddingHorizontal: 2, paddingBottom: 8 },
   photoTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
   photoText: { color: '#656565', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 13 },
   visit: { paddingVertical: 58, backgroundColor: '#111' },
