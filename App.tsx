@@ -26,6 +26,9 @@ const navItems = [
 function VehiclesPage() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
+  const galleryContentWidth = compact ? Math.max(280, width - 40) : Math.min(width, maxWidth) - 76;
+  const galleryCardWidth = compact ? galleryContentWidth : (galleryContentWidth - 16) / 2;
+  const galleryHeight = Math.round(galleryCardWidth / (1300 / 1209));
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
   const [positions, setPositions] = useState<Record<string, number>>({});
@@ -93,7 +96,7 @@ function VehiclesPage() {
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28 }]}>
           <Pressable onPress={() => goTo('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, início" style={styles.brandLockup}>
-            <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
+            <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
           </Pressable>
           {!compact ? (
             <View style={styles.navRow}>
@@ -175,8 +178,8 @@ function VehiclesPage() {
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>A melhor parte da venda é ver a alegria de quem sai dirigindo.</Text>
             </View>
             <View style={[styles.galleryGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {DELIVERY_IMAGES.map((item, index) => <Pressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { height: compact ? 260 : 340, flex: compact ? undefined : 1 }]}>
-                <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="cover" accessibilityLabel={item.alt} />
+              {DELIVERY_IMAGES.map((item, index) => <Pressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { height: galleryHeight, flex: compact ? undefined : 1 }]}>
+                <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="contain" accessibilityLabel={item.alt} />
                 <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View><View style={styles.galleryExpand}><Feather name="maximize-2" size={17} color={WHITE} /></View>
               </Pressable>)}
             </View>
@@ -287,8 +290,8 @@ const styles = StyleSheet.create({
   headerInner: { height: 88, width: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brandLockup: { flexDirection: 'row', alignItems: 'center' },
   logoFrame: { width: 184, height: 62, alignItems: 'flex-start', justifyContent: 'center' },
-  headerLogo: { width: 166, height: 52, tintColor: WHITE },
-  headerLogoCompact: { width: 136, height: 44, tintColor: WHITE },
+  headerLogo: { width: 166, height: 52 },
+  headerLogoCompact: { width: 136, height: 44 },
   footerLogoFrame: { width: 174, height: 58 },
   footerLogo: { width: 156, height: 48, tintColor: WHITE },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 22 },
