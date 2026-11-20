@@ -38,17 +38,6 @@ function VehiclesPage() {
   const [formSent, setFormSent] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const doc = (globalThis as any).document;
-    if (!doc || doc.querySelector('link[data-lustosao-font]')) return;
-    const link = doc.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap';
-    link.setAttribute('data-lustosao-font', 'true');
-    doc.head.appendChild(link);
-  }, []);
-
-  useEffect(() => {
     const doc = (globalThis as any).document;
     if (Platform.OS === 'web' && doc) HERO_IMAGES.forEach((uri) => { const image = doc.createElement('img'); image.src = uri; });
     else HERO_IMAGES.forEach((uri) => { void Image.prefetch(uri); });
@@ -99,8 +88,8 @@ function VehiclesPage() {
                 Confiança, procedência e condições facilitadas para você dirigir a próxima conquista.
               </Animated.Text>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).springify()} style={[styles.heroActions, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', width: compact ? '100%' : undefined }]}>
-                <GlassButton onPress={() => goTo('estoque')} style={compact ? { width: '100%' } : null}>Ver estoque </GlassButton>
-                <GlassButton variant="secondary" onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} style={compact ? { width: '100%' } : null}>Falar com um vendedor</GlassButton>
+                <GlassButton textStyle={styles.buttonText} onPress={() => goTo('estoque')} style={compact ? { width: '100%' } : null}>Ver estoque </GlassButton>
+                <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} style={compact ? { width: '100%' } : null}>Falar com um vendedor</GlassButton>
               </Animated.View>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(680).springify()} style={[styles.metricsRow, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'flex-start' : 'center' }]}>
                 {METRICS.map((metric, index) => <View key={metric.label} style={[styles.metric]}><Text style={styles.metricValue}>{metric.value}</Text><Text style={styles.metricLabel}>{metric.label}</Text></View>)}
@@ -120,7 +109,7 @@ function VehiclesPage() {
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
               <Text style={styles.stockInquiryTitle}>Consulte o estoque atualizado</Text>
               <Text style={styles.stockInquiryText}>Os veículos disponíveis mudam com frequência. Fale com a equipe para receber opções reais, fotos atuais e condições.</Text>
-              <GlassButton onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão. Pode me enviar o estoque atualizado?'))} style={{ marginTop: 20 }}>Consultar pelo WhatsApp</GlassButton>
+              <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão. Pode me enviar o estoque atualizado?'))} style={{ marginTop: 20 }}>Consultar pelo WhatsApp</GlassButton>
             </View>
           </View>
         </View>
@@ -165,7 +154,7 @@ function VehiclesPage() {
               <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58, lineHeight: compact ? 50 : 66 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>A Lustosão Veículos ajuda você a encontrar um carro que combina com a sua rotina e com os seus planos. Atendimento próximo, opções selecionadas e clareza do primeiro contato até a entrega.</Text>
               <View style={styles.aboutPoints}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
-              <GlassButton variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
+              <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
             </View>
           </View>
         </View>
@@ -178,8 +167,8 @@ function VehiclesPage() {
               <Text style={[styles.testimonialQuote, { fontSize: compact ? 22 : 30, lineHeight: compact ? 30 : 40 }]}>Sua experiência ajuda outras pessoas a escolher com confiança.</Text>
               <Text style={styles.testimonialNote}>Já foi atendido pela loja? Deixe uma avaliação verdadeira no Google ou conte sua experiência à nossa equipe.</Text>
               <View style={styles.reviewActions}>
-                <GlassButton onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS.mapQuery)}`)}>Avaliar no Google</GlassButton>
-                <GlassButton variant="secondary" onPress={() => Linking.openURL(waLink('Olá! Gostaria de compartilhar uma avaliação real sobre meu atendimento na Lustosão Veículos.'))}>Falar com a equipe</GlassButton>
+                <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BUSINESS.mapQuery)}`)}>Avaliar no Google</GlassButton>
+                <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => Linking.openURL(waLink('Olá! Gostaria de compartilhar uma avaliação real sobre meu atendimento na Lustosão Veículos.'))}>Falar com a equipe</GlassButton>
               </View>
             </View>
           </View>
@@ -197,7 +186,7 @@ function VehiclesPage() {
                 <Text style={styles.inputLabel}>Seu nome</Text><TextInput accessibilityLabel="Seu nome" placeholder="Como podemos chamar você?" placeholderTextColor="#858585" value={form.name} onChangeText={(name) => setForm({ ...form, name })} style={styles.input} />
                 <Text style={styles.inputLabel}>Telefone</Text><TextInput accessibilityLabel="Seu telefone" placeholder="(00) 00000-0000" placeholderTextColor="#858585" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} style={styles.input} />
                 <Text style={styles.inputLabel}>O que você procura?</Text><TextInput accessibilityLabel="Mensagem" placeholder="Conte para a equipe..." placeholderTextColor="#858585" value={form.message} onChangeText={(message) => setForm({ ...form, message })} multiline style={[styles.input, styles.textArea]} />
-                <GlassButton onPress={submitForm} style={{ width: '100%' }}>{formSent ? 'Abrir conversa no WhatsApp' : 'Enviar pelo WhatsApp'} </GlassButton>
+                <GlassButton textStyle={styles.buttonText} onPress={submitForm} style={{ width: '100%' }}>{formSent ? 'Abrir conversa no WhatsApp' : 'Enviar pelo WhatsApp'} </GlassButton>
               </View>
               <View style={[styles.contactInfo, { flex: 1 }]}>
                 <Pressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></Pressable>
@@ -250,103 +239,104 @@ const styles = StyleSheet.create({
   footerLogo: { width: 156, height: 48, tintColor: WHITE },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 22 },
   navButton: { paddingVertical: 12 },
-  navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13 },
+  navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'Helvetica Neue', fontWeight: '500', fontSize: 13 },
   backToServices: { height: 42, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  backToServicesText: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 13 },
+  backToServicesText: { color: WHITE, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 13 },
+  buttonText: { fontFamily: 'Helvetica Neue' },
   hero: { width: '100%', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#111111' },
   heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.44)' },
   heroContent: { width: '100%', alignSelf: 'center', flex: 1, justifyContent: 'center', paddingBottom: 42 },
   heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  heroEyebrowText: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
-  heroTitle: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
+  heroEyebrowText: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
+  heroTitle: { color: WHITE, fontFamily: 'Helvetica Neue', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
   yellowText: { color: YELLOW },
-  heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi', fontWeight: '400', lineHeight: 26, marginTop: 16 },
+  heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Helvetica Neue', fontWeight: '400', lineHeight: 26, marginTop: 16 },
   heroActions: { gap: 13, marginTop: 24 },
   metricsRow: { gap: 0, marginTop: 34 },
   metric: { paddingVertical: 2, marginRight: 28, marginBottom: 9 },
-  metricValue: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 27, lineHeight: 28 },
-  metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 2 },
+  metricValue: { color: WHITE, fontFamily: 'Helvetica Neue', fontWeight: '900', fontStyle: 'italic', fontSize: 27, lineHeight: 28 },
+  metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 11, marginTop: 2 },
   section: { paddingVertical: 84 },
   lightSection: { backgroundColor: '#F7F7F5' },
   darkSection: { backgroundColor: BLACK },
   container: { width: '100%', maxWidth, alignSelf: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 26, marginBottom: 28, flexWrap: 'wrap' },
-  kicker: { fontFamily: 'Satoshi', fontWeight: '700', color: '#9A7400', fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
-  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
+  kicker: { fontFamily: 'Helvetica Neue', fontWeight: '700', color: '#9A7400', fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
+  sectionTitle: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
   whiteTitle: { color: WHITE },
-  sectionIntro: { color: '#626262', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 14, lineHeight: 23 },
+  sectionIntro: { color: '#626262', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 14, lineHeight: 23 },
   darkIntro: { color: 'rgba(255,255,255,0.67)' },
   filtersRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   filterChip: { borderRadius: 999, paddingHorizontal: 15, paddingVertical: 9, backgroundColor: '#EBEBE8' },
   filterActive: { backgroundColor: BLACK },
-  filterText: { color: '#565656', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 12 },
+  filterText: { color: '#565656', fontFamily: 'Helvetica Neue', fontWeight: '600', fontSize: 12 },
   filterTextActive: { color: WHITE },
-  sampleNote: { color: '#7A7A7A', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginLeft: 'auto' },
+  sampleNote: { color: '#7A7A7A', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 11, marginLeft: 'auto' },
   vehicleGrid: { gap: 18, alignItems: 'stretch', flexWrap: 'wrap' },
-  stockDisclaimer: { color: '#7B7B7B', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 16 },
+  stockDisclaimer: { color: '#7B7B7B', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 11, marginTop: 16 },
   galleryGrid: { gap: 16 },
   galleryTile: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#242424', position: 'relative' },
   galleryImage: { width: '100%', height: '100%' },
   galleryShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
   galleryCaption: { position: 'absolute', left: 18, bottom: 18 },
-  galleryCaptionMain: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 24 },
-  galleryCaptionSub: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
+  galleryCaptionMain: { color: WHITE, fontFamily: 'Helvetica Neue', fontWeight: '900', fontStyle: 'italic', fontSize: 24 },
+  galleryCaptionSub: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
   galleryExpand: { position: 'absolute', top: 15, right: 15, height: 38, width: 38, borderRadius: 19, backgroundColor: 'rgba(10,10,10,0.5)', alignItems: 'center', justifyContent: 'center' },
-  photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 10, marginTop: 14 },
+  photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 10, marginTop: 14 },
   benefitGrid: { gap: 12, flexWrap: 'wrap' },
   benefitCard: { flex: 1, minHeight: 215, backgroundColor: WHITE, padding: 22, borderRadius: 20 },
   benefitIcon: { height: 44, width: 44, borderRadius: 15, backgroundColor: YELLOW, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  benefitTitle: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 15, color: BLACK, marginBottom: 9 },
-  benefitBody: { fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13, lineHeight: 21, color: '#666666' },
+  benefitTitle: { fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 15, color: BLACK, marginBottom: 9 },
+  benefitBody: { fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 13, lineHeight: 21, color: '#666666' },
   aboutLayout: { flexDirection: 'row', alignItems: 'center', gap: 56 },
   aboutImageWrap: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#252525', position: 'relative' },
   aboutImage: { width: '100%', height: '100%' },
   aboutImageTag: { position: 'absolute', left: 16, bottom: 16, borderRadius: 12, backgroundColor: YELLOW, paddingHorizontal: 14, paddingVertical: 9 },
-  aboutImageTagText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.4 },
+  aboutImageTagText: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 9, letterSpacing: 1.4 },
   aboutTextCol: { flex: 1, paddingVertical: 20 },
   aboutPoints: { gap: 13, marginTop: 24 },
   aboutPoint: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  aboutPointText: { color: 'rgba(255,255,255,0.86)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13 },
+  aboutPointText: { color: 'rgba(255,255,255,0.86)', fontFamily: 'Helvetica Neue', fontWeight: '500', fontSize: 13 },
   testimonialSection: { backgroundColor: '#ECEBE7', paddingVertical: 84 },
   testimonialCard: { width: '100%', maxWidth: 730, padding: 30, marginTop: 26, borderRadius: 24, backgroundColor: WHITE, alignItems: 'center' },
-  testimonialQuote: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', textAlign: 'center', maxWidth: 610 },
-  testimonialNote: { color: '#777777', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 10, textAlign: 'center' },
+  testimonialQuote: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '700', textAlign: 'center', maxWidth: 610 },
+  testimonialNote: { color: '#777777', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 11, marginTop: 10, textAlign: 'center' },
   reviewActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 22 },
   stockInquiryCard: { width: '100%', minHeight: 250, padding: 28, borderRadius: 22, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   stockInquiryIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  stockInquiryTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 23, textAlign: 'center' },
-  stockInquiryText: { maxWidth: 520, color: '#666666', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 8 },
+  stockInquiryTitle: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 23, textAlign: 'center' },
+  stockInquiryText: { maxWidth: 520, color: '#666666', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 8 },
   contactGrid: { gap: 24, alignItems: 'stretch' },
   contactCard: { backgroundColor: WHITE, borderRadius: 22, padding: 24 },
-  contactHeading: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 28 },
-  contactSub: { color: '#6C6C6C', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, marginTop: 5, marginBottom: 22 },
-  inputLabel: { color: '#2A2A2A', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 11, marginBottom: 6, marginTop: 11 },
-  input: { minHeight: 46, borderRadius: 12, backgroundColor: '#F7F7F5', paddingHorizontal: 13, color: BLACK, fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13 },
+  contactHeading: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontStyle: 'italic', fontSize: 28 },
+  contactSub: { color: '#6C6C6C', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 12, marginTop: 5, marginBottom: 22 },
+  inputLabel: { color: '#2A2A2A', fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 11, marginBottom: 6, marginTop: 11 },
+  input: { minHeight: 46, borderRadius: 12, backgroundColor: '#F7F7F5', paddingHorizontal: 13, color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 13 },
   textArea: { minHeight: 88, paddingTop: 12, textAlignVertical: 'top', marginBottom: 18 },
   contactInfo: { backgroundColor: YELLOW, borderRadius: 22, padding: 24, justifyContent: 'flex-start', gap: 12 },
   infoLine: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 5 },
   infoIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: 'rgba(10,10,10,0.08)', alignItems: 'center', justifyContent: 'center' },
-  infoLabel: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.5, color: 'rgba(10,10,10,0.58)', marginBottom: 4 },
-  infoValue: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14, color: BLACK, marginTop: 2 },
-  infoSmall: { fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, color: 'rgba(10,10,10,0.62)', marginTop: 4 },
+  infoLabel: { fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 9, letterSpacing: 1.5, color: 'rgba(10,10,10,0.58)', marginBottom: 4 },
+  infoValue: { fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 14, color: BLACK, marginTop: 2 },
+  infoSmall: { fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 11, color: 'rgba(10,10,10,0.62)', marginTop: 4 },
   mapCard: { height: 155, borderRadius: 17, overflow: 'hidden', backgroundColor: '#D9D4C0', alignItems: 'center', justifyContent: 'center', position: 'relative', marginTop: 17 },
   mapPattern: { ...StyleSheet.absoluteFillObject, opacity: 0.75, backgroundColor: '#E4E0D0' },
   mapPin: { height: 48, width: 48, borderRadius: 24, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   mapPill: { position: 'absolute', bottom: 11, right: 11, flexDirection: 'row', gap: 7, alignItems: 'center', backgroundColor: WHITE, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
-  mapPillText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 8, letterSpacing: 0.8 },
+  mapPillText: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 8, letterSpacing: 0.8 },
   footer: { backgroundColor: BLACK, paddingTop: 60, paddingBottom: 24 },
   footerTop: { gap: 48, justifyContent: 'space-between' },
   footerBrand: { minWidth: 230 },
   footerLogoRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  footerTag: { color: 'rgba(255,255,255,0.56)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, marginTop: 16 },
+  footerTag: { color: 'rgba(255,255,255,0.56)', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 12, marginTop: 16 },
   footerLinks: { gap: 11, maxWidth: 300 },
-  footerHeading: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 10, letterSpacing: 1.6, marginBottom: 3 },
-  footerLink: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 12, lineHeight: 19 },
+  footerHeading: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 10, letterSpacing: 1.6, marginBottom: 3 },
+  footerLink: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 12, lineHeight: 19 },
   socials: { flexDirection: 'row', gap: 9, marginTop: 6 },
   socialButton: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   footerBottom: { justifyContent: 'space-between', gap: 10, marginTop: 36 },
-  copyright: { color: 'rgba(255,255,255,0.48)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 10 },
-  footerCity: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.3 },
+  copyright: { color: 'rgba(255,255,255,0.48)', fontFamily: 'Helvetica Neue', fontWeight: '400', fontSize: 10 },
+  footerCity: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 9, letterSpacing: 1.3 },
   floatingWhats: { position: 'absolute', zIndex: 30, width: 56, height: 56, borderRadius: 28, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', shadowColor: YELLOW, shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 }, elevation: 9 },
   lightbox: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center' },
   lightboxImage: { borderRadius: 0 },
