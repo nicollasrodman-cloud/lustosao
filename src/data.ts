@@ -11,7 +11,6 @@ export const VEHICLES: Array<{ id: string; brand: string; brandLogo: string; mod
 
 export const DELIVERY_IMAGES = [
   { uri: '/images/lustosao-loja-1.jpg', alt: 'Picape branca em frente à Lustosão Veículos, em Marabá' },
-  { uri: '/images/lustosao-loja-2.jpg', alt: 'Nissan Frontier prata em frente à Lustosão Veículos, em Marabá' },
 ];
 
 export const HERO_IMAGES = [
