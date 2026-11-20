@@ -6,7 +6,7 @@ import { GlassButton } from '../components/GlassButton';
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const WHATSAPP = 'https://wa.me/5594991320060?text=Olá! Gostaria de falar com a equipe Lustosão.';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=O+Posto+Lustosão%2C+BR-230%2C+Rua+do+Aeroporto%2C+Jardim+Vitória%2C+Marabá+-+PA';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=BR+230+Transamazônica%2C+km+02+-+KM2%2C+Marabá+-+PA%2C+68503-430%2C+após+o+aeroporto';
 
 function visit(path: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path);
@@ -54,7 +54,19 @@ export function BusinessHome() {
             <Text style={styles.addressText}>BR-230 · Jardim Vitória · Marabá, PA</Text>
           </Pressable>
         </View>
-        <View style={styles.bottom}><Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text><Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contact}><Feather name="phone" size={15} color={YELLOW} /><Text style={styles.contactText}>Fale com a nossa equipe</Text></Pressable></View>
+        <View style={styles.bottom}>
+          <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
+          <View style={[styles.footerLogos, compact ? styles.footerLogosCompact : null]}>
+            <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Veículos" />
+            <Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" />
+            <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" />
+          </View>
+          <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.footerAddress} accessibilityRole="link" accessibilityLabel="Abrir endereço no mapa">
+            <Feather name="map-pin" size={16} color={YELLOW} />
+            <Text style={styles.footerAddressText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text>
+          </Pressable>
+          <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contact}><Feather name="phone" size={15} color={YELLOW} /><Text style={styles.contactText}>Fale com a nossa equipe</Text></Pressable>
+        </View>
       </ImageBackground>
       </ScrollView>
     </View>
@@ -90,8 +102,15 @@ const styles = StyleSheet.create({
   action: { width: '100%', height: 52, marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
   addressText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 13 },
-  bottom: { minHeight: 62, paddingHorizontal: 26, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, backgroundColor: 'rgba(10,10,10,0.66)' },
+  bottom: { width: '100%', minHeight: 190, paddingHorizontal: 26, paddingVertical: 22, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: 'rgba(10,10,10,0.84)' },
+
   bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
+  footerLogos: { width: '100%', maxWidth: 760, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: 20 },
+  footerLogosCompact: { flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
+  footerBrandLogo: { width: 180, height: 58 },
+  footerAddress: { maxWidth: 720, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  footerAddressText: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 12, lineHeight: 18, textAlign: 'center' },
+
   contact: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   contactText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 12 },
 });
