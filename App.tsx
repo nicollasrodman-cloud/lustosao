@@ -36,10 +36,8 @@ function VehiclesPage() {
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const menuProgress = useSharedValue(0);
-  const heroZoom = useSharedValue(1);
   const heroFirstOpacity = useSharedValue(1);
   const heroSecondOpacity = useSharedValue(0);
-  const heroImageMotion = useAnimatedStyle(() => ({ transform: [{ scale: heroZoom.value }] }));
   const heroFirstFade = useAnimatedStyle(() => ({ opacity: heroFirstOpacity.value }));
   const heroSecondFade = useAnimatedStyle(() => ({ opacity: heroSecondOpacity.value }));
 
@@ -70,9 +68,6 @@ function VehiclesPage() {
     const second = activeSlide === 1 ? 1 : 0;
     heroFirstOpacity.value = reduceMotion ? first : withTiming(first, { duration: 1000 });
     heroSecondOpacity.value = reduceMotion ? second : withTiming(second, { duration: 1000 });
-    if (reduceMotion) return;
-    heroZoom.value = 1;
-    heroZoom.value = withTiming(1.075, { duration: 6200 });
   }, [activeSlide, reduceMotion]);
 
   useEffect(() => { menuProgress.value = reduceMotion ? (menuOpen ? 1 : 0) : withSpring(menuOpen ? 1 : 0, { damping: 20, stiffness: 180 }); }, [menuOpen, reduceMotion]);
@@ -132,8 +127,8 @@ function VehiclesPage() {
       >
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <View style={[styles.hero, { minHeight: Math.max(height, 690) }]}>
-            <Animated.Image source={{ uri: HERO_IMAGES[0] }} style={[StyleSheet.absoluteFillObject, heroImageMotion, heroFirstFade]} resizeMode="cover" accessible={false} />
-            <Animated.Image source={{ uri: HERO_IMAGES[1] }} style={[StyleSheet.absoluteFillObject, heroImageMotion, heroSecondFade]} resizeMode="cover" accessible={false} />
+            <Animated.Image source={{ uri: HERO_IMAGES[0] }} style={[StyleSheet.absoluteFillObject, heroFirstFade]} resizeMode="cover" accessible={false} />
+            <Animated.Image source={{ uri: HERO_IMAGES[1] }} style={[StyleSheet.absoluteFillObject, heroSecondFade]} resizeMode="cover" accessible={false} />
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
@@ -341,7 +336,7 @@ const styles = StyleSheet.create({
   vehicleGrid: { gap: 18, alignItems: 'stretch', flexWrap: 'wrap' },
   stockDisclaimer: { color: '#7B7B7B', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 16 },
   galleryGrid: { gap: 16 },
-  galleryTile: { borderRadius: 22, overflow: 'hidden', backgroundColor: '#242424', position: 'relative' },
+  galleryTile: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#242424', position: 'relative' },
   galleryImage: { width: '100%', height: '100%' },
   galleryShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
   galleryCaption: { position: 'absolute', left: 18, bottom: 18 },
@@ -355,7 +350,7 @@ const styles = StyleSheet.create({
   benefitTitle: { fontFamily: 'Satoshi', fontWeight: '700', fontSize: 15, color: BLACK, marginBottom: 9 },
   benefitBody: { fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13, lineHeight: 21, color: '#666666' },
   aboutLayout: { flexDirection: 'row', alignItems: 'center', gap: 56 },
-  aboutImageWrap: { borderRadius: 26, overflow: 'hidden', backgroundColor: '#252525', position: 'relative' },
+  aboutImageWrap: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#252525', position: 'relative' },
   aboutImage: { width: '100%', height: '100%' },
   aboutImageTag: { position: 'absolute', left: 16, bottom: 16, borderRadius: 12, backgroundColor: YELLOW, paddingHorizontal: 14, paddingVertical: 9 },
   aboutImageTagText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.4 },
@@ -405,7 +400,7 @@ const styles = StyleSheet.create({
   footerCity: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 9, letterSpacing: 1.3 },
   floatingWhats: { position: 'absolute', zIndex: 30, width: 56, height: 56, borderRadius: 28, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', shadowColor: YELLOW, shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 4 }, elevation: 9 },
   lightbox: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center' },
-  lightboxImage: { borderRadius: 16 },
+  lightboxImage: { borderRadius: 0 },
   lightboxClose: { position: 'absolute', top: 50, right: 24, height: 44, width: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
 });
 
