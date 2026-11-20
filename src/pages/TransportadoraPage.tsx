@@ -25,6 +25,7 @@ function Truck3DViewer({ compact }: { compact: boolean }) {
     let resizeObserver: ResizeObserver | undefined;
     let pointerDown = false;
     let lastX = 0;
+    let rotationVelocity = 0;
 
     const start = async () => {
       try {
@@ -96,7 +97,7 @@ function Truck3DViewer({ compact }: { compact: boolean }) {
         const whiteDark = material('#dededb', 0.08, 0.42);
         const glass = new THREE.MeshPhysicalMaterial({ color: '#1c2e3c', roughness: 0.18, metalness: 0.18, clearcoat: 0.8 });
         const rubber = material('#18191b', 0.02, 0.88);
-        const chrome = material('#aeb5b8', 0.84, 0.24);
+        const chrome = material('#e2e5e5', 0.42, 0.24);
         const darkMetal = material('#34383b', 0.45, 0.46);
         const orange = material('#ed8a1b', 0.04, 0.44);
         const red = material('#b32432', 0.06, 0.4);
@@ -118,7 +119,7 @@ function Truck3DViewer({ compact }: { compact: boolean }) {
         tank.castShadow = true;
         tank.receiveShadow = true;
         vehicle.add(tank);
-        const capMaterial = material('#c8cdd0', 0.75, 0.3);
+        const capMaterial = material('#eef0f0', 0.36, 0.28);
         [-7.4, 1.16].forEach((x) => {
           const cap = new THREE.Mesh(new THREE.SphereGeometry(1.34, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2), capMaterial);
           cap.rotation.z = x < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -213,7 +214,9 @@ function Truck3DViewer({ compact }: { compact: boolean }) {
         };
         const handlePointerMove = (event: PointerEvent) => {
           if (!pointerDown) return;
-          vehicle.rotation.y += (event.clientX - lastX) * 0.012;
+          const delta = event.clientX - lastX;
+          vehicle.rotation.y += delta * 0.009;
+          rotationVelocity = delta * 0.0025;
           lastX = event.clientX;
         };
         const handlePointerUp = () => {
@@ -236,6 +239,10 @@ function Truck3DViewer({ compact }: { compact: boolean }) {
         setMessage('');
         const draw = () => {
           if (disposed) return;
+          if (!pointerDown && Math.abs(rotationVelocity) > 0.0002) {
+            vehicle.rotation.y += rotationVelocity;
+            rotationVelocity *= 0.92;
+          }
           animationFrame = window.requestAnimationFrame(draw);
           renderer.render(scene, camera);
         };
