@@ -11,10 +11,14 @@ export const VEHICLES: Array<{ id: string; brand: string; brandLogo: string; mod
 
 import { DELIVERY_PHOTO } from './deliveryPhoto';
 import { DELIVERY_PHOTO_NEW } from './deliveryPhotoNew';
+import { DELIVERY_PHOTO_RAM_BRANCA } from './deliveryPhotoRamBranca';
+import { DELIVERY_PHOTO_RAM_CINZA } from './deliveryPhotoRamCinza';
 
 export const DELIVERY_IMAGES = [
   { uri: DELIVERY_PHOTO, alt: 'Entrega de veículo na Lustosão Veículos em Marabá' },
   { uri: DELIVERY_PHOTO_NEW, alt: 'Entrega de um Fiat com laço vermelho na Lustosão Veículos' },
+  { uri: DELIVERY_PHOTO_RAM_BRANCA, alt: 'Entrega de uma picape branca na Lustosão Veículos' },
+  { uri: DELIVERY_PHOTO_RAM_CINZA, alt: 'Entrega de uma picape cinza na Lustosão Veículos em Marabá' },
 ];
 
 export const HERO_IMAGES = [
