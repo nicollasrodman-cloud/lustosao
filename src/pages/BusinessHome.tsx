@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=BR+230+Transamazônica%2C+km+02+-+KM2%2C+Marabá+-+PA%2C+68503-430%2C+após+o+aeroporto';
+const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
+const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
+const homepageSlides = [
+  { image: '/images/posto-lustosao.jpg', label: 'Posto Lustosão' },
+  { image: '/images/frota-lustosao.jpg', label: 'Lustosão Empresas' },
+];
 
 function visit(path: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path);
@@ -18,10 +23,18 @@ export function BusinessHome() {
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
   const [footerVisible, setFooterVisible] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setActiveSlide((current) => (current + 1) % homepageSlides.length), 6500);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <View style={styles.page}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator scrollEventThrottle={16} onScroll={(event) => { if (!footerVisible && event.nativeEvent.contentOffset.y > 28) setFooterVisible(true); }}>
-      <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
+      <View style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]}>
+        <Animated.View key={homepageSlides[activeSlide].image} entering={reduceMotion ? undefined : FadeIn.duration(1000)} exiting={reduceMotion ? undefined : FadeOut.duration(1000)} style={StyleSheet.absoluteFillObject}>
+          <ImageBackground source={{ uri: homepageSlides[activeSlide].image }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
+        </Animated.View>
         <View style={styles.shade} />
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
@@ -70,7 +83,8 @@ export function BusinessHome() {
             <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" />
           </View>
         </Animated.View> : null}
-      </ImageBackground>
+        <View pointerEvents="none" style={styles.slideLabel}><Text style={styles.slideLabelText}>{homepageSlides[activeSlide].label}</Text><View style={styles.slideDots}>{homepageSlides.map((slide, index) => <View key={slide.image} style={[styles.slideDot, index === activeSlide && styles.slideDotActive]} />)}</View></View>
+      </View>
       </ScrollView>
     </View>
   );
@@ -81,8 +95,14 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden' },
+  backgroundImage: { ...StyleSheet.absoluteFillObject },
   photo: { opacity: 0.88 },
   shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,10,10,0.34)' },
+  slideLabel: { position: 'absolute', right: 24, bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(10,10,10,0.68)' },
+  slideLabelText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 11, letterSpacing: 0.3 },
+  slideDots: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  slideDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
+  slideDotActive: { width: 15, backgroundColor: YELLOW },
   header: { width: '100%', minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.84)' },
   logo: { width: 174, height: 62 },
   headerLinks: { flexDirection: 'row', alignItems: 'center', gap: 30 },

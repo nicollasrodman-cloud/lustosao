@@ -6,7 +6,8 @@ import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=BR+230+Transamazônica%2C+km+02+-+KM2%2C+Marabá+-+PA%2C+68503-430%2C+após+o+aeroporto';
+const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
+const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
 const departments = [
   { icon: 'coffee', title: 'Padaria e lanchonete', description: 'Pães, lanches e opções para uma pausa no seu dia.' },
   { icon: 'shopping-bag', title: 'Açougue', description: 'Uma seção dedicada para as compras da sua casa e do seu churrasco.' },
@@ -20,8 +21,7 @@ function visit(path: string) {
 }
 
 function MapsPreview({ compact }: { compact: boolean }) {
-  const place = 'BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430, após o aeroporto';
-  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`;
+  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(MAPS_QUERY)}&output=embed`;
   return (
     <View style={[styles.mapPreview, compact && styles.mapPreviewCompact]}>
       {Platform.OS === 'web'
