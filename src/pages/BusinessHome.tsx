@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, ImageBackground, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
@@ -18,6 +18,7 @@ export function BusinessHome() {
   const compact = width < 760;
   return (
     <View style={styles.page}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
         <View style={styles.shade} />
         <View style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
@@ -50,12 +51,15 @@ export function BusinessHome() {
         </View>
         <View style={styles.bottom}><Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text><Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contact}><Feather name="phone" size={15} color={YELLOW} /><Text style={styles.contactText}>Fale com a nossa equipe</Text></Pressable></View>
       </ImageBackground>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: BLACK },
+  page: { flex: 1, minHeight: '100vh' as any, backgroundColor: BLACK },
+  scroll: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden' },
   photo: { opacity: 0.88 },
   shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,10,10,0.34)' },
