@@ -80,12 +80,12 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
       >
         {Platform.OS === 'ios' ? (
           <GlassView glassEffectStyle="regular" tintColor={glassColor as any} style={[background, webBlur]}>
-            <Text style={[{ color: textColor, fontFamily: 'Inter_800ExtraBold', fontWeight: '800', fontSize: 14, letterSpacing: 0.15 }, textStyle]}>{children}</Text>
+            <Text style={[{ color: textColor, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 14, letterSpacing: 0.15 }, textStyle]}>{children}</Text>
           </GlassView>
         ) : (
           <View style={[background, webBlur]}>
             <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: Math.max(size.width, size.height) * 1.7, height: Math.max(size.width, size.height) * 1.7, borderRadius: 999, left: point.x - Math.max(size.width, size.height) * 0.85, top: point.y - Math.max(size.width, size.height) * 0.85, backgroundColor: isPrimary ? '#FFFFFF' : '#FFC107' }, rippleStyle]} />
-            <Text style={[{ color: textColor, fontFamily: 'Inter_800ExtraBold', fontWeight: '800', fontSize: 14, letterSpacing: 0.1 }, textStyle]}>{children}</Text>
+            <Text style={[{ color: textColor, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 14, letterSpacing: 0.1 }, textStyle]}>{children}</Text>
           </View>
         )}
       </Pressable>
