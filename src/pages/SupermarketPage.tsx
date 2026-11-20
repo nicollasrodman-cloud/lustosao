@@ -24,10 +24,16 @@ export function SupermarketPage() {
   const compact = width < 760;
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-      <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { height: compact ? 580 : 680 }]} imageStyle={styles.heroPhoto}>
+      <ImageBackground source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.hero, { height: compact ? 580 : 680 }]} imageStyle={styles.heroPhoto}>
         <View style={styles.shade} />
         <View style={[styles.header, { paddingHorizontal: compact ? 18 : 48 }]}>
-          <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
+          <View style={styles.headerStart}>
+            <Pressable onPress={() => visit('/')} style={[styles.backButton, compact && styles.backButtonCompact]} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
+              <Feather name="arrow-left" size={18} color="#fff" />
+              {!compact ? <Text style={styles.backButtonText}>Voltar</Text> : null}
+            </Pressable>
+            <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
+          </View>
           <View style={styles.nav}>
             {!compact ? <Pressable onPress={() => visit('/veiculos')}><Text style={styles.navText}>Veículos</Text></Pressable> : null}
             <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.whats}><Feather name="phone" size={15} color={BLACK} /><Text style={styles.whatsText}>Falar com a loja</Text></Pressable>
@@ -56,8 +62,22 @@ export function SupermarketPage() {
         </View>
       </View>
       <View style={[styles.photoSection, { paddingHorizontal: compact ? 18 : 48 }]}>
-        <Image source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.storePhoto, { height: compact ? 300 : 480 }]} accessibilityLabel="Fachada do Mix Lustosão Supermercado em Marabá" />
-        <View style={styles.photoCaption}><Text style={styles.photoTitle}>Mix Lustosão Supermercado</Text><Text style={styles.photoText}>BR-230, Jardim Vitória, Marabá - PA</Text></View>
+        <Text style={styles.sectionEyebrow}>CONHEÇA O MIX LUSTOSÃO</Text>
+        <Text style={[styles.sectionTitle, compact ? { fontSize: 30, lineHeight: 36 } : null]}>Cada área, do seu jeito.</Text>
+        <View style={[styles.photoGrid, compact && styles.photoGridCompact]}>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Visão geral do interior do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>O mercado por dentro</Text><Text style={styles.photoText}>Um lugar completo para resolver o seu dia.</Text></View>
+          </View>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-padaria.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Padaria e lanchonete do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>Padaria e lanchonete</Text><Text style={styles.photoText}>Café, doces, salgados e opções para a pausa.</Text></View>
+          </View>
+          <View style={styles.photoCard}>
+            <Image source={{ uri: '/images/mercado-hortifruti.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Hortifruti, frios e congelados do Mix Lustosão" />
+            <View style={styles.photoCaption}><Text style={styles.photoTitle}>Hortifruti, frios e congelados</Text><Text style={styles.photoText}>Mais variedade para as compras da casa.</Text></View>
+          </View>
+        </View>
       </View>
       <View style={[styles.visit, { paddingHorizontal: compact ? 22 : 48 }]}>
         <Text style={styles.visitTitle}>Passe por aqui.</Text>
@@ -83,40 +103,48 @@ const styles = StyleSheet.create({
   heroPhoto: { opacity: 0.82 },
   shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(5,7,9,0.55)' },
   header: { minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.34)' },
+  headerStart: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  backButton: { minHeight: 42, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' },
+  backButtonCompact: { width: 42, height: 42, paddingHorizontal: 0 },
+  backButtonText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
   logo: { width: 172, height: 60 },
+  logoCompact: { width: 124 },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 22 },
-  navText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14 },
+  navText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 14 },
   whats: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 999, backgroundColor: YELLOW },
-  whatsText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 12 },
+  whatsText: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 12 },
   heroContent: { width: '100%', alignItems: 'flex-start', paddingTop: 60, paddingBottom: 64 },
-  eyebrow: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 11, letterSpacing: 2.2, marginBottom: 14 },
-  title: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 56, lineHeight: 64, maxWidth: 740 },
+  eyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 11, letterSpacing: 2.2, marginBottom: 14 },
+  title: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 56, lineHeight: 64, maxWidth: 740 },
   titleCompact: { fontSize: 38, lineHeight: 45 },
-  subtitle: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 17, marginTop: 14 },
+  subtitle: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 17, marginTop: 14 },
   heroActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 25 },
   sections: { paddingTop: 62, paddingBottom: 58, maxWidth: 1200, width: '100%', alignSelf: 'center' },
-  sectionEyebrow: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 10, letterSpacing: 2 },
-  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 40, lineHeight: 47, marginTop: 10, maxWidth: 720 },
-  sectionIntro: { color: '#585858', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 15, lineHeight: 23, marginTop: 12 },
+  sectionEyebrow: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 10, letterSpacing: 2 },
+  sectionTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 40, lineHeight: 47, marginTop: 10, maxWidth: 720 },
+  sectionIntro: { color: '#585858', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 15, lineHeight: 23, marginTop: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 30 },
   gridCompact: { flexDirection: 'column' },
   card: { width: '48%', flexGrow: 1, padding: 24, minHeight: 184, borderRadius: 18, backgroundColor: '#111', justifyContent: 'flex-start' },
   cardCompact: { width: '100%', minHeight: 148 },
   icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,193,7,0.14)', alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-  cardTitle: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '800', fontSize: 18 },
-  cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
-  photoSection: { paddingBottom: 62, maxWidth: 1296, width: '100%', alignSelf: 'center' },
-  storePhoto: { width: '100%', borderRadius: 20 },
-  photoCaption: { marginTop: 16, gap: 5 },
-  photoTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 18 },
-  photoText: { color: '#656565', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 13 },
+  cardTitle: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
+  cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
+  photoSection: { paddingBottom: 62, paddingTop: 8, maxWidth: 1296, width: '100%', alignSelf: 'center' },
+  photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 26 },
+  photoGridCompact: { flexDirection: 'column' },
+  photoCard: { flex: 1, minWidth: 260, overflow: 'hidden', borderRadius: 16, backgroundColor: '#fff' },
+  galleryPhoto: { width: '100%', borderRadius: 16 },
+  photoCaption: { marginTop: 13, gap: 5, paddingHorizontal: 2, paddingBottom: 8 },
+  photoTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
+  photoText: { color: '#656565', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 13 },
   visit: { paddingVertical: 58, backgroundColor: '#111' },
-  visitTitle: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 34 },
-  visitText: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 15, lineHeight: 23, maxWidth: 680, marginTop: 10 },
+  visitTitle: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 34 },
+  visitText: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 15, lineHeight: 23, maxWidth: 680, marginTop: 10 },
   visitActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 22 },
   footer: { minHeight: 130, backgroundColor: BLACK, paddingHorizontal: 24, paddingVertical: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 },
   footerLogo: { width: 156, height: 54 },
-  footerLink: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 13 },
-  copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11 },
+  footerLink: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
+  copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 11 },
 });
 
