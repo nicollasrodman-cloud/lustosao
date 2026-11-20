@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from '@expo-google-fonts/inter';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import {
   Image, ImageBackground, Linking, Modal, Platform, Pressable, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, useWindowDimensions, View,
@@ -251,7 +250,7 @@ const styles = StyleSheet.create({
   heroContent: { width: '100%', alignSelf: 'center', flex: 1, justifyContent: 'center', paddingBottom: 42 },
   heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   heroEyebrowText: { color: YELLOW, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
-  heroTitle: { color: WHITE, fontFamily: 'BarlowCondensed_700Bold', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
+  heroTitle: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
   yellowText: { color: YELLOW },
   heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Inter_400Regular', fontWeight: '400', lineHeight: 26, marginTop: 16 },
   heroActions: { gap: 13, marginTop: 24 },
@@ -265,7 +264,7 @@ const styles = StyleSheet.create({
   container: { width: '100%', maxWidth, alignSelf: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 26, marginBottom: 28, flexWrap: 'wrap' },
   kicker: { fontFamily: 'Inter_700Bold', fontWeight: '700', color: BLACK, fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
-  sectionTitle: { color: BLACK, fontFamily: 'BarlowCondensed_700Bold', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
+  sectionTitle: { color: BLACK, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
   whiteTitle: { color: WHITE },
   sectionIntro: { color: '#626262', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 14, lineHeight: 23 },
   darkIntro: { color: 'rgba(255,255,255,0.67)' },
@@ -311,7 +310,7 @@ const styles = StyleSheet.create({
   stockInquiryText: { maxWidth: 520, color: 'rgba(255,255,255,0.74)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 8 },
   contactGrid: { gap: 24, alignItems: 'stretch' },
   contactCard: { backgroundColor: BLACK, borderRadius: 22, padding: 24 },
-  contactHeading: { color: WHITE, fontFamily: 'BarlowCondensed_700Bold', fontWeight: '900', fontStyle: 'italic', fontSize: 28 },
+  contactHeading: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', fontSize: 28 },
   contactSub: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 12, marginTop: 5, marginBottom: 22 },
   inputLabel: { color: WHITE, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 11, marginBottom: 6, marginTop: 11 },
   input: { minHeight: 46, borderRadius: 12, backgroundColor: '#242424', paddingHorizontal: 13, color: WHITE, fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 13 },
@@ -348,10 +347,11 @@ const styles = StyleSheet.create({
 
 
 export default function App() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black, BarlowCondensed_700Bold });
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: WHITE }} />;
   const path = Platform.OS === 'web' && typeof window !== 'undefined' ? (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) : '/';
   if (path === '/veiculos') return <VehiclesPage />;
   if (path === '/supermercado') return <SupermarketPage />;
   return <BusinessHome />;
 }
+
