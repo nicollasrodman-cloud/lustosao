@@ -11,6 +11,8 @@ import { GlassButton } from './src/components/GlassButton';
 import { LazyImage } from './src/components/LazyImage';
 import { BusinessHome } from './src/pages/BusinessHome';
 import { SupermarketPage } from './src/pages/SupermarketPage';
+import { AdminPage } from './src/pages/AdminPage';
+import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from './src/config';
 import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES, METRICS } from './src/data';
 
 const BLACK = '#0A0A0A';
@@ -38,6 +40,14 @@ function VehiclesPage() {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
+  const [vehicles, setVehicles] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
+      .then((response) => response.ok ? response.json() : { vehicles: [] })
+      .then((result) => setVehicles(result.vehicles || []))
+      .catch(() => setVehicles([]));
+  }, []);
 
   useEffect(() => {
     const doc = (globalThis as any).document;
@@ -107,12 +117,18 @@ function VehiclesPage() {
               <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56, lineHeight: compact ? 48 : 64 }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370 }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
-            <View style={styles.stockInquiryCard}>
+            {vehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
+              {vehicles.map((vehicle) => <View key={vehicle.id} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
+                <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} />
+                <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${vehicle.brand} ${vehicle.model} ${vehicle.year}.`))} style={{ marginTop: 12 }}>Tenho interesse</GlassButton></View>
+              </View>)}
+              <Pressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></Pressable>
+            </View> : <View style={styles.stockInquiryCard}>
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
               <Text style={styles.stockInquiryTitle}>Consulte o estoque atualizado</Text>
               <Text style={styles.stockInquiryText}>Os veículos disponíveis mudam com frequência. Fale com a equipe para receber opções reais, fotos atuais e condições.</Text>
               <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão. Pode me enviar o estoque atualizado?'))} style={{ marginTop: 20 }}>Consultar pelo WhatsApp</GlassButton>
-            </View>
+            </View>}
           </View>
         </View>
 
@@ -125,7 +141,7 @@ function VehiclesPage() {
             <View style={[styles.galleryGrid, { flexDirection: compact ? 'column' : 'row' }]}>
               {DELIVERY_IMAGES.map((item, index) => <Pressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { height: galleryHeight, flex: compact ? undefined : 1 }]}>
                 <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="contain" accessibilityLabel={item.alt} />
-                <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View><View style={styles.galleryExpand}><Feather name="maximize-2" size={17} color={WHITE} /></View>
+                <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View>
               </Pressable>)}
             </View>
             <Text style={styles.photoNotice}>Fotos reais da loja e dos veículos em Marabá.</Text>
@@ -283,7 +299,6 @@ const styles = StyleSheet.create({
   galleryCaption: { position: 'absolute', left: 18, bottom: 18 },
   galleryCaptionMain: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', fontSize: 24 },
   galleryCaptionSub: { color: YELLOW, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
-  galleryExpand: { position: 'absolute', top: 15, right: 15, height: 38, width: 38, borderRadius: 19, backgroundColor: 'rgba(10,10,10,0.5)', alignItems: 'center', justifyContent: 'center' },
   photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 10, marginTop: 14 },
   benefitGrid: { gap: 12, flexWrap: 'wrap' },
   benefitCard: { flex: 1, minHeight: 215, backgroundColor: BLACK, padding: 22, borderRadius: 20 },
@@ -304,6 +319,17 @@ const styles = StyleSheet.create({
   testimonialQuote: { color: WHITE, fontFamily: 'Inter_700Bold', fontWeight: '700', textAlign: 'center', maxWidth: 610 },
   testimonialNote: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 11, marginTop: 10, textAlign: 'center' },
   reviewActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 22 },
+  stockGrid: { flexWrap: 'wrap', gap: 18, justifyContent: 'center' },
+  publicVehicleCard: { minWidth: 260, maxWidth: 360, overflow: 'hidden', backgroundColor: WHITE, borderRadius: 18 },
+  publicVehicleImage: { width: '100%', height: 210, backgroundColor: '#E5E5E5' },
+  publicVehicleBody: { padding: 17 },
+  publicVehicleBrand: { color: '#777', fontFamily: 'Inter_700Bold', fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase' },
+  publicVehicleModel: { color: BLACK, fontFamily: 'Inter_900Black', fontSize: 21, marginTop: 4 },
+  publicVehicleMeta: { color: '#555', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 9 },
+  publicVehiclePrice: { color: BLACK, fontFamily: 'Inter_900Black', fontSize: 23, marginTop: 12 },
+  publicVehicleDescription: { color: '#555', fontFamily: 'Inter_400Regular', fontSize: 13, lineHeight: 19, marginTop: 8 },
+  stockMore: { minHeight: 56, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: YELLOW, borderRadius: 12, alignSelf: 'center' },
+  stockMoreText: { color: BLACK, fontFamily: 'Inter_700Bold', fontSize: 13 },
   stockInquiryCard: { width: '100%', minHeight: 250, padding: 28, borderRadius: 22, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   stockInquiryIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   stockInquiryTitle: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontSize: 23, textAlign: 'center' },
@@ -350,6 +376,7 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: WHITE }} />;
   const path = Platform.OS === 'web' && typeof window !== 'undefined' ? (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) : '/';
+  if (path === '/admin') return <AdminPage />;
   if (path === '/veiculos') return <VehiclesPage />;
   if (path === '/supermercado') return <SupermarketPage />;
   return <BusinessHome />;
