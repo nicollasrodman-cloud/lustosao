@@ -25,7 +25,12 @@ export function BusinessHome() {
           {!compact ? <View style={styles.headerLinks}>
             <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
             <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>
-          </View> : null}
+            <Pressable onPress={() => visit('/admin')} style={styles.adminButton} accessibilityRole="button" accessibilityLabel="Abrir acesso da funcionária">
+              <Feather name="lock" size={14} color={BLACK} /><Text style={styles.adminButtonText}>Área da funcionária</Text>
+            </Pressable>
+          </View> : <Pressable onPress={() => visit('/admin')} style={styles.adminButton} accessibilityRole="button" accessibilityLabel="Abrir acesso da funcionária">
+            <Feather name="lock" size={14} color={BLACK} /><Text style={styles.adminButtonText}>Área da funcionária</Text>
+          </Pressable>}
         </View>
         <View style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
           <Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text>
@@ -63,6 +68,8 @@ const styles = StyleSheet.create({
   logo: { width: 174, height: 62 },
   headerLinks: { flexDirection: 'row', alignItems: 'center', gap: 30 },
   headerLink: { color: '#fff', fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 14 },
+  adminButton: { minHeight: 40, paddingHorizontal: 13, borderRadius: 999, backgroundColor: YELLOW, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  adminButtonText: { color: BLACK, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 12 },
   content: { width: '100%', alignItems: 'flex-start', paddingBottom: 54 },
   eyebrow: { color: BLACK, fontFamily: 'Inter_400Regular', fontSize: 11, fontWeight: '900', letterSpacing: 2.2, marginBottom: 15 },
   title: { color: BLACK, fontFamily: 'Inter_900Black', fontWeight: '900', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -1.8 },
