@@ -10,6 +10,7 @@ import { LazyImage } from './src/components/LazyImage';
 import { BusinessHome } from './src/pages/BusinessHome';
 import { SupermarketPage } from './src/pages/SupermarketPage';
 import { AdminPage } from './src/pages/AdminPage';
+import { TransportadoraPage } from './src/pages/TransportadoraPage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from './src/config';
 import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES, METRICS } from './src/data';
 
@@ -401,5 +402,6 @@ export default function App() {
   if (path === '/admin') return <AdminPage />;
   if (path === '/veiculos') return <VehiclesPage />;
   if (path === '/supermercado') return <SupermarketPage />;
+  if (path === '/transportadora') return <TransportadoraPage />;
   return <BusinessHome />;
 }

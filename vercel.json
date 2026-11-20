@@ -11,6 +11,10 @@
     {
       "source": "/admin",
       "destination": "/"
+    },
+    {
+      "source": "/transportadora",
+      "destination": "/"
     }
   ]
 }

@@ -46,7 +46,7 @@ export function BusinessHome() {
             <View style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.transportLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" /></View>
               <Text style={styles.optionDescription}>Transporte e soluções logísticas para empresas.</Text>
-              <GlassButton onPress={() => Linking.openURL(WHATSAPP)} variant="primary" style={styles.action} accessibilityLabel="Falar sobre transporte com a Lustosão">Falar sobre transporte</GlassButton>
+              <GlassButton onPress={() => visit('/transportadora')} variant="primary" style={styles.action} accessibilityLabel="Acessar a transportadora Lustosão Empresas">Acessar a transportadora</GlassButton>
             </View>
           </View>
           <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.address}>
@@ -97,20 +97,17 @@ const styles = StyleSheet.create({
   vehicleLogo: { width: '100%', maxWidth: 228, height: 76 },
   marketLogo: { width: '100%', maxWidth: 252, height: 112 },
   transportLogo: { width: '100%', maxWidth: 252, height: 112 },
-
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, height: 60, marginTop: 9 },
   action: { width: '100%', height: 52, marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
   addressText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 13 },
   bottom: { width: '100%', minHeight: 190, paddingHorizontal: 26, paddingVertical: 22, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: 'rgba(10,10,10,0.84)' },
-
   bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
   footerLogos: { width: '100%', maxWidth: 760, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: 20 },
   footerLogosCompact: { flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
   footerBrandLogo: { width: 180, height: 58 },
   footerAddress: { maxWidth: 720, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   footerAddressText: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 12, lineHeight: 18, textAlign: 'center' },
-
   contact: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   contactText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 12 },
 });
