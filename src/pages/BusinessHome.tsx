@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
-const WHATSAPP = 'https://wa.me/5594991320060?text=Olá! Gostaria de falar com a equipe Lustosão.';
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=BR+230+Transamazônica%2C+km+02+-+KM2%2C+Marabá+-+PA%2C+68503-430%2C+após+o+aeroporto';
 
 function visit(path: string) {
@@ -16,57 +16,60 @@ function visit(path: string) {
 export function BusinessHome() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
+  const reduceMotion = useReducedMotion();
+  const [footerVisible, setFooterVisible] = useState(false);
   return (
     <View style={styles.page}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator scrollEventThrottle={16} onScroll={(event) => { if (!footerVisible && event.nativeEvent.contentOffset.y > 28) setFooterVisible(true); }}>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
         <View style={styles.shade} />
-        <View style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
             <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
             <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>
           </View> : null}
-        </View>
-        <View style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
-          <Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text>
-          <Text style={[styles.title, compact ? styles.titleCompact : null]}>Lustosão.{ '\n' }Tudo mais perto de você.</Text>
-          <Text style={styles.description}>Escolha sua próxima experiência com a Lustosão: veículos, supermercado ou transporte para empresas.</Text>
+        </Animated.View>
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(720)} style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(650)} style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null]}>Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).duration(650)} style={styles.description}>Escolha sua próxima experiência com a Lustosão: veículos, supermercado ou transporte para empresas.</Animated.Text>
           <View style={[styles.options, compact ? styles.optionsCompact : null]}>
-            <View style={[styles.option, compact ? styles.optionCompact : null]}>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={styles.vehicleLogo} accessibilityLabel="Logo Lustosão Veículos" /></View>
               <Text style={styles.optionDescription}>Carros selecionados e atendimento próximo para encontrar seu próximo veículo.</Text>
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
-            </View>
-            <View style={[styles.option, compact ? styles.optionCompact : null]}>
+            </Animated.View>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(640).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={styles.marketLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
               <Text style={styles.optionDescription}>Mercado, padaria, açougue, hortifruti e restaurante.</Text>
               <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
-            </View>
-            <View style={[styles.option, compact ? styles.optionCompact : null]}>
+            </Animated.View>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(760).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
               <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.transportLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" /></View>
               <Text style={styles.optionDescription}>Transporte e soluções logísticas para empresas.</Text>
               <GlassButton onPress={() => visit('/transportadora')} variant="primary" style={styles.action} accessibilityLabel="Acessar a transportadora Lustosão Empresas">Acessar a transportadora</GlassButton>
-            </View>
+            </Animated.View>
           </View>
-          <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.address}>
-            <Feather name="map-pin" size={16} color={YELLOW} />
-            <Text style={styles.addressText}>BR-230 · Jardim Vitória · Marabá, PA</Text>
-          </Pressable>
-        </View>
-        <View style={styles.bottom}>
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(880).duration(620)}>
+            <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.locationCard} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
+              <View style={styles.locationIcon}><Feather name="map-pin" size={21} color={BLACK} /></View>
+              <View style={styles.locationCopy}>
+                <Text style={styles.locationEyebrow}>LOCALIZAÇÃO</Text>
+                <Text style={styles.addressText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text>
+              </View>
+              <View style={styles.locationAction}><Text style={styles.locationActionText}>COMO CHEGAR</Text><Feather name="arrow-up-right" size={16} color={YELLOW} /></View>
+            </Pressable>
+          </Animated.View>
+        </Animated.View>
+        {footerVisible ? <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={styles.bottom}>
           <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
           <View style={[styles.footerLogos, compact ? styles.footerLogosCompact : null]}>
             <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Veículos" />
             <Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" />
             <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" />
           </View>
-          <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.footerAddress} accessibilityRole="link" accessibilityLabel="Abrir endereço no mapa">
-            <Feather name="map-pin" size={16} color={YELLOW} />
-            <Text style={styles.footerAddressText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text>
-          </Pressable>
-          <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contact}><Feather name="phone" size={15} color={YELLOW} /><Text style={styles.contactText}>Fale com a nossa equipe</Text></Pressable>
-        </View>
+        </Animated.View> : null}
       </ImageBackground>
       </ScrollView>
     </View>
@@ -99,16 +102,17 @@ const styles = StyleSheet.create({
   transportLogo: { width: '100%', maxWidth: 252, height: 112 },
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, height: 60, marginTop: 9 },
   action: { width: '100%', height: 52, marginTop: 18 },
-  address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
-  addressText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 13 },
+  locationCard: { width: '100%', maxWidth: 780, minHeight: 90, flexDirection: 'row', alignItems: 'center', gap: 15, marginTop: 26, paddingHorizontal: 18, paddingVertical: 16, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(10,10,10,0.82)' },
+  locationIcon: { width: 46, height: 46, flexShrink: 0, borderRadius: 14, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  locationCopy: { flex: 1, gap: 5 },
+  locationEyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 9, letterSpacing: 1.5 },
+  addressText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 12, lineHeight: 18 },
+  locationAction: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  locationActionText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 9, letterSpacing: 0.8 },
   bottom: { width: '100%', minHeight: 190, paddingHorizontal: 26, paddingVertical: 22, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: 'rgba(10,10,10,0.84)' },
   bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
   footerLogos: { width: '100%', maxWidth: 760, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', gap: 20 },
   footerLogosCompact: { flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
   footerBrandLogo: { width: 180, height: 58 },
-  footerAddress: { maxWidth: 720, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  footerAddressText: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  contact: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  contactText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 12 },
 });
 
