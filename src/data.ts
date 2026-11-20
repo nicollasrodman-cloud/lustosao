@@ -11,6 +11,7 @@ export const VEHICLES: Array<{ id: string; brand: string; brandLogo: string; mod
 
 export const DELIVERY_IMAGES = [
   { uri: '/images/lustosao-loja-1.jpg', alt: 'Picape branca em frente à Lustosão Veículos, em Marabá' },
+  { uri: '/images/lustosao-entrega-01.jpg', alt: 'Entrega de veículo na Lustosão Veículos em Marabá' },
 ];
 
 export const HERO_IMAGES = [
@@ -30,3 +31,4 @@ export const METRICS = [
   { value: '+X', label: 'anos de mercado' },
   { value: '100%', label: 'compromisso com você' },
 ];
+
