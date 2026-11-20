@@ -4,7 +4,7 @@ import {
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { GlassButton } from './src/components/GlassButton';
 import { LazyImage } from './src/components/LazyImage';
 import { BusinessHome } from './src/pages/BusinessHome';
@@ -32,17 +32,10 @@ function VehiclesPage() {
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
   const [positions, setPositions] = useState<Record<string, number>>({});
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [headerSolid, setHeaderSolid] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
-  const menuProgress = useSharedValue(0);
-  const heroFirstOpacity = useSharedValue(1);
-  const heroSecondOpacity = useSharedValue(0);
-  const heroFirstFade = useAnimatedStyle(() => ({ opacity: heroFirstOpacity.value }));
-  const heroSecondFade = useAnimatedStyle(() => ({ opacity: heroSecondOpacity.value }));
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -61,26 +54,11 @@ function VehiclesPage() {
     else HERO_IMAGES.forEach((uri) => { void Image.prefetch(uri); });
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => setActiveSlide((current) => (current + 1) % HERO_IMAGES.length), 6200);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const first = activeSlide === 0 ? 1 : 0;
-    const second = activeSlide === 1 ? 1 : 0;
-    heroFirstOpacity.value = reduceMotion ? first : withTiming(first, { duration: 1000 });
-    heroSecondOpacity.value = reduceMotion ? second : withTiming(second, { duration: 1000 });
-  }, [activeSlide, reduceMotion]);
-
-  useEffect(() => { menuProgress.value = reduceMotion ? (menuOpen ? 1 : 0) : withSpring(menuOpen ? 1 : 0, { damping: 20, stiffness: 180 }); }, [menuOpen, reduceMotion]);
-  const menuStyle = useAnimatedStyle(() => ({ opacity: menuProgress.value, transform: [{ translateY: (1 - menuProgress.value) * -14 }] }));
 
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
     const y = positions[id] ?? 0;
     scrollRef.current?.scrollTo({ y: Math.max(0, y - 72), animated: true });
-    setMenuOpen(false);
   };
 
   const submitForm = () => {
@@ -94,32 +72,12 @@ function VehiclesPage() {
     <View style={styles.app}>
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
-        <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28 }]}>
-          <Pressable onPress={() => goTo('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, início" style={styles.brandLockup}>
-            <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
+        <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
+          <Pressable onPress={() => goToSite('/')} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={styles.backToServices}>
+            <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backToServicesText}>Voltar</Text>
           </Pressable>
-          {!compact ? (
-            <View style={styles.navRow}>
-              <Pressable onPress={() => goToSite('/')} style={styles.navButton}><Text style={styles.navText}>Início</Text></Pressable>
-              {navItems.filter((item) => item.id !== 'inicio').map((item) => <Pressable key={item.id} onPress={() => goTo(item.id)} style={styles.navButton}><Text style={styles.navText}>{item.label}</Text></Pressable>)}
-              <Pressable onPress={() => goToSite('/supermercado')} style={styles.navButton}><Text style={styles.navText}>Supermercado</Text></Pressable>
-              <GlassButton compact onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}>Falar no WhatsApp</GlassButton>
-            </View>
-          ) : (
-            <View style={styles.mobileHeaderActions}>
-              <Pressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} accessibilityLabel="Falar no WhatsApp" accessibilityRole="button" style={styles.mobileWhats}><FontAwesome name="whatsapp" size={19} color={BLACK} /></Pressable>
-              <Pressable onPress={() => setMenuOpen((open) => !open)} accessibilityLabel={menuOpen ? 'Fechar menu' : 'Abrir menu'} accessibilityRole="button" style={styles.hamburger}><Feather name={menuOpen ? 'x' : 'menu'} size={25} color={WHITE} /></Pressable>
-            </View>
-          )}
+          <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
         </View>
-        {compact && menuOpen && (
-          <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(180)} exiting={reduceMotion ? undefined : FadeOut.duration(130)} style={[styles.mobilePanel, menuStyle]}>
-            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(25).duration(260)}><Pressable onPress={() => goToSite('/')} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>Início</Text></Pressable></Animated.View>
-            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(70).duration(260)}><Pressable onPress={() => goToSite('/supermercado')} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>Supermercado</Text></Pressable></Animated.View>
-            {navItems.filter((item) => item.id !== 'inicio').map((item, index) => <Animated.View key={item.id} entering={reduceMotion ? undefined : FadeInDown.delay(index * 45).duration(260)}><Pressable onPress={() => goTo(item.id)} style={styles.mobileNavItem}><Text style={styles.mobileNavText}>{item.label}</Text></Pressable></Animated.View>)}
-            <GlassButton onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} style={{ marginTop: 14 }}>Falar no WhatsApp</GlassButton>
-          </Animated.View>
-        )}
       </View>
 
       <ScrollView
@@ -130,8 +88,7 @@ function VehiclesPage() {
       >
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <View style={[styles.hero, { minHeight: Math.max(height, 690) }]}>
-            <Animated.Image source={{ uri: HERO_IMAGES[0] }} style={[StyleSheet.absoluteFillObject, heroFirstFade]} resizeMode="cover" accessible={false} />
-            <Animated.Image source={{ uri: HERO_IMAGES[1] }} style={[StyleSheet.absoluteFillObject, heroSecondFade]} resizeMode="cover" accessible={false} />
+            <Image source={{ uri: HERO_IMAGES[0] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" accessible={false} />
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
@@ -148,10 +105,7 @@ function VehiclesPage() {
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(680).springify()} style={[styles.metricsRow, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'flex-start' : 'center' }]}>
                 {METRICS.map((metric, index) => <View key={metric.label} style={[styles.metric]}><Text style={styles.metricValue}>{metric.value}</Text><Text style={styles.metricLabel}>{metric.label}</Text></View>)}
               </Animated.View>
-              <View style={styles.heroBottom}>
-                <View style={styles.slideDots}>{HERO_IMAGES.map((_, index) => <Pressable key={index} onPress={() => setActiveSlide(index)} accessibilityLabel={`Mostrar imagem ${index + 1}`} style={[styles.dot, activeSlide === index ? styles.dotActive : null]} />)}</View>
-                
-              </View>
+
             </View>
           </View>
         </View>
@@ -297,12 +251,8 @@ const styles = StyleSheet.create({
   navRow: { flexDirection: 'row', alignItems: 'center', gap: 22 },
   navButton: { paddingVertical: 12 },
   navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13 },
-  mobileHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mobileWhats: { height: 39, width: 39, borderRadius: 20, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
-  hamburger: { height: 40, width: 40, alignItems: 'center', justifyContent: 'center' },
-  mobilePanel: { paddingHorizontal: 22, paddingBottom: 22, paddingTop: 8, backgroundColor: 'rgba(10,10,10,0.98)' },
-  mobileNavItem: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
-  mobileNavText: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '600', fontSize: 16 },
+  backToServices: { height: 42, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  backToServicesText: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 13 },
   hero: { width: '100%', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#111111' },
   heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.44)' },
   heroContent: { width: '100%', alignSelf: 'center', flex: 1, justifyContent: 'center', paddingBottom: 42 },
@@ -316,10 +266,6 @@ const styles = StyleSheet.create({
   metric: { paddingVertical: 2, marginRight: 28, marginBottom: 9 },
   metricValue: { color: WHITE, fontFamily: 'Satoshi', fontWeight: '900', fontStyle: 'italic', fontSize: 27, lineHeight: 28 },
   metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'Satoshi', fontWeight: '400', fontSize: 11, marginTop: 2 },
-  heroBottom: { position: 'absolute', bottom: 30, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  slideDots: { flexDirection: 'row', gap: 8 },
-  dot: { height: 9, width: 9, backgroundColor: 'rgba(255,255,255,0.45)', borderRadius: 99 },
-  dotActive: { backgroundColor: YELLOW },
   section: { paddingVertical: 84 },
   lightSection: { backgroundColor: '#F7F7F5' },
   darkSection: { backgroundColor: BLACK },
