@@ -32,7 +32,7 @@ function VehiclesPage() {
   const compact = width < 760;
   const galleryContentWidth = compact ? Math.max(280, width - 40) : Math.min(width, maxWidth) - 76;
   const galleryFrameWidth = Math.min(galleryContentWidth, 680);
-  const galleryHeight = Math.round(galleryFrameWidth / (1300 / 1209));
+  const galleryHeight = Math.round(galleryFrameWidth * 3 / 4);
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
   const galleryCarouselRef = useRef<ScrollView>(null);
@@ -148,17 +148,17 @@ function VehiclesPage() {
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
               <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56 }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>A melhor parte da venda é ver a alegria de quem sai dirigindo.</Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu a Lustosão.</Text>
             </View>
             <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
               <ScrollView ref={galleryCarouselRef} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryTrack}>
                 {DELIVERY_IMAGES.map((item, index) => <Pressable key={index} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
-                  <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="contain" accessibilityLabel={item.alt} />
-                  <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View>
+                  <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="cover" accessibilityLabel={item.alt} />
+                  <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais uma conquista entregue</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS · MARABÁ</Text></View>
                 </Pressable>)}
               </ScrollView>
             </View>
-            <Text style={styles.photoNotice}>Fotos reais da loja e dos veículos em Marabá.</Text>
+            <Text style={styles.photoNotice}>Cada entrega marca o começo de uma nova jornada.</Text>
           </View>
         </View>
 
