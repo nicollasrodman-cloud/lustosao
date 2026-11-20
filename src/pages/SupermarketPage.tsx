@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   photoSection: { paddingBottom: 62, paddingTop: 8, maxWidth: 1296, width: '100%', alignSelf: 'center' },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 26 },
   photoGridCompact: { flexDirection: 'column' },
-  photoCard: { flex: 1, minWidth: 260, overflow: 'hidden', borderRadius: 16, backgroundColor: '#fff' },
+  photoCard: { flex: 1, minWidth: 190, overflow: 'hidden', borderRadius: 16, backgroundColor: '#fff' },
   galleryPhoto: { width: '100%', borderRadius: 16 },
   photoCaption: { marginTop: 13, gap: 5, paddingHorizontal: 2, paddingBottom: 8 },
   photoTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
