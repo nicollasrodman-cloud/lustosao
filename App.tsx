@@ -31,10 +31,12 @@ function VehiclesPage() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
   const galleryContentWidth = compact ? Math.max(280, width - 40) : Math.min(width, maxWidth) - 76;
-  const galleryCardWidth = compact ? galleryContentWidth : (galleryContentWidth - 16) / 2;
-  const galleryHeight = Math.round(galleryCardWidth / (1300 / 1209));
+  const galleryFrameWidth = Math.min(galleryContentWidth, 680);
+  const galleryHeight = Math.round(galleryFrameWidth / (1300 / 1209));
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
+  const galleryCarouselRef = useRef<ScrollView>(null);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [headerSolid, setHeaderSolid] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -54,6 +56,16 @@ function VehiclesPage() {
     if (Platform.OS === 'web' && doc) HERO_IMAGES.forEach((uri) => { const image = doc.createElement('img'); image.src = uri; });
     else HERO_IMAGES.forEach((uri) => { void Image.prefetch(uri); });
   }, []);
+
+  useEffect(() => {
+    if (DELIVERY_IMAGES.length < 2) return;
+    const timer = setInterval(() => setGalleryIndex((index) => (index + 1) % DELIVERY_IMAGES.length), 4500);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    galleryCarouselRef.current?.scrollTo({ x: galleryIndex * galleryFrameWidth, animated: !reduceMotion });
+  }, [galleryIndex, galleryFrameWidth, reduceMotion]);
 
 
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
@@ -138,11 +150,13 @@ function VehiclesPage() {
               <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56 }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>A melhor parte da venda é ver a alegria de quem sai dirigindo.</Text>
             </View>
-            <View style={[styles.galleryGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {DELIVERY_IMAGES.map((item, index) => <Pressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { height: galleryHeight, flex: compact ? undefined : 1 }]}>
-                <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="contain" accessibilityLabel={item.alt} />
-                <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View>
-              </Pressable>)}
+            <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
+              <ScrollView ref={galleryCarouselRef} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryTrack}>
+                {DELIVERY_IMAGES.map((item, index) => <Pressable key={index} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
+                  <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="contain" accessibilityLabel={item.alt} />
+                  <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Na Lustosão Veículos</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS</Text></View>
+                </Pressable>)}
+              </ScrollView>
             </View>
             <Text style={styles.photoNotice}>Fotos reais da loja e dos veículos em Marabá.</Text>
           </View>
@@ -266,7 +280,7 @@ const styles = StyleSheet.create({
   heroContent: { width: '100%', alignSelf: 'center', flex: 1, justifyContent: 'center', paddingBottom: 42 },
   heroEyebrow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   heroEyebrowText: { color: YELLOW, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 11, letterSpacing: 2 },
-  heroTitle: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.6 },
+  heroTitle: { color: WHITE, fontFamily: 'Inter_700Bold', fontWeight: '700', letterSpacing: 0 },
   yellowText: { color: YELLOW },
   heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Inter_400Regular', fontWeight: '400', lineHeight: 26, marginTop: 16 },
   heroActions: { gap: 13, marginTop: 24 },
@@ -280,7 +294,7 @@ const styles = StyleSheet.create({
   container: { width: '100%', maxWidth, alignSelf: 'center' },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 26, marginBottom: 28, flexWrap: 'wrap' },
   kicker: { fontFamily: 'Inter_700Bold', fontWeight: '700', color: BLACK, fontSize: 10, letterSpacing: 1.8, marginBottom: 9 },
-  sectionTitle: { color: BLACK, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', letterSpacing: -0.3 },
+  sectionTitle: { color: BLACK, fontFamily: 'Inter_700Bold', fontWeight: '700', letterSpacing: 0 },
   whiteTitle: { color: WHITE },
   sectionIntro: { color: '#626262', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 14, lineHeight: 23 },
   darkIntro: { color: 'rgba(255,255,255,0.67)' },
@@ -292,12 +306,13 @@ const styles = StyleSheet.create({
   sampleNote: { color: '#7A7A7A', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 11, marginLeft: 'auto' },
   vehicleGrid: { gap: 18, alignItems: 'stretch', flexWrap: 'wrap' },
   stockDisclaimer: { color: 'rgba(10,10,10,0.72)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 11, marginTop: 16 },
-  galleryGrid: { gap: 16 },
+  galleryGrid: { overflow: 'hidden' },
+  galleryTrack: { flexDirection: 'row' },
   galleryTile: { borderRadius: 0, overflow: 'hidden', backgroundColor: '#242424', position: 'relative' },
   galleryImage: { width: '100%', height: '100%' },
   galleryShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
   galleryCaption: { position: 'absolute', left: 18, bottom: 18 },
-  galleryCaptionMain: { color: WHITE, fontFamily: 'Inter_900Black', fontWeight: '900', fontStyle: 'italic', fontSize: 24 },
+  galleryCaptionMain: { color: WHITE, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 22 },
   galleryCaptionSub: { color: YELLOW, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 9, letterSpacing: 1.8, marginTop: 4 },
   photoNotice: { color: 'rgba(255,255,255,0.4)', fontFamily: 'Inter_400Regular', fontWeight: '400', fontSize: 10, marginTop: 14 },
   benefitGrid: { gap: 12, flexWrap: 'wrap' },
