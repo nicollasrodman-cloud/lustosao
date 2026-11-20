@@ -37,9 +37,9 @@ export function BusinessHome() {
               <Text style={styles.optionDescription}>Carros populares, atendimento próximo e opções para você encontrar seu próximo veículo.</Text>
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
             </View>
-            <View style={[styles.option, compact ? styles.optionCompact : null]}>
+            <View style={[styles.option, styles.marketOption, compact ? styles.optionCompact : null]}>
               <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-mix-lustosao.svg' }} resizeMode="contain" style={styles.marketLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
-              <Text style={styles.optionDescription}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
+              <Text style={[styles.optionDescription, styles.marketOptionDescription]}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
               <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
             </View>
           </View>
@@ -72,10 +72,12 @@ const styles = StyleSheet.create({
   optionsCompact: { flexDirection: 'column', gap: 12, marginTop: 26 },
   option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   optionCompact: { padding: 20, borderRadius: 18 },
+  marketOption: { backgroundColor: '#FFFFFF', borderColor: 'rgba(10,10,10,0.12)' },
   optionLogo: { width: '100%', height: 76, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
   vehicleLogo: { width: 228, height: 76 },
   marketLogo: { width: 224, height: 76 },
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Helvetica Neue', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
+  marketOptionDescription: { color: 'rgba(10,10,10,0.78)' },
   action: { width: '100%', marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
   addressText: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '600', fontSize: 13 },
