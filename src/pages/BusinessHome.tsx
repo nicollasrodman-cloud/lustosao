@@ -39,7 +39,7 @@ export function BusinessHome() {
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
             </View>
             <View style={[styles.option, styles.marketOption, compact ? styles.optionCompact : null]}>
-              <View style={[styles.optionLogo, { height: 112 }]}><Image source={{ uri: '/images/logo-mix-lustosao-oficial.svg' }} resizeMode="contain" style={styles.marketLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
+              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-mix-lustosao-oficial.svg' }} resizeMode="contain" style={styles.marketLogo} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
               <Text style={[styles.optionDescription, styles.marketOptionDescription]}>Padaria e lanchonete, açougue, hortifruti e restaurante em um só lugar.</Text>
               <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
             </View>
@@ -77,12 +77,12 @@ const styles = StyleSheet.create({
   option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   optionCompact: { padding: 20, borderRadius: 18 },
   marketOption: { backgroundColor: '#FFFFFF', borderColor: 'rgba(10,10,10,0.12)' },
-  optionLogo: { width: '100%', height: 76, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
+  optionLogo: { width: '100%', height: 112, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
   vehicleLogo: { width: 228, height: 76 },
   marketLogo: { width: 252, height: 112 },
-  optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
+  optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, height: 60, marginTop: 9 },
   marketOptionDescription: { color: 'rgba(10,10,10,0.78)' },
-  action: { width: '100%', marginTop: 18 },
+  action: { width: '100%', height: 52, marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
   addressText: { color: '#FFFFFF', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 13 },
   bottom: { minHeight: 62, paddingHorizontal: 26, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, backgroundColor: 'rgba(10,10,10,0.66)' },
