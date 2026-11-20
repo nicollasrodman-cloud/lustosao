@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
@@ -22,7 +22,6 @@ function visit(path: string) {
 export function SupermarketPage() {
   const { width } = useWindowDimensions();
   const compact = width < 760;
-  useEffect(() => { if (Platform.OS !== 'web' || typeof document === 'undefined' || document.querySelector('link[data-lustosao-font]')) return; const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap'; link.setAttribute('data-lustosao-font', 'true'); document.head.appendChild(link); }, []);
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { height: compact ? 580 : 680 }]} imageStyle={styles.heroPhoto}>
@@ -78,7 +77,7 @@ export function SupermarketPage() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#fff' },
+  page: { flex: 1, backgroundColor: YELLOW },
   pageContent: { paddingBottom: 0 },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden', backgroundColor: BLACK },
   heroPhoto: { opacity: 0.82 },
@@ -86,37 +85,37 @@ const styles = StyleSheet.create({
   header: { minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.34)' },
   logo: { width: 172, height: 60 },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 22 },
-  navText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14 },
+  navText: { color: '#fff', fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 14 },
   whats: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 999, backgroundColor: YELLOW },
-  whatsText: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 12 },
+  whatsText: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '800', fontSize: 12 },
   heroContent: { width: '100%', alignItems: 'flex-start', paddingTop: 60, paddingBottom: 64 },
-  eyebrow: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 11, letterSpacing: 2.2, marginBottom: 14 },
-  title: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 56, lineHeight: 64, maxWidth: 740 },
+  eyebrow: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 11, letterSpacing: 2.2, marginBottom: 14 },
+  title: { color: '#fff', fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 56, lineHeight: 64, maxWidth: 740 },
   titleCompact: { fontSize: 38, lineHeight: 45 },
-  subtitle: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 17, marginTop: 14 },
+  subtitle: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Helvetica Neue', fontWeight: '600', fontSize: 17, marginTop: 14 },
   heroActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 25 },
   sections: { paddingTop: 62, paddingBottom: 58, maxWidth: 1200, width: '100%', alignSelf: 'center' },
-  sectionEyebrow: { color: '#917000', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 10, letterSpacing: 2 },
-  sectionTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 40, lineHeight: 47, marginTop: 10, maxWidth: 720 },
-  sectionIntro: { color: '#585858', fontFamily: 'Satoshi', fontSize: 15, lineHeight: 23, marginTop: 12 },
+  sectionEyebrow: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 10, letterSpacing: 2 },
+  sectionTitle: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 40, lineHeight: 47, marginTop: 10, maxWidth: 720 },
+  sectionIntro: { color: '#585858', fontFamily: 'Helvetica Neue', fontSize: 15, lineHeight: 23, marginTop: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 30 },
   gridCompact: { flexDirection: 'column' },
   card: { width: '48%', flexGrow: 1, padding: 24, minHeight: 184, borderRadius: 18, backgroundColor: '#111', justifyContent: 'flex-start' },
   cardCompact: { width: '100%', minHeight: 148 },
   icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,193,7,0.14)', alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-  cardTitle: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '800', fontSize: 18 },
-  cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
+  cardTitle: { color: '#fff', fontFamily: 'Helvetica Neue', fontWeight: '800', fontSize: 18 },
+  cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Helvetica Neue', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
   photoSection: { paddingBottom: 62, maxWidth: 1296, width: '100%', alignSelf: 'center' },
   storePhoto: { width: '100%', borderRadius: 20 },
   photoCaption: { marginTop: 16, gap: 5 },
-  photoTitle: { color: BLACK, fontFamily: 'Satoshi', fontWeight: '800', fontSize: 18 },
-  photoText: { color: '#656565', fontFamily: 'Satoshi', fontSize: 13 },
+  photoTitle: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '800', fontSize: 18 },
+  photoText: { color: '#656565', fontFamily: 'Helvetica Neue', fontSize: 13 },
   visit: { paddingVertical: 58, backgroundColor: '#111' },
-  visitTitle: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '900', fontSize: 34 },
-  visitText: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Satoshi', fontSize: 15, lineHeight: 23, maxWidth: 680, marginTop: 10 },
+  visitTitle: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 34 },
+  visitText: { color: 'rgba(255,255,255,0.78)', fontFamily: 'Helvetica Neue', fontSize: 15, lineHeight: 23, maxWidth: 680, marginTop: 10 },
   visitActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 22 },
   footer: { minHeight: 130, backgroundColor: BLACK, paddingHorizontal: 24, paddingVertical: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 },
   footerLogo: { width: 156, height: 54 },
-  footerLink: { color: YELLOW, fontFamily: 'Satoshi', fontWeight: '700', fontSize: 13 },
-  copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Satoshi', fontSize: 11 },
+  footerLink: { color: YELLOW, fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 13 },
+  copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Helvetica Neue', fontSize: 11 },
 });

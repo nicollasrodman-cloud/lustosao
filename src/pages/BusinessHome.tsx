@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
@@ -16,7 +16,6 @@ function visit(path: string) {
 export function BusinessHome() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
-  useEffect(() => { if (Platform.OS !== 'web' || typeof document === 'undefined' || document.querySelector('link[data-lustosao-font]')) return; const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap'; link.setAttribute('data-lustosao-font', 'true'); document.head.appendChild(link); }, []);
   return (
     <View style={styles.page}>
       <ImageBackground source={{ uri: '/images/supermercado-lustosao.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]} imageStyle={styles.photo}>
@@ -56,32 +55,32 @@ export function BusinessHome() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: BLACK },
+  page: { flex: 1, backgroundColor: YELLOW },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden' },
-  photo: { opacity: 0.92 },
-  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(5,7,9,0.62)' },
-  header: { width: '100%', minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.42)' },
+  photo: { opacity: 0.44 },
+  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,193,7,0.78)' },
+  header: { width: '100%', minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.84)' },
   logo: { width: 174, height: 62 },
   headerLinks: { flexDirection: 'row', alignItems: 'center', gap: 30 },
-  headerLink: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 14 },
+  headerLink: { color: '#fff', fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 14 },
   content: { width: '100%', alignItems: 'flex-start', paddingBottom: 54 },
-  eyebrow: { color: YELLOW, fontFamily: 'Satoshi', fontSize: 11, fontWeight: '900', letterSpacing: 2.2, marginBottom: 15 },
-  title: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '900', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -1.8 },
+  eyebrow: { color: BLACK, fontFamily: 'Helvetica Neue', fontSize: 11, fontWeight: '900', letterSpacing: 2.2, marginBottom: 15 },
+  title: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '900', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -1.8 },
   titleCompact: { fontSize: 40, lineHeight: 46 },
-  description: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi', fontSize: 16, lineHeight: 25, maxWidth: 580, marginTop: 16 },
+  description: { color: 'rgba(10,10,10,0.86)', fontFamily: 'Helvetica Neue', fontSize: 16, lineHeight: 25, maxWidth: 580, marginTop: 16 },
   options: { width: '100%', maxWidth: 960, flexDirection: 'row', gap: 16, marginTop: 34 },
   optionsCompact: { flexDirection: 'column', gap: 12, marginTop: 26 },
-  option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.74)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
   optionCompact: { padding: 20, borderRadius: 18 },
   optionLogo: { width: '100%', height: 76, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
   vehicleLogo: { width: 228, height: 76 },
   marketLogo: { width: 224, height: 76 },
-  optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
+  optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Helvetica Neue', fontWeight: '500', fontSize: 13, lineHeight: 20, minHeight: 58, marginTop: 9 },
   action: { width: '100%', marginTop: 18 },
   address: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 26, paddingVertical: 8 },
-  addressText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '600', fontSize: 13 },
+  addressText: { color: BLACK, fontFamily: 'Helvetica Neue', fontWeight: '600', fontSize: 13 },
   bottom: { minHeight: 62, paddingHorizontal: 26, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, backgroundColor: 'rgba(10,10,10,0.66)' },
-  bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
+  bottomText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
   contact: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  contactText: { color: '#fff', fontFamily: 'Satoshi', fontWeight: '700', fontSize: 12 },
+  contactText: { color: '#fff', fontFamily: 'Helvetica Neue', fontWeight: '700', fontSize: 12 },
 });
