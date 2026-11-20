@@ -7,6 +7,10 @@
     {
       "source": "/supermercado",
       "destination": "/"
+    },
+    {
+      "source": "/admin",
+      "destination": "/"
     }
   ]
 }
