@@ -89,13 +89,15 @@ export function SupermarketPage() {
         <Text style={styles.sectionEyebrow}>CONHEÇA O MIX LUSTOSÃO</Text>
         <Text style={[styles.sectionTitle, compact ? { fontSize: 30, lineHeight: 36 } : null]}>Cada área, do seu jeito.</Text>
         <View style={styles.slideshow}>
-          <Animated.Image
-            key={activePhoto.src}
-            source={{ uri: activePhoto.src }}
-            resizeMode="cover"
-            style={[styles.slideshowPhoto, { height: compact ? 430 : 640, opacity: photoOpacity }]}
-            accessibilityLabel={activePhoto.alt}
-          />
+          <Animated.View style={[styles.slideshowFrame, { height: compact ? 430 : 640, opacity: photoOpacity }]}>
+            <Image
+              key={activePhoto.src}
+              source={{ uri: activePhoto.src }}
+              resizeMode="cover"
+              style={styles.slideshowPhoto}
+              accessibilityLabel={activePhoto.alt}
+            />
+          </Animated.View>
           <View style={styles.slideshowCaption}>
             <Text style={styles.photoCount}>{String(activePhotoIndex + 1).padStart(2, '0')} / 03</Text>
             <Text style={styles.photoTitle}>{activePhoto.title}</Text>
@@ -156,7 +158,8 @@ const styles = StyleSheet.create({
   cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
   photoSection: { paddingBottom: 62, paddingTop: 8, maxWidth: 1296, width: '100%', alignSelf: 'center' },
   slideshow: { width: '100%', maxWidth: 560, alignSelf: 'center', marginTop: 26 },
-  slideshowPhoto: { width: '100%', alignSelf: 'center', borderRadius: 20, backgroundColor: '#f1f1f1' },
+  slideshowFrame: { width: '100%', overflow: 'hidden', borderRadius: 20, backgroundColor: '#f1f1f1' },
+  slideshowPhoto: { width: '100%', height: '100%', alignSelf: 'center', borderRadius: 20, backgroundColor: '#f1f1f1' },
   slideshowCaption: { alignItems: 'center', gap: 5, paddingTop: 14, paddingBottom: 8, paddingHorizontal: 12 },
   photoCount: { color: '#888', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 12, letterSpacing: 1.5 },
   photoTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
