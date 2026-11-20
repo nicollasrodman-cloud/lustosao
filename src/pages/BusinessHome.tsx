@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   headerLink: { color: '#fff', fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 14 },
   content: { width: '100%', alignItems: 'flex-start', paddingBottom: 54 },
   eyebrow: { color: BLACK, fontFamily: 'Inter_400Regular', fontSize: 11, fontWeight: '900', letterSpacing: 2.2, marginBottom: 15 },
-  title: { color: BLACK, fontFamily: 'Inter_900Black', fontWeight: '900', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -1.8 },
+  title: { color: BLACK, fontFamily: 'Inter_700Bold', fontWeight: '700', fontSize: 58, lineHeight: 64, maxWidth: 720, letterSpacing: -0.4 },
   titleCompact: { fontSize: 40, lineHeight: 46 },
   description: { color: 'rgba(10,10,10,0.86)', fontFamily: 'Inter_400Regular', fontSize: 16, lineHeight: 25, maxWidth: 580, marginTop: 16 },
   options: { width: '100%', maxWidth: 960, flexDirection: 'row', gap: 16, marginTop: 34 },
