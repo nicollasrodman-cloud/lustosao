@@ -37,7 +37,11 @@ function VehiclesPage() {
   const [formSent, setFormSent] = useState(false);
   const menuProgress = useSharedValue(0);
   const heroZoom = useSharedValue(1);
+  const heroFirstOpacity = useSharedValue(1);
+  const heroSecondOpacity = useSharedValue(0);
   const heroImageMotion = useAnimatedStyle(() => ({ transform: [{ scale: heroZoom.value }] }));
+  const heroFirstFade = useAnimatedStyle(() => ({ opacity: heroFirstOpacity.value }));
+  const heroSecondFade = useAnimatedStyle(() => ({ opacity: heroSecondOpacity.value }));
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -51,11 +55,21 @@ function VehiclesPage() {
   }, []);
 
   useEffect(() => {
+    const doc = (globalThis as any).document;
+    if (Platform.OS === 'web' && doc) HERO_IMAGES.forEach((uri) => { const image = doc.createElement('img'); image.src = uri; });
+    else HERO_IMAGES.forEach((uri) => { void Image.prefetch(uri); });
+  }, []);
+
+  useEffect(() => {
     const timer = setInterval(() => setActiveSlide((current) => (current + 1) % HERO_IMAGES.length), 6200);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
+    const first = activeSlide === 0 ? 1 : 0;
+    const second = activeSlide === 1 ? 1 : 0;
+    heroFirstOpacity.value = reduceMotion ? first : withTiming(first, { duration: 1000 });
+    heroSecondOpacity.value = reduceMotion ? second : withTiming(second, { duration: 1000 });
     if (reduceMotion) return;
     heroZoom.value = 1;
     heroZoom.value = withTiming(1.075, { duration: 6200 });
@@ -118,7 +132,8 @@ function VehiclesPage() {
       >
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <View style={[styles.hero, { minHeight: Math.max(height, 690) }]}>
-            <Animated.Image key={activeSlide} entering={reduceMotion ? undefined : FadeIn.duration(1200)} exiting={reduceMotion ? undefined : FadeOut.duration(900)} source={{ uri: HERO_IMAGES[activeSlide] }} style={[StyleSheet.absoluteFillObject, heroImageMotion]} resizeMode="cover" accessibilityLabel="Veículo em destaque" />
+            <Animated.Image source={{ uri: HERO_IMAGES[0] }} style={[StyleSheet.absoluteFillObject, heroImageMotion, heroFirstFade]} resizeMode="cover" accessible={false} />
+            <Animated.Image source={{ uri: HERO_IMAGES[1] }} style={[StyleSheet.absoluteFillObject, heroImageMotion, heroSecondFade]} resizeMode="cover" accessible={false} />
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
