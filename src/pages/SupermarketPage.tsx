@@ -6,7 +6,7 @@ import { GlassButton } from '../components/GlassButton';
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const WHATSAPP = 'https://wa.me/5594991320060?text=Olá! Gostaria de falar com o Mix Lustosão Supermercado.';
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=O+Posto+Lustosão%2C+BR-230%2C+Rua+do+Aeroporto%2C+Jardim+Vitória%2C+Marabá+-+PA';
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=BR+230+Transamazônica%2C+km+02+-+KM2%2C+Marabá+-+PA%2C+68503-430%2C+após+o+aeroporto';
 const departments = [
   { icon: 'coffee', title: 'Padaria e lanchonete', description: 'Pães, lanches e opções para uma pausa no seu dia.' },
   { icon: 'shopping-bag', title: 'Açougue', description: 'Uma seção dedicada para as compras da sua casa e do seu churrasco.' },
@@ -81,7 +81,7 @@ export function SupermarketPage() {
       </View>
       <View style={[styles.visit, { paddingHorizontal: compact ? 22 : 48 }]}>
         <Text style={styles.visitTitle}>Passe por aqui.</Text>
-        <Text style={styles.visitText}>Estamos na BR-230, no Jardim Vitória, em Marabá. Consulte a rota e fale com nossa equipe pelo WhatsApp.</Text>
+        <Text style={styles.visitText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto. Consulte a rota e fale com nossa equipe pelo WhatsApp.</Text>
         <View style={styles.visitActions}>
           <GlassButton onPress={() => Linking.openURL(MAPS)} variant="primary">Ver endereço</GlassButton>
           <GlassButton onPress={() => Linking.openURL(WHATSAPP)} variant="secondary">Falar com a loja</GlassButton>
