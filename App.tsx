@@ -313,14 +313,12 @@ function VehiclesPage() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: compact ? 10 : 15, width: '100%' }}>
               {[
                 { name: 'Banco BV', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_BV_Logo.svg' },
-                { name: 'Volkswagen', logo: 'https://cdn.simpleicons.org/volkswagen/001E50' },
-                { name: 'FIAT', logo: 'https://cdn.simpleicons.org/fiat/941711' },
-                { name: 'Santander', logo: 'https://cdn.simpleicons.org/santander/EC0000' },
-                { name: 'Itaú', logo: 'https://cdn.simpleicons.org/itau/FF6200' },
-                { name: 'Bradesco', logo: 'https://cdn.simpleicons.org/bradesco/CC092F' },
+                { name: 'Santander', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Santander_Logotipo.svg' },
+                { name: 'Itaú', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ita%C3%BA_Unibanco_logo_2023.svg' },
+                { name: 'Bradesco', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Bradesco_logo.svg' },
               ].map((bank) => (
-                <View key={bank.name} style={{ width: compact ? '47%' : '30%', maxWidth: 185, height: 118, padding: 14, backgroundColor: WHITE, borderRadius: 14, borderWidth: 1, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }}>
-                  <Image source={{ uri: bank.logo }} resizeMode="contain" style={{ width: 74, height: 55 }} accessibilityLabel={`Logo ${bank.name}`} />
+                <View key={bank.name} style={{ width: compact ? '47%' : '23%', maxWidth: 230, height: 135, padding: 14, backgroundColor: WHITE, borderRadius: 14, borderWidth: 1, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image source={{ uri: bank.logo }} resizeMode="contain" style={{ width: 135, height: 73 }} accessibilityLabel={`Logo ${bank.name}`} />
                   <Text style={{ color: BLACK, fontSize: 13, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{bank.name}</Text>
                 </View>
               ))}
