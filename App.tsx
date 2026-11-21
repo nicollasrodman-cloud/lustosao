@@ -242,9 +242,6 @@ function VehiclesPage() {
               </View>
               <Text style={{ color: '#AAAAAA', fontSize: 12, textAlign: 'center' }}>Imagens institucionais. Consulte o estoque para verificar os veículos disponíveis.</Text>
             </View>
-            <Text style={{ color: '#9E9E9E', textAlign: 'center', fontSize: 12, lineHeight: 19, marginTop: 22 }}>
-              A Lustosão Veículos é uma revenda independente e não se apresenta como concessionária autorizada ou representante oficial das fabricantes.
-            </Text>
           </View>
         </View>
 
@@ -311,6 +308,25 @@ function VehiclesPage() {
             </Text>
             <Text style={{ fontSize: 15, color: '#545454', lineHeight: 24, maxWidth: 650, textAlign: 'center', marginTop: 14 }}>
               Consulte nossa equipe sobre as opções de financiamento e instituições financeiras disponíveis para sua proposta. Condições, taxas e aprovação de crédito dependem da análise da instituição.
+            </Text>
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1.6, color: '#555', marginTop: 32, marginBottom: 15, textAlign: 'center' }}>INSTITUIÇÕES PARA FINANCIAMENTO</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: compact ? 10 : 15, width: '100%' }}>
+              {[
+                { name: 'Banco BV', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_BV_Logo.svg' },
+                { name: 'Volkswagen', logo: 'https://cdn.simpleicons.org/volkswagen/001E50' },
+                { name: 'FIAT', logo: 'https://cdn.simpleicons.org/fiat/941711' },
+                { name: 'Santander', logo: 'https://cdn.simpleicons.org/santander/EC0000' },
+                { name: 'Itaú', logo: 'https://cdn.simpleicons.org/itau/FF6200' },
+                { name: 'Bradesco', logo: 'https://cdn.simpleicons.org/bradesco/CC092F' },
+              ].map((bank) => (
+                <View key={bank.name} style={{ width: compact ? '47%' : '30%', maxWidth: 185, height: 118, padding: 14, backgroundColor: WHITE, borderRadius: 14, borderWidth: 1, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image source={{ uri: bank.logo }} resizeMode="contain" style={{ width: 74, height: 55 }} accessibilityLabel={`Logo ${bank.name}`} />
+                  <Text style={{ color: BLACK, fontSize: 13, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{bank.name}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={{ fontSize: 11, lineHeight: 17, color: '#737373', maxWidth: 660, textAlign: 'center', marginTop: 16 }}>
+              Financiamento sujeito à análise de crédito, aprovação e condições das instituições financeiras. Consulte a disponibilidade com nossa equipe.
             </Text>
             <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Gostaria de conhecer as opções de financiamento disponíveis na Lustosão Veículos.'))} style={{ marginTop: 24 }}>
               Consultar financiamento
