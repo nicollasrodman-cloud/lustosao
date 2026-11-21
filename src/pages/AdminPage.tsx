@@ -146,6 +146,8 @@ export function AdminPage() {
         const uploaded = await request('upload_vehicle_image', { mime_type: file.type, file_base64: base64 }, token);
         gallery.push(uploaded.image_url);
       }
+      // Os cinco ângulos são sugestões, nunca campos obrigatórios.
+      // Mantém a capa apenas quando alguma imagem foi informada.
       const uniqueGallery = Array.from(new Set([slots.frente, ...gallery].filter((uri): uri is string => !!uri)));
       const imageUrl = uniqueGallery[0] || '';
       const result = await request('save_vehicle', { vehicle: { ...form, price: money(form.price), image_url: imageUrl, image_urls: uniqueGallery, image_slots: slots } }, token);
@@ -174,7 +176,7 @@ export function AdminPage() {
         {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Informações adicionais" placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
       <Text style={[styles.formTitle, { marginBottom: 7 }]}>Fotos por parte do veículo</Text>
-      <Text style={[styles.sub, { marginTop: 0, marginBottom: 16 }]}>Toque em cada quadradinho para adicionar a foto correspondente. A prévia aparece antes de publicar. A foto da frente será usada como capa do anúncio.</Text>
+      <Text style={[styles.sub, { marginTop: 0, marginBottom: 16 }]}>As cinco categorias são opcionais: preencha apenas as fotos que tiver. A prévia aparece antes de publicar. Se houver foto da frente, ela será usada como capa.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         {PHOTO_SLOTS.map(({key, title, hint}) => {
           const preview = slotPreviews[key] || form.image_slots?.[key];
