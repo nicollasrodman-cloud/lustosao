@@ -7,6 +7,33 @@ import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 type Vehicle = { id?: string; brand: string; model: string; year: string; mileage: string; price: string; vehicle_type: string; description: string; image_url: string; active: boolean };
 const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', price: '', vehicle_type: 'Carro', description: '', image_url: '', active: true });
 const baseHeaders = { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY };
+const ADMIN_SESSION_KEY = 'lustosao-admin-session';
+const LEGACY_SESSION_KEY = 'lustosao-admin-token';
+const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
+type AdminSession = { token: string | null; expiresAt: number | null };
+
+function readAdminSession(): AdminSession {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return { token: null, expiresAt: null };
+  try {
+    const raw = window.localStorage.getItem(ADMIN_SESSION_KEY);
+    if (raw) {
+      const stored = JSON.parse(raw) as AdminSession;
+      if (stored.token && stored.expiresAt && stored.expiresAt > Date.now()) return stored;
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+
+    const legacyToken = window.sessionStorage.getItem(LEGACY_SESSION_KEY);
+    if (legacyToken) {
+      const migrated = { token: legacyToken, expiresAt: Date.now() + ADMIN_SESSION_DURATION };
+      window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(migrated));
+      window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
+      return migrated;
+    }
+  } catch {
+    return { token: null, expiresAt: null };
+  }
+  return { token: null, expiresAt: null };
+}
 
 async function request(action: string, data: Record<string, unknown> = {}, token?: string) {
   const response = await fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { ...baseHeaders, ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ action, ...data }) });
@@ -25,9 +52,11 @@ function fileToBase64(file: File): Promise<string> {
 const money = (raw: string) => Number(raw.replace(/[^\d,]/g, '').replace(',', '.'));
 
 export function AdminPage() {
-  const [token, setToken] = useState<string | null>(() => Platform.OS === 'web' && typeof window !== 'undefined' ? window.sessionStorage.getItem('lustosao-admin-token') : null);
+  const [session, setSession] = useState<AdminSession>(readAdminSession);
+  const token = session.token;
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [form, setForm] = useState<Vehicle>(blank());
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -40,17 +69,41 @@ export function AdminPage() {
     catch (e) { setError((e as Error).message); if ((e as Error).message.includes('Sessão')) logout(); }
   };
   useEffect(() => { if (token) void loadVehicles(token); }, [token]);
+  useEffect(() => {
+    if (!session.token || !session.expiresAt || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const remaining = session.expiresAt - Date.now();
+    if (remaining <= 0) {
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+      setSession({ token: null, expiresAt: null });
+      setVehicles([]);
+      setForm(blank());
+      setNotice('Sua sessão expirou. Entre novamente.');
+      return;
+    }
+    const timeout = window.setTimeout(() => {
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+      setSession({ token: null, expiresAt: null });
+      setVehicles([]);
+      setForm(blank());
+      setNotice('Sua sessão expirou. Entre novamente.');
+    }, remaining);
+    return () => window.clearTimeout(timeout);
+  }, [session.expiresAt, session.token]);
 
   function logout() {
-    if (Platform.OS === 'web' && typeof window !== 'undefined') window.sessionStorage.removeItem('lustosao-admin-token');
-    setToken(null); setVehicles([]); setForm(blank()); setNotice('Sessão encerrada.');
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+      window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
+    }
+    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setNotice('Sessão encerrada.');
   }
   async function login() {
     setBusy(true); setError(''); setNotice('');
     try {
       const result = await request('login', { username, password });
-      if (Platform.OS === 'web' && typeof window !== 'undefined') window.sessionStorage.setItem('lustosao-admin-token', result.token);
-      setPassword(''); setToken(result.token); setNotice('Acesso liberado.');
+      const nextSession = { token: result.token as string, expiresAt: Date.now() + ADMIN_SESSION_DURATION };
+      if (Platform.OS === 'web' && typeof window !== 'undefined') window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession));
+      setPassword(''); setSession(nextSession); setNotice('Acesso liberado.');
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -82,12 +135,12 @@ export function AdminPage() {
   }
 
   return <View style={styles.page}>
-    <View style={styles.top}><AnimatedPressable onPress={() => { if (Platform.OS === 'web') window.location.assign('/'); }} style={styles.back}><Feather name="arrow-left" size={17} color="#FFC107"/><Text style={styles.backText}>Voltar ao site</Text></AnimatedPressable><Text style={styles.brand}>LUSTOSÃO <Text style={{ color: '#FFC107' }}>ADMIN</Text></Text></View>
-    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name="lock" size={24} color="#FFC107"/></View><Text style={styles.title}>Acesso da funcionária</Text><Text style={styles.sub}>Entre para cadastrar e atualizar os veículos da loja.</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><TextInput secureTextEntry value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={styles.input}/><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View></View>
+    <View style={styles.top}><Text style={styles.brand}>LUSTOSÃO <Text style={{ color: '#FFC107' }}>GESTÃO</Text></Text></View>
+    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name="lock" size={24} color="#FFC107"/></View><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Entre para cadastrar e atualizar os veículos da loja.</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View></View>
     : <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.heading}><View><Text style={styles.eyebrow}>PAINEL DA LOJA</Text><Text style={styles.title}>Estoque de veículos</Text></View><AnimatedPressable onPress={logout} style={styles.logout}><Feather name="log-out" size={16} color="#FFC107"/><Text style={styles.backText}>Sair</Text></AnimatedPressable></View>
       <View style={styles.formPanel}><Text style={styles.formTitle}>{form.id ? 'Editar veículo' : 'Cadastrar veículo'}</Text><View style={styles.fields}>
-        {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text><TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/></View>)}
+        {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Informações adicionais" placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
       <AnimatedPressable onPress={choosePhoto} style={styles.photoPicker}><Feather name="image" size={19} color="#FFC107"/><Text style={styles.photoPickerText}>{selectedFile?.name || (form.image_url ? 'Foto carregada · escolher outra' : 'Selecionar foto do veículo')}</Text></AnimatedPressable>
       {Platform.OS === 'web' && <input id="lustosao-photo-input" type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(event)=>setSelectedFile(event.currentTarget.files?.[0] ?? null)}/>}
@@ -100,4 +153,4 @@ export function AdminPage() {
   </View>;
 }
 
-const styles=StyleSheet.create({page:{flex:1,minHeight:'100vh' as any,backgroundColor:'#0A0A0A'},top:{height:70,paddingHorizontal:20,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:1,borderBottomColor:'#242424'},back:{flexDirection:'row',alignItems:'center',gap:8},backText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:13},brand:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:16,fontStyle:'italic'},loginWrap:{flex:1,alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:440,backgroundColor:'#171717',padding:28,borderRadius:18,borderWidth:1,borderColor:'#292929'},icon:{width:48,height:48,borderRadius:24,backgroundColor:'#28220E',alignItems:'center',justifyContent:'center',marginBottom:18},title:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:28},sub:{color:'#A7A7A7',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,lineHeight:21,marginTop:8,marginBottom:24},label:{color:'#D4D4D4',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:12,marginBottom:7},input:{backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,color:'#FFF',paddingHorizontal:13,paddingVertical:12,fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,marginBottom:16},primary:{backgroundColor:'#FFC107',borderRadius:10,minHeight:46,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},primaryText:{color:'#111',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:14},error:{color:'#FF9D9D',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},notice:{color:'#9CE0AE',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},content:{width:'100%',maxWidth:1000,alignSelf:'center',padding:20,paddingBottom:60},heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20},eyebrow:{color:'#FFC107',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:10,letterSpacing:1.4,marginBottom:5},logout:{flexDirection:'row',alignItems:'center',gap:8,padding:10},formPanel:{backgroundColor:'#171717',padding:22,borderRadius:16,borderWidth:1,borderColor:'#292929',marginBottom:28},formTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:21,marginBottom:17},fields:{flexDirection:'row',flexWrap:'wrap',gap:12},field:{width:'31%',minWidth:180},multiline:{minHeight:90,textAlignVertical:'top'},photoPicker:{minHeight:48,borderWidth:1,borderColor:'#5A4A19',borderStyle:'dashed',borderRadius:10,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,marginBottom:14},photoPickerText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13},preview:{width:200,height:130,borderRadius:10,marginBottom:16},actions:{flexDirection:'row',justifyContent:'flex-end',gap:10},secondary:{minHeight:46,paddingHorizontal:15,justifyContent:'center'},empty:{color:'#AAA',padding:20},vehicleRow:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#171717',borderWidth:1,borderColor:'#292929',borderRadius:13,padding:12,marginBottom:10},thumb:{width:90,height:64,borderRadius:8,backgroundColor:'#222'},vehicleTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:15},vehicleMeta:{color:'#AAA',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:12,marginTop:4},iconButton:{padding:10}});
+const styles=StyleSheet.create({page:{flex:1,minHeight:'100vh' as any,backgroundColor:'#0A0A0A'},top:{height:70,paddingHorizontal:20,flexDirection:'row',alignItems:'center',justifyContent:'center',borderBottomWidth:1,borderBottomColor:'#242424'},back:{flexDirection:'row',alignItems:'center',gap:8},backText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:13},brand:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:16,fontStyle:'italic'},loginWrap:{flex:1,alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:440,backgroundColor:'#171717',padding:28,borderRadius:18,borderWidth:1,borderColor:'#292929'},icon:{width:48,height:48,borderRadius:24,backgroundColor:'#28220E',alignItems:'center',justifyContent:'center',marginBottom:18},title:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:28},sub:{color:'#A7A7A7',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,lineHeight:21,marginTop:8,marginBottom:24},label:{color:'#D4D4D4',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:12,marginBottom:7},input:{backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,color:'#FFF',paddingHorizontal:13,paddingVertical:12,fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,marginBottom:16},passwordRow:{flexDirection:'row',alignItems:'center',backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingRight:10,marginBottom:16},passwordInput:{flex:1,marginBottom:0,borderWidth:0,backgroundColor:'transparent'},passwordToggle:{width:42,height:44,alignItems:'center',justifyContent:'center'},mileageInputWrap:{minHeight:46,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingLeft:13,paddingRight:10,marginBottom:16},mileageInput:{flex:1,marginBottom:0,paddingHorizontal:0,borderWidth:0,backgroundColor:'transparent'},primary:{backgroundColor:'#FFC107',borderRadius:10,minHeight:46,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},primaryText:{color:'#111',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:14},error:{color:'#FF9D9D',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},notice:{color:'#9CE0AE',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},content:{width:'100%',maxWidth:1000,alignSelf:'center',padding:20,paddingBottom:60},heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20},eyebrow:{color:'#FFC107',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:10,letterSpacing:1.4,marginBottom:5},logout:{flexDirection:'row',alignItems:'center',gap:8,padding:10},formPanel:{backgroundColor:'#171717',padding:22,borderRadius:16,borderWidth:1,borderColor:'#292929',marginBottom:28},formTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:21,marginBottom:17},fields:{flexDirection:'row',flexWrap:'wrap',gap:12},field:{width:'31%',minWidth:180},multiline:{minHeight:90,textAlignVertical:'top'},photoPicker:{minHeight:48,borderWidth:1,borderColor:'#5A4A19',borderStyle:'dashed',borderRadius:10,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,marginBottom:14},photoPickerText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13},preview:{width:200,height:130,borderRadius:10,marginBottom:16},actions:{flexDirection:'row',justifyContent:'flex-end',gap:10},secondary:{minHeight:46,paddingHorizontal:15,justifyContent:'center'},empty:{color:'#AAA',padding:20},vehicleRow:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#171717',borderWidth:1,borderColor:'#292929',borderRadius:13,padding:12,marginBottom:10},thumb:{width:90,height:64,borderRadius:8,backgroundColor:'#222'},vehicleTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:15},vehicleMeta:{color:'#AAA',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:12,marginTop:4},iconButton:{padding:10}});
