@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
@@ -8,26 +8,34 @@ const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
-const homepageSlides = [
-  { image: '/images/posto-lustosao.jpg', label: 'Posto Lustosão' },
-  { image: '/images/frota-lustosao.jpg', label: 'Lustosão Empresas' },
-];
+const homepageSlides = ['/images/posto-lustosao.jpg', '/images/frota-lustosao.jpg'];
 
 function HomeHeroSlideshow({ reduceMotion }: { reduceMotion: boolean }) {
-  const [activeSlide, setActiveSlide] = useState(0);
+  const progress = useSharedValue(0);
+  const firstPhotoStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
+  const secondPhotoStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+
   useEffect(() => {
-    const timer = setInterval(() => setActiveSlide((current) => (current + 1) % homepageSlides.length), 6500);
-    return () => clearInterval(timer);
-  }, []);
+    if (reduceMotion) return;
+    progress.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1000 }),
+        withDelay(5200, withTiming(0, { duration: 1000 })),
+      ),
+      -1,
+      false,
+    );
+    return () => cancelAnimation(progress);
+  }, [progress, reduceMotion]);
 
   return <>
-    <Animated.View key={homepageSlides[activeSlide].image} entering={reduceMotion ? undefined : FadeIn.duration(1000)} exiting={reduceMotion ? undefined : FadeOut.duration(1000)} style={StyleSheet.absoluteFillObject}>
-      <ImageBackground source={{ uri: homepageSlides[activeSlide].image }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, firstPhotoStyle]}>
+      <ImageBackground source={{ uri: homepageSlides[0] }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
     </Animated.View>
-    <View pointerEvents="none" style={styles.slideLabel}>
-      <Text style={styles.slideLabelText}>{homepageSlides[activeSlide].label}</Text>
-      <View style={styles.slideDots}>{homepageSlides.map((slide, index) => <View key={slide.image} style={[styles.slideDot, index === activeSlide && styles.slideDotActive]} />)}</View>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, secondPhotoStyle]}>
+      <ImageBackground source={{ uri: homepageSlides[1] }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
     </View>
+    <View pointerEvents="none" style={styles.slideLabel}><Text style={styles.slideLabelText}>POSTO LUSTOSÃO · LUSTOSÃO EMPRESAS</Text></View>
   </>;
 }
 
@@ -108,11 +116,8 @@ const styles = StyleSheet.create({
   backgroundImage: { ...StyleSheet.absoluteFillObject },
   photo: { opacity: 0.88 },
   shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,10,10,0.34)' },
-  slideLabel: { position: 'absolute', right: 24, bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(10,10,10,0.68)' },
+  slideLabel: { position: 'absolute', right: 24, bottom: 18, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(10,10,10,0.68)' },
   slideLabelText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 11, letterSpacing: 0.3 },
-  slideDots: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  slideDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
-  slideDotActive: { width: 15, backgroundColor: YELLOW },
   header: { width: '100%', minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.84)' },
   logo: { width: 174, height: 62 },
   headerLinks: { flexDirection: 'row', alignItems: 'center', gap: 30 },
