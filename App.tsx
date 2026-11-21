@@ -95,7 +95,7 @@ function VehiclesPage() {
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
-          <AnimatedPressable onPress={() => goToSite('/')} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={styles.backToServices}>
+          <AnimatedPressable onPress={() => goToSite('/')} pressDepth={0.035} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={({ pressed }) => [styles.backToServices, pressed && styles.backToServicesPressed]}>
             <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backToServicesText}>Voltar</Text>
           </AnimatedPressable>
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
@@ -278,6 +278,7 @@ const styles = StyleSheet.create({
   navButton: { paddingVertical: 12 },
   navText: { color: 'rgba(255,255,255,0.82)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13 },
   backToServices: { height: 42, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(255,255,255,0.24)', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  backToServicesPressed: { backgroundColor: 'rgba(255,193,7,0.14)', borderColor: 'rgba(255,193,7,0.72)' },
   backToServicesText: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
   buttonText: { fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400' },
   hero: { width: '100%', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#111111' },

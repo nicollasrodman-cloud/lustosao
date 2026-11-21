@@ -5,12 +5,14 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 
 const MotionPressable = Animated.createAnimatedComponent(Pressable);
 
+type AnimatedPressableProps = PressableProps & { pressDepth?: number };
+
 /** A shared press interaction for links and controls across Lustosão pages. */
-export function AnimatedPressable({ style, onPressIn, onPressOut, ...props }: PressableProps) {
+export function AnimatedPressable({ style, onPressIn, onPressOut, pressDepth = 0.055, ...props }: AnimatedPressableProps) {
   const reduceMotion = useReducedMotion();
   const pressed = useSharedValue(0);
   const motionStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - pressed.value * 0.055 }],
+    transform: [{ scale: 1 - pressed.value * pressDepth }],
   }));
 
   const combinedStyle = typeof style === 'function'
