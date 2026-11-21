@@ -27,6 +27,11 @@ const navItems = [
   { label: 'Início', id: 'inicio' }, { label: 'Estoque', id: 'estoque' }, { label: 'Entregas', id: 'entregas' },
   { label: 'Sobre', id: 'sobre' }, { label: 'Contato', id: 'contato' },
 ];
+const CUSTOMER_REVIEWS = [
+  { name: 'Evandro Lopes', rating: 4, comment: 'Ótimo atendimento. Super recomendo.' },
+  { name: 'Fabiano Ramos', rating: 5, comment: 'Excelente atendimento.' },
+  { name: 'Francesco Fernando De Vasconcelos Silva', rating: 5, comment: 'Muito boa...' },
+];
 
 function VehiclesPage() {
   const { width, height } = useWindowDimensions();
@@ -189,7 +194,7 @@ function VehiclesPage() {
             <View style={styles.aboutTextCol}>
               <Text style={styles.kicker}>SOBRE A LOJA</Text>
               <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58, lineHeight: compact ? 50 : 66 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>O Lustosão Veículos ajuda você a encontrar um carro que combina com a sua rotina e com os seus planos. Atendimento próximo, opções selecionadas e clareza do primeiro contato até a entrega.</Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
               <View style={styles.aboutPoints}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
               <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
             </View>
@@ -198,8 +203,20 @@ function VehiclesPage() {
 
         <View style={[styles.section, styles.testimonialSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }]}>
-            <Text style={[styles.kicker, { textAlign: 'center' }]}>AVALIAÇÕES</Text>
-            <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, lineHeight: compact ? 48 : 62, textAlign: 'center' }]}>A sua opinião <Text style={styles.yellowText}>importa</Text></Text>
+            <Text style={[styles.kicker, { textAlign: 'center' }]}>AVALIAÇÕES DE CLIENTES</Text>
+            <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, lineHeight: compact ? 48 : 62, textAlign: 'center' }]}>O que dizem sobre o <Text style={styles.yellowText}>Lustosão?</Text></Text>
+            <View style={[styles.reviewGrid, compact && styles.reviewGridCompact]}>
+              {CUSTOMER_REVIEWS.map((review) => (
+                <View key={review.name} style={[styles.customerReviewCard, compact && styles.customerReviewCardCompact]}>
+                  <View style={styles.customerReviewStars} accessibilityLabel={`${review.rating} de 5 estrelas`}>
+                    {Array.from({ length: 5 }, (_, index) => <Feather key={index} name="star" size={17} color={index < review.rating ? YELLOW : '#777'} />)}
+                  </View>
+                  <Text style={styles.customerReviewComment}>“{review.comment}”</Text>
+                  <Text style={styles.customerReviewName}>{review.name}</Text>
+                  <Text style={styles.customerReviewSource}>AVALIAÇÃO NO GOOGLE</Text>
+                </View>
+              ))}
+            </View>
             <View style={styles.testimonialCard}>
               <Text style={[styles.testimonialQuote, { fontSize: compact ? 22 : 30, lineHeight: compact ? 30 : 40 }]}>Sua experiência ajuda outras pessoas a escolher com confiança.</Text>
               <Text style={styles.testimonialNote}>Já foi atendido pela loja? Deixe uma avaliação verdadeira no Google ou conte sua experiência à nossa equipe.</Text>
@@ -332,6 +349,14 @@ const styles = StyleSheet.create({
   aboutPoint: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   aboutPointText: { color: 'rgba(255,255,255,0.86)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13 },
   testimonialSection: { backgroundColor: WHITE, paddingVertical: 84 },
+  reviewGrid: { width: '100%', maxWidth: 1080, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginTop: 28 },
+  reviewGridCompact: { flexDirection: 'column' },
+  customerReviewCard: { flexBasis: '31%', flexGrow: 1, maxWidth: 350, minHeight: 190, padding: 22, borderRadius: 18, backgroundColor: '#22252A' },
+  customerReviewCardCompact: { width: '100%', maxWidth: '100%' },
+  customerReviewStars: { flexDirection: 'row', gap: 3, marginBottom: 15 },
+  customerReviewComment: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 17, lineHeight: 25, flexGrow: 1 },
+  customerReviewName: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 14, marginTop: 18 },
+  customerReviewSource: { color: 'rgba(255,255,255,0.55)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 9, letterSpacing: 1.1, marginTop: 5 },
   testimonialCard: { width: '100%', maxWidth: 730, padding: 30, marginTop: 26, borderRadius: 24, backgroundColor: BLACK, alignItems: 'center' },
   testimonialQuote: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', textAlign: 'center', maxWidth: 610 },
   testimonialNote: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 11, marginTop: 10, textAlign: 'center' },
