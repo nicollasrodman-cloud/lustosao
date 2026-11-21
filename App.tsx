@@ -213,7 +213,7 @@ function VehiclesPage() {
                 </Animated.View>
               </View>
             )}
-            <Text style={styles.photoNotice}>Cada entrega marca o começo de uma nova jornada.</Text>
+            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>Cada entrega marca o começo de uma nova jornada.</Text>
           </View>
         </View>
 
@@ -223,12 +223,12 @@ function VehiclesPage() {
               <LazyImage source={{ uri: '/images/lustosao-loja-1.jpg' }} style={styles.aboutImage} resizeMode="cover" accessibilityLabel="Picape branca em frente à Lustosão Veículos" />
               <View style={styles.aboutImageTag}><Text style={styles.aboutImageTagText}>LUSTOSÃO VEÍCULOS</Text></View>
             </View>
-            <View style={styles.aboutTextCol}>
-              <Text style={styles.kicker}>SOBRE A LOJA</Text>
-              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58, lineHeight: compact ? 50 : 66 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
-              <View style={styles.aboutPoints}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
-              <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
+            <View style={[styles.aboutTextCol, compact ? { alignItems: 'center' } : null]}>
+              <Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>SOBRE A LOJA</Text>
+              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 39 : 58, lineHeight: compact ? 47 : 66, textAlign: compact ? 'center' : 'left' }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18, textAlign: compact ? 'center' : 'left' }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
+              <View style={[styles.aboutPoints, compact ? { alignItems: 'center' } : null]}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
+              <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: compact ? 'center' : 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
             </View>
           </View>
         </View>
@@ -360,9 +360,9 @@ function VehiclesPage() {
 
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
-            <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
-              <Text style={[styles.sectionIntro, { maxWidth: 350 }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
+            <View style={[styles.sectionHeader, compact ? { alignItems: 'center' } : null]}>
+              <View><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
+              <Text style={[styles.sectionIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
             <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>
               <View style={[styles.contactCard, { flex: 1 }]}>
