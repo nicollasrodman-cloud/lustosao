@@ -13,7 +13,7 @@ import { SupermarketPage } from './src/pages/SupermarketPage';
 import { AdminPage } from './src/pages/AdminPage';
 import { TransportadoraPage } from './src/pages/TransportadoraPage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from './src/config';
-import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from './src/data';
+import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from './src/data';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
@@ -119,7 +119,7 @@ function VehiclesPage() {
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
-              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 37 : 60, lineHeight: compact ? 45 : 68, maxWidth: compact ? 600 : 1060 }]}>
+              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 35 : 60, lineHeight: compact ? 43 : 68, maxWidth: compact ? 600 : 1060 }]}>
                 A MAIS COMPLETA DA <Text style={styles.yellowText}>REGIÃO</Text>
               </Animated.Text>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540 }]}>
@@ -160,28 +160,26 @@ function VehiclesPage() {
               <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56 }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
             </View>
-            <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
-              <Animated.View style={[styles.galleryTrack, { width: galleryFrameWidth * LOOPED_DELIVERY_IMAGES.length }, galleryTrackStyle]}>
-                {LOOPED_DELIVERY_IMAGES.map((item, index) => <AnimatedPressable key={`${index}-${item.uri}`} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
-                  <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="cover" accessibilityLabel={item.alt} />
-                  <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais uma conquista entregue</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS · MARABÁ</Text></View>
-                </AnimatedPressable>)}
-              </Animated.View>
-            </View>
+            {compact ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', width: '100%' }}>
+                {DELIVERY_IMAGES.map((item, index) => (
+                  <AnimatedPressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: width < 440 ? '100%' : '48%', borderRadius: 14, overflow: 'hidden', backgroundColor: '#242424' }}>
+                    <LazyImage source={{ uri: item.uri }} style={{ width: '100%', height: width < 440 ? Math.round((width - 40) * 0.72) : 190 }} resizeMode="cover" accessibilityLabel={item.alt} />
+                    <View style={{ padding: 12 }}><Text style={{ color: WHITE, fontSize: 13, fontWeight: '700' }}>Entrega {index + 1} de {DELIVERY_IMAGES.length}</Text></View>
+                  </AnimatedPressable>
+                ))}
+              </View>
+            ) : (
+              <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
+                <Animated.View style={[styles.galleryTrack, { width: galleryFrameWidth * LOOPED_DELIVERY_IMAGES.length }, galleryTrackStyle]}>
+                  {LOOPED_DELIVERY_IMAGES.map((item, index) => <AnimatedPressable key={`${index}-${item.uri}`} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
+                    <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="cover" accessibilityLabel={item.alt} />
+                    <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais uma conquista entregue</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS · MARABÁ</Text></View>
+                  </AnimatedPressable>)}
+                </Animated.View>
+              </View>
+            )}
             <Text style={styles.photoNotice}>Cada entrega marca o começo de uma nova jornada.</Text>
-          </View>
-        </View>
-
-        <View style={[styles.section, styles.lightSection]}>
-          <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
-            <Text style={styles.kicker}>SEU PRÓXIMO CARRO, COM TRANQUILIDADE</Text>
-            <Text style={[styles.sectionTitle, { fontSize: compact ? 39 : 54, lineHeight: compact ? 47 : 62, marginBottom: 28 }]}>Por que escolher o <Text style={styles.yellowText}>Lustosão?</Text></Text>
-            <View style={[styles.benefitGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {BENEFITS.map((benefit, index) => <Animated.View key={benefit.title} entering={reduceMotion ? undefined : FadeInDown.delay(index * 85)} style={[styles.benefitCard, { minWidth: compact ? '100%' : 210 }]}>
-                <View style={styles.benefitIcon}><Feather name={benefit.icon as any} size={21} color={BLACK} /></View>
-                <Text style={styles.benefitTitle}>{benefit.title}</Text><Text style={styles.benefitBody}>{benefit.body}</Text>
-              </Animated.View>)}
-            </View>
           </View>
         </View>
 
@@ -217,7 +215,7 @@ function VehiclesPage() {
                 { name: 'Jeep', logo: 'https://cdn.simpleicons.org/jeep/FFFFFF' },
                 { name: 'RAM', logo: 'https://cdn.simpleicons.org/ram/FFFFFF' },
               ].map((brand) => (
-                <View key={brand.name} style={{ width: compact ? '47%' : '23%', minHeight: compact ? 132 : 158, paddingHorizontal: 18, paddingVertical: 23, backgroundColor: '#171717', borderWidth: 1, borderColor: '#383838', borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}>
+                <View key={brand.name} style={{ width: compact ? '46%' : '23%', minHeight: compact ? 118 : 158, paddingHorizontal: 18, paddingVertical: 23, backgroundColor: '#171717', borderWidth: 1, borderColor: '#383838', borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}>
                   <Image source={{ uri: brand.logo }} resizeMode="contain" style={{ width: compact ? 64 : 82, height: compact ? 64 : 82 }} accessibilityLabel={`Logomarca ${brand.name}`} />
                   <Text style={{ marginTop: 12, color: WHITE, fontWeight: '700', fontSize: 14, letterSpacing: 0.8 }}>{brand.name}</Text>
                 </View>
@@ -272,6 +270,40 @@ function VehiclesPage() {
           </View>
         </View>
 
+        <View style={{ backgroundColor: '#F5F5F5', paddingVertical: compact ? 50 : 74 }}>
+          <View style={{ maxWidth, width: '100%', alignSelf: 'center', paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}>
+              <Feather name="credit-card" size={24} color={BLACK} />
+            </View>
+            <Text style={{ fontSize: compact ? 31 : 44, lineHeight: compact ? 38 : 51, color: BLACK, fontWeight: '900', marginTop: 16, textAlign: 'center' }}>
+              Financiamento para seu próximo carro
+            </Text>
+            <Text style={{ fontSize: 15, color: '#545454', lineHeight: 24, maxWidth: 650, textAlign: 'center', marginTop: 14 }}>
+              Consulte nossa equipe sobre as opções de financiamento e instituições financeiras disponíveis para sua proposta. Condições, taxas e aprovação de crédito dependem da análise da instituição.
+            </Text>
+            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1.6, color: '#555', marginTop: 32, marginBottom: 15, textAlign: 'center' }}>INSTITUIÇÕES PARA FINANCIAMENTO</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: compact ? 10 : 15, width: '100%' }}>
+              {[
+                { name: 'Banco BV', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_BV_Logo.svg' },
+                { name: 'Santander', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Santander_Logotipo.svg' },
+                { name: 'Itaú', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ita%C3%BA_Unibanco_logo_2023.svg' },
+                { name: 'Bradesco', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Bradesco_logo.svg' },
+              ].map((bank) => (
+                <View key={bank.name} style={{ width: compact ? '46%' : '23%', maxWidth: 230, height: 135, padding: 14, backgroundColor: WHITE, borderRadius: 14, borderWidth: 1, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }}>
+                  <Image source={{ uri: bank.logo }} resizeMode="contain" style={{ width: compact ? 105 : 135, height: compact ? 60 : 73 }} accessibilityLabel={`Logo ${bank.name}`} />
+                  <Text style={{ color: BLACK, fontSize: 13, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{bank.name}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={{ fontSize: 11, lineHeight: 17, color: '#737373', maxWidth: 660, textAlign: 'center', marginTop: 16 }}>
+              Financiamento sujeito à análise de crédito, aprovação e condições das instituições financeiras. Consulte a disponibilidade com nossa equipe.
+            </Text>
+            <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Gostaria de conhecer as opções de financiamento disponíveis na Lustosão Veículos.'))} style={{ marginTop: 24 }}>
+              Consultar financiamento
+            </GlassButton>
+          </View>
+        </View>
+
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
@@ -295,40 +327,6 @@ function VehiclesPage() {
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={styles.infoValue}>{hour}</Text>)}</View></View>
               </View>
             </View>
-          </View>
-        </View>
-
-        <View style={{ backgroundColor: '#F5F5F5', paddingVertical: compact ? 50 : 74 }}>
-          <View style={{ maxWidth, width: '100%', alignSelf: 'center', paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }}>
-            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}>
-              <Feather name="credit-card" size={24} color={BLACK} />
-            </View>
-            <Text style={{ fontSize: compact ? 31 : 44, lineHeight: compact ? 38 : 51, color: BLACK, fontWeight: '900', marginTop: 16, textAlign: 'center' }}>
-              Financiamento para seu próximo carro
-            </Text>
-            <Text style={{ fontSize: 15, color: '#545454', lineHeight: 24, maxWidth: 650, textAlign: 'center', marginTop: 14 }}>
-              Consulte nossa equipe sobre as opções de financiamento e instituições financeiras disponíveis para sua proposta. Condições, taxas e aprovação de crédito dependem da análise da instituição.
-            </Text>
-            <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 1.6, color: '#555', marginTop: 32, marginBottom: 15, textAlign: 'center' }}>INSTITUIÇÕES PARA FINANCIAMENTO</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: compact ? 10 : 15, width: '100%' }}>
-              {[
-                { name: 'Banco BV', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_BV_Logo.svg' },
-                { name: 'Santander', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Santander_Logotipo.svg' },
-                { name: 'Itaú', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ita%C3%BA_Unibanco_logo_2023.svg' },
-                { name: 'Bradesco', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Banco_Bradesco_logo.svg' },
-              ].map((bank) => (
-                <View key={bank.name} style={{ width: compact ? '47%' : '23%', maxWidth: 230, height: 135, padding: 14, backgroundColor: WHITE, borderRadius: 14, borderWidth: 1, borderColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }}>
-                  <Image source={{ uri: bank.logo }} resizeMode="contain" style={{ width: 135, height: 73 }} accessibilityLabel={`Logo ${bank.name}`} />
-                  <Text style={{ color: BLACK, fontSize: 13, fontWeight: '800', textAlign: 'center', marginTop: 5 }}>{bank.name}</Text>
-                </View>
-              ))}
-            </View>
-            <Text style={{ fontSize: 11, lineHeight: 17, color: '#737373', maxWidth: 660, textAlign: 'center', marginTop: 16 }}>
-              Financiamento sujeito à análise de crédito, aprovação e condições das instituições financeiras. Consulte a disponibilidade com nossa equipe.
-            </Text>
-            <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Gostaria de conhecer as opções de financiamento disponíveis na Lustosão Veículos.'))} style={{ marginTop: 24 }}>
-              Consultar financiamento
-            </GlassButton>
           </View>
         </View>
 
