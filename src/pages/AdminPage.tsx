@@ -126,7 +126,7 @@ export function AdminPage() {
   async function remove(id?: string) {
     if (!token || !id) return;
     setBusy(true); setError('');
-    try { await request('delete_vehicle', { id }, token); await loadVehicles(token); if (form.id === id) setForm(blank()); setNotice('Veículo removido do estoque público.'); }
+    try { await request('delete_vehicle', { id }, token); await loadVehicles(token); if (form.id === id) setForm(blank()); setNotice('Veículo excluído permanentemente.'); }
     catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
