@@ -56,6 +56,19 @@ function VehiclesPage() {
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const [vehicles, setVehicles] = useState<any[]>([]);
+  const [stockSearch, setStockSearch] = useState('');
+  const [stockBrand, setStockBrand] = useState('Todas');
+  const [stockPrice, setStockPrice] = useState('Todos');
+  const [stockSort, setStockSort] = useState('Recentes');
+  const stockBrands = ['Todas', ...Array.from(new Set(vehicles.map(v => String(v.brand || '').trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'pt-BR'))];
+  const normalizedSearch = stockSearch.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const shownVehicles = vehicles.filter(v => {
+    const searchable = [v.brand, v.model, v.year, v.vehicle_type, v.description].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const price = Number(v.price) || 0;
+    const priceMatches = stockPrice === 'Todos' || (stockPrice === 'Até R$ 50 mil' && price <= 50000) || (stockPrice === 'R$ 50–100 mil' && price > 50000 && price <= 100000) || (stockPrice === 'Acima de R$ 100 mil' && price > 100000);
+    return (!normalizedSearch || searchable.includes(normalizedSearch)) && (stockBrand === 'Todas' || v.brand === stockBrand) && priceMatches;
+  }).sort((a,b) => stockSort === 'Menor preço' ? Number(a.price) - Number(b.price) : stockSort === 'Maior preço' ? Number(b.price) - Number(a.price) : 0);
+  const resetStockFilters = () => { setStockSearch(''); setStockBrand('Todas'); setStockPrice('Todos'); setStockSort('Recentes'); };
 
   useEffect(() => {
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
@@ -119,7 +132,7 @@ function VehiclesPage() {
         reviewsScrollRef.current?.scrollTo({ x: next * reviewWidth, animated: true });
         return next;
       });
-    }, 5600);
+    }, 2800);
     return () => clearInterval(timer);
   }, [compact, reduceMotion, reviewWidth]);
 
@@ -195,12 +208,55 @@ function VehiclesPage() {
               <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370, textAlign: compact ? 'center' : 'left' }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
-            {vehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {vehicles.map((vehicle) => <AnimatedPressable key={vehicle.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(vehicle.id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
+            {vehicles.length > 0 && (
+              <View style={{ width: '100%', backgroundColor: '#F2F2F2', padding: compact ? 14 : 20, borderRadius: 18, gap: 14, marginBottom: 22 }}>
+                <View style={{ flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', gap: 12 }}>
+                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: WHITE, borderRadius: 12, borderWidth: 1, borderColor: '#DBDBDB', paddingHorizontal: 13, minHeight: 48, gap: 10 }}>
+                    <Feather name="search" size={18} color="#555" />
+                    <TextInput accessibilityLabel="Pesquisar veículos por marca, modelo ou ano" placeholder="Buscar marca, modelo ou ano..." placeholderTextColor="#888" value={stockSearch} onChangeText={setStockSearch} style={{ flex: 1, minHeight: 46, fontSize: 14, color: BLACK }} />
+                    {stockSearch !== '' && <AnimatedPressable onPress={() => setStockSearch('')} accessibilityLabel="Limpar busca"><Feather name="x" size={18} color="#555"/></AnimatedPressable>}
+                  </View>
+                  <AnimatedPressable onPress={resetStockFilters} accessibilityRole="button" style={{ paddingHorizontal: 16, minHeight: 46, borderWidth: 1, borderColor: '#CCC', borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: BLACK, fontWeight: '700', fontSize: 13 }}>Limpar filtros</Text>
+                  </AnimatedPressable>
+                </View>
+                <View style={{ gap: 7 }}>
+                  <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>MARCA</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
+                      <Text style={{ color: brand === stockBrand ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{brand}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>
+                <View style={{ gap: 7 }}>
+                  <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>FAIXA DE PREÇO</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
+                      <Text style={{ color: BLACK, fontSize: 12, fontWeight: price === stockPrice ? '900' : '600' }}>{price}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>
+                <View style={{ flexDirection: compact ? 'column' : 'row', gap: 8, justifyContent: 'space-between', alignItems: compact ? 'flex-start' : 'center' }}>
+                  <Text style={{ color: BLACK, fontWeight: '800', fontSize: 13 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo encontrado' : 'veículos encontrados'}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                    {['Recentes', 'Menor preço', 'Maior preço'].map(order => <AnimatedPressable key={order} accessibilityRole="button" onPress={() => setStockSort(order)} style={{ paddingVertical: 7, paddingHorizontal: 10, backgroundColor: order === stockSort ? '#222' : WHITE, borderRadius: 8, borderWidth: 1, borderColor: '#DDD' }}>
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: order === stockSort ? WHITE : '#444' }}>{order}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>
+              </View>
+            )}
+            {vehicles.length > 0 ? shownVehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
+              {shownVehicles.map((vehicle) => <AnimatedPressable key={vehicle.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(vehicle.id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
                 {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={33} color="#777" /><Text style={{ color: '#666', fontWeight: '700' }}>Foto sob consulta</Text></View>}
                 <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<View style={{ marginTop: 12, backgroundColor: YELLOW, padding: 13, borderRadius: 10, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800' }}>Ver detalhes e fotos</Text></View></View>
               </AnimatedPressable>)}
               <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></AnimatedPressable>
+            </View> : <View style={[styles.stockInquiryCard, { gap: 12 }]}>
+              <Feather name="filter" size={27} color={YELLOW}/>
+              <Text style={styles.stockInquiryTitle}>Nenhum veículo encontrado</Text>
+              <Text style={styles.stockInquiryText}>Tente outra marca, outro valor ou remova os filtros para ver todo o estoque.</Text>
+              <GlassButton textStyle={styles.buttonText} onPress={resetStockFilters}>Ver todos os veículos</GlassButton>
             </View> : <View style={styles.stockInquiryCard}>
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
               <Text style={styles.stockInquiryTitle}>Consulte o estoque atualizado</Text>
