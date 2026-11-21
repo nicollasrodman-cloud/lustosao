@@ -9,6 +9,7 @@ const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
+const INSTAGRAM = 'https://www.instagram.com/supermercado_lustosao/';
 const departments = [
   { icon: 'coffee', title: 'Padaria e lanchonete', description: 'Pães, lanches e opções para uma pausa no seu dia.' },
   { icon: 'shopping-bag', title: 'Açougue', description: 'Uma seção dedicada para as compras da sua casa e do seu churrasco.' },
@@ -117,6 +118,10 @@ export function SupermarketPage() {
       </Animated.View>
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(700)} style={styles.footer}>
         <AnimatedPressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.footerLogo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></AnimatedPressable>
+        <AnimatedPressable onPress={() => Linking.openURL(INSTAGRAM)} style={styles.instagramFooterLink} accessibilityRole="link" accessibilityLabel="Instagram do Mix Lustosão">
+          <Feather name="instagram" size={17} color={YELLOW} />
+          <Text style={styles.footerLink}>@supermercado_lustosao</Text>
+        </AnimatedPressable>
         <AnimatedPressable onPress={() => visit('/veiculos')}><Text style={styles.footerLink}>Lustosão Veículos</Text></AnimatedPressable>
         <Text style={styles.copyright}>© Lustosão · Marabá, Pará</Text>
       </Animated.View>
@@ -180,6 +185,7 @@ const styles = StyleSheet.create({
   visitActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 22 },
   footer: { minHeight: 130, backgroundColor: BLACK, paddingHorizontal: 24, paddingVertical: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 },
   footerLogo: { width: 156, height: 54 },
+  instagramFooterLink: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   footerLink: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
   copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 11 },
 });

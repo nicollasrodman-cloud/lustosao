@@ -153,7 +153,7 @@ function VehiclesPage() {
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
               <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56 }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu a Lustosão.</Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
             </View>
             <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
               <Animated.View style={[styles.galleryTrack, { width: galleryFrameWidth * LOOPED_DELIVERY_IMAGES.length }, galleryTrackStyle]}>
