@@ -54,9 +54,7 @@ export function BusinessHome() {
   return (
     <View style={styles.page}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator scrollEventThrottle={16} onScroll={(event) => { if (!footerVisible && event.nativeEvent.contentOffset.y > 28) setFooterVisible(true); }}>
-      <View style={[styles.hero, { minHeight: compact ? Math.max(height, 625) : Math.max(height, 700) }]}>
-        <HomeHeroSlideshow reduceMotion={reduceMotion} />
-        <View style={styles.shade} />
+      <View style={[styles.hero, { minHeight: compact ? Math.max(height, 650) : Math.max(height, 820), backgroundColor: '#FFD200', justifyContent: 'flex-start' }]}>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48, minHeight: compact ? 58 : 84, justifyContent: compact ? 'center' : 'space-between' }]}>
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }, compact ? { height: 48, width: 150 } : null]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
@@ -64,12 +62,15 @@ export function BusinessHome() {
             <AnimatedPressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
           </View> : null}
         </Animated.View>
-        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(720)} style={[styles.content, { paddingHorizontal: compact ? 16 : 48, paddingTop: compact ? 12 : 100, paddingBottom: compact ? 26 : 54, alignItems: compact ? 'center' : 'flex-start' }]}>
-          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(650)} style={[styles.eyebrow, compact ? { textAlign: 'center', marginBottom: 6 } : null]}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
-          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null, compact ? { textAlign: 'center' } : null]}>O Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
-          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).duration(650)} style={[styles.description, compact ? { textAlign: 'center', fontSize: 13, lineHeight: 19, marginTop: 6 } : null]}>Escolha sua próxima experiência com o Lustosão: veículos, supermercado ou transporte para empresas.</Animated.Text>
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(720)} style={[styles.content, { paddingHorizontal: compact ? 16 : 48, paddingTop: compact ? 18 : 45, paddingBottom: compact ? 26 : 50, alignItems: 'center' }]}>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(650)} style={[styles.eyebrow, { color: BLACK, textAlign: 'center', marginBottom: 8 }]}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null, { color: BLACK, textAlign: 'center' }]}>O Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).duration(650)} style={[styles.description, { textAlign: 'center', color: BLACK, fontSize: compact ? 13 : 16, lineHeight: compact ? 19 : 24, marginTop: 8 }]}>Escolha sua próxima experiência com o Lustosão: veículos, supermercado ou transporte para empresas.</Animated.Text>
+          <View style={{ width: '100%', alignItems: 'center', marginTop: compact ? 6 : 10, zIndex: 0 }} pointerEvents="none">
+            <Image source={{ uri: '/images/lustosao-retrato-home.png' }} resizeMode="contain" accessibilityLabel="Representante da Lustosão Empresas em camisa polo preta, braços cruzados" style={{ width: compact ? Math.min(width - 32, 320) : 460, height: compact ? 425 : 600 }} />
+          </View>
           {compact ? (
-            <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+            <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: -105, zIndex: 2 }}>
               {[
                 { label: 'VEÍCULOS', uri: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos' },
                 { label: 'SUPERMERCADO', uri: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado' },
@@ -85,7 +86,7 @@ export function BusinessHome() {
               })}
             </View>
           ) : (
-          <View style={styles.options}>
+          <View style={[styles.options, { marginTop: -145, zIndex: 2 }]}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)} style={[styles.option, styles.optionFeatured, compact ? styles.optionCompact : null]}>
               <View style={[styles.optionLogo, compact ? { height: 44, marginBottom: 4, alignItems: 'center' } : null]}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.vehicleLogoFeatured, compact ? { height: 43, maxWidth: 160 } : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
               {!compact && <Text style={styles.optionDescription}>Carros selecionados e atendimento próximo para encontrar seu próximo veículo.</Text>}
@@ -104,7 +105,7 @@ export function BusinessHome() {
           </View>
           )}
           <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(880).duration(620)}>
-            <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact ? { marginTop: 15, paddingVertical: 10, paddingHorizontal: 12, minHeight: 70 } : null]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
+            <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact ? { marginTop: 18, paddingVertical: 10, paddingHorizontal: 12, minHeight: 70, backgroundColor: 'rgba(10,10,10,0.92)' } : { backgroundColor: 'rgba(10,10,10,0.92)' }]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
               <View style={styles.locationIcon}><Feather name="map-pin" size={21} color={BLACK} /></View>
               <View style={styles.locationCopy}>
                 <Text style={styles.locationEyebrow}>LOCALIZAÇÃO</Text>
