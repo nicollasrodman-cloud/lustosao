@@ -10,7 +10,7 @@ export function AnimatedPressable({ style, onPressIn, onPressOut, ...props }: Pr
   const reduceMotion = useReducedMotion();
   const pressed = useSharedValue(0);
   const motionStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - pressed.value * 0.035 }],
+    transform: [{ scale: 1 - pressed.value * 0.055 }],
   }));
 
   const combinedStyle = typeof style === 'function'

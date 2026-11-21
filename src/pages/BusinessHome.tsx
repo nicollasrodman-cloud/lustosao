@@ -65,11 +65,12 @@ export function BusinessHome() {
         </Animated.View>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(720)} style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(650)} style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
-          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null]}>Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
+          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null]}>O Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).duration(650)} style={styles.description}>Escolha sua próxima experiência com a Lustosão: veículos, supermercado ou transporte para empresas.</Animated.Text>
           <View style={[styles.options, compact ? styles.optionsCompact : null]}>
-            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
-              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={styles.vehicleLogo} accessibilityLabel="Logo Lustosão Veículos" /></View>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)} style={[styles.option, styles.optionFeatured, compact ? styles.optionCompact : null]}>
+              <View style={styles.optionBadge}><Text style={styles.optionBadgeText}>PRINCIPAL</Text></View>
+              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={styles.vehicleLogoFeatured} accessibilityLabel="Logo Lustosão Veículos" /></View>
               <Text style={styles.optionDescription}>Carros selecionados e atendimento próximo para encontrar seu próximo veículo.</Text>
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={styles.action} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
             </Animated.View>
@@ -131,9 +132,13 @@ const styles = StyleSheet.create({
   options: { width: '100%', maxWidth: 1160, flexDirection: 'row', gap: 16, marginTop: 34 },
   optionsCompact: { flexDirection: 'column', gap: 12, marginTop: 26 },
   option: { flex: 1, minWidth: 0, padding: 24, borderRadius: 20, backgroundColor: 'rgba(10,10,10,0.94)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  optionFeatured: { flex: 1.14, borderWidth: 2, borderColor: YELLOW, backgroundColor: 'rgba(10,10,10,0.98)' },
   optionCompact: { padding: 20, borderRadius: 18 },
+  optionBadge: { position: 'absolute', top: 12, right: 14, borderRadius: 999, backgroundColor: YELLOW, paddingHorizontal: 10, paddingVertical: 5 },
+  optionBadgeText: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 9, letterSpacing: 0.8 },
   optionLogo: { width: '100%', height: 112, alignItems: 'flex-start', justifyContent: 'center', marginBottom: 12 },
   vehicleLogo: { width: '100%', maxWidth: 228, height: 76 },
+  vehicleLogoFeatured: { width: '100%', maxWidth: 270, height: 88 },
   marketLogo: { width: '100%', maxWidth: 252, height: 112 },
   transportLogo: { width: '100%', maxWidth: 252, height: 112 },
   optionDescription: { color: 'rgba(255,255,255,0.76)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, height: 60, marginTop: 9 },

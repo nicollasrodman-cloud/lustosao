@@ -170,7 +170,7 @@ function VehiclesPage() {
         <View style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <Text style={styles.kicker}>SEU PRÓXIMO CARRO, COM TRANQUILIDADE</Text>
-            <Text style={[styles.sectionTitle, { fontSize: compact ? 39 : 54, lineHeight: compact ? 47 : 62, marginBottom: 28 }]}>Por que escolher a <Text style={styles.yellowText}>Lustosão?</Text></Text>
+            <Text style={[styles.sectionTitle, { fontSize: compact ? 39 : 54, lineHeight: compact ? 47 : 62, marginBottom: 28 }]}>Por que escolher o <Text style={styles.yellowText}>Lustosão?</Text></Text>
             <View style={[styles.benefitGrid, { flexDirection: compact ? 'column' : 'row' }]}>
               {BENEFITS.map((benefit, index) => <Animated.View key={benefit.title} entering={reduceMotion ? undefined : FadeInDown.delay(index * 85)} style={[styles.benefitCard, { minWidth: compact ? '100%' : 210 }]}>
                 <View style={styles.benefitIcon}><Feather name={benefit.icon as any} size={21} color={BLACK} /></View>
@@ -189,7 +189,7 @@ function VehiclesPage() {
             <View style={styles.aboutTextCol}>
               <Text style={styles.kicker}>SOBRE A LOJA</Text>
               <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 42 : 58, lineHeight: compact ? 50 : 66 }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>A Lustosão Veículos ajuda você a encontrar um carro que combina com a sua rotina e com os seus planos. Atendimento próximo, opções selecionadas e clareza do primeiro contato até a entrega.</Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18 }]}>O Lustosão Veículos ajuda você a encontrar um carro que combina com a sua rotina e com os seus planos. Atendimento próximo, opções selecionadas e clareza do primeiro contato até a entrega.</Text>
               <View style={styles.aboutPoints}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
               <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
             </View>
@@ -214,7 +214,7 @@ function VehiclesPage() {
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>FALE COM A LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64 }]}>Vamos conversar?</Text></View>
+              <View><Text style={styles.kicker}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64 }]}>Vamos conversar?</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: 350 }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
             <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>

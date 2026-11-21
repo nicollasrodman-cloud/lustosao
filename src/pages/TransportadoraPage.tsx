@@ -34,6 +34,13 @@ export function TransportadoraPage() {
           <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>Soluções logísticas com a confiança de quem está na estrada todos os dias.</Text>
           <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.cta} accessibilityRole="link"><Text style={styles.ctaText}>Solicitar atendimento</Text><Feather name="arrow-up-right" size={18} color={BLACK} /></AnimatedPressable>
         </View>
+        <View style={[styles.fleetSection, { paddingHorizontal: compact ? 20 : 44 }]}>
+          <View style={styles.fleetHeading}>
+            <Text style={styles.fleetEyebrow}>LUSTOSÃO EMPRESAS</Text>
+            <Text style={[styles.fleetTitle, compact && styles.fleetTitleCompact]}>Nossa frota em movimento.</Text>
+          </View>
+          <Image source={{ uri: '/images/frota-lustosao.jpg' }} resizeMode="contain" style={[styles.fleetImage, { height: compact ? Math.round((width - 40) / 3.75) : 360 }]} accessibilityLabel="Frota de caminhões da Lustosão Empresas ao entardecer" />
+        </View>
         <View style={[styles.details, { paddingHorizontal: compact ? 20 : 44 }]}>
           <View style={styles.detailHeading}><Text style={styles.detailEyebrow}>TRANSPORTE DE CARGAS</Text><Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>Estrutura pronta para{ '\n' }seguir com você.</Text></View>
           <View style={[styles.detailGrid, compact && styles.detailGridCompact]}>
@@ -65,6 +72,12 @@ const styles = StyleSheet.create({
   subtitleCompact: { fontSize: 15, lineHeight: 24, maxWidth: 420 },
   cta: { minHeight: 56, minWidth: 230, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: YELLOW, borderRadius: 13, marginTop: 28 },
   ctaText: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 15, fontWeight: '700' },
+  fleetSection: { width: '100%', paddingTop: 38, paddingBottom: 24, backgroundColor: BLACK },
+  fleetHeading: { maxWidth: 1200, width: '100%', alignSelf: 'center', marginBottom: 16 },
+  fleetEyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 10, letterSpacing: 1.8 },
+  fleetTitle: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 30, marginTop: 8 },
+  fleetTitleCompact: { fontSize: 24, lineHeight: 30 },
+  fleetImage: { width: '100%', maxWidth: 1200, alignSelf: 'center' },
   details: { width: '100%', paddingTop: 62, paddingBottom: 70, backgroundColor: '#F2F2F2' },
   detailHeading: { maxWidth: 1120, width: '100%', alignSelf: 'center' },
   detailEyebrow: { color: '#7A5B00', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
