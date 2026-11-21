@@ -140,10 +140,10 @@ function VehiclesPage() {
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370 }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
             {vehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {vehicles.map((vehicle) => <View key={vehicle.id} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
+              {vehicles.map((vehicle) => <AnimatedPressable key={vehicle.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(vehicle.id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
                 <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} />
-                <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${vehicle.brand} ${vehicle.model} ${vehicle.year}.`))} style={{ marginTop: 12 }}>Tenho interesse</GlassButton></View>
-              </View>)}
+                <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<View style={{ marginTop: 12, backgroundColor: YELLOW, padding: 13, borderRadius: 10, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800' }}>Ver detalhes e fotos</Text></View></View>
+              </AnimatedPressable>)}
               <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></AnimatedPressable>
             </View> : <View style={styles.stockInquiryCard}>
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
@@ -308,6 +308,79 @@ function VehiclesPage() {
   );
 }
 
+
+type VehicleDetailRecord = {
+  id: string; brand: string; model: string; year: string; mileage?: string;
+  price: number; image_url: string; image_urls?: string[]; description?: string; vehicle_type?: string;
+};
+function VehicleDetailPage({ id }: { id: string }) {
+  const { width, height } = useWindowDimensions();
+  const compact = width < 740;
+  const [vehicles, setVehicles] = useState<VehicleDetailRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
+      .then(response => { if (!response.ok) throw Error('Falha ao carregar estoque'); return response.json(); })
+      .then(result => { if (live) setVehicles(result.vehicles || []); })
+      .catch(() => { if (live) setVehicles([]); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, []);
+  const vehicle = vehicles.find(v => v.id === id);
+  const photos = vehicle ? Array.from(new Set([...(vehicle.image_urls || []), vehicle.image_url].filter(Boolean))) : [];
+  const gallery = photos.length ? photos : [];
+  const related = vehicles.filter(v => v.id !== id && v.brand === vehicle?.brand).slice(0, 3);
+  const white = '#FFFFFF';
+  const headline = vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Veículo';
+  return <View style={{ flex: 1, backgroundColor: '#0A0A0A', minHeight: '100vh' as any }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
+      <View style={{ backgroundColor: '#101010', borderBottomWidth: 1, borderBottomColor: '#303030', paddingHorizontal: compact ? 18 : 38, paddingVertical: 19, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+        <AnimatedPressable onPress={() => goToSite('/veiculos')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 8 }}><Feather name="arrow-left" size={20} color={YELLOW}/><Text style={{ color: white, fontWeight: '700' }}>Voltar ao estoque</Text></AnimatedPressable>
+        <Text style={{ color: YELLOW, fontWeight: '900', fontSize: compact ? 15 : 20 }}>LUSTOSÃO VEÍCULOS</Text>
+      </View>
+      {loading ? <Text style={{ color: white, padding: 32, textAlign: 'center' }}>Carregando detalhes do veículo...</Text> : !vehicle ? <View style={{ padding: 35, alignItems: 'center', gap: 16 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Veículo não disponível</Text><Text style={{ color: '#BBB', textAlign: 'center' }}>Este anúncio pode ter sido removido ou desativado.</Text><GlassButton onPress={() => goToSite('/veiculos')} textStyle={styles.buttonText}>Ver estoque</GlassButton></View> :
+      <View style={{ width: '100%', maxWidth: 1160, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
+        <Text style={{ color: YELLOW, fontWeight: '800', letterSpacing: 2, fontSize: 11 }}>DETALHES DO VEÍCULO</Text>
+        <Text style={{ color: white, fontSize: compact ? 33 : 49, fontWeight: '900', marginTop: 10 }}>{headline}</Text>
+        <Text style={{ color: '#BEBEBE', marginTop: 7 }}>{vehicle.year} · {vehicle.mileage || 'Quilometragem sob consulta'}</Text>
+        <View style={{ flexDirection: compact ? 'column' : 'row', gap: 26, marginTop: 28 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <AnimatedPressable onPress={() => setZoom(true)} accessibilityLabel="Ampliar foto do veículo" style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#222' }}>
+              <Image source={{ uri: gallery[selected] || vehicle.image_url }} style={{ width: '100%', height: compact ? Math.round(width * .61) : 460 }} resizeMode="cover" />
+              <View style={{ position: 'absolute', bottom: 16, right: 16, backgroundColor: 'rgba(0,0,0,.8)', borderRadius: 8, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="maximize" size={15} color={white}/><Text style={{ color: white, fontSize: 12 }}>Ampliar · {selected + 1}/{gallery.length}</Text></View>
+            </AnimatedPressable>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 13 }}>
+              {gallery.map((uri, index) => <AnimatedPressable key={uri + index} onPress={() => setSelected(index)} accessibilityLabel={`Ver foto ${index + 1}`} style={{ width: compact ? 74 : 104, height: compact ? 61 : 78, borderWidth: selected === index ? 3 : 1, borderColor: selected === index ? YELLOW : '#555', borderRadius: 8, overflow: 'hidden' }}><Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /></AnimatedPressable>)}
+            </View>
+            {gallery.length > 1 && <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
+              <AnimatedPressable onPress={() => setSelected((selected - 1 + gallery.length) % gallery.length)} style={{ padding: 12, backgroundColor: '#222', borderRadius: 9 }} accessibilityLabel="Foto anterior"><Feather name="chevron-left" size={22} color={white}/></AnimatedPressable>
+              <AnimatedPressable onPress={() => setSelected((selected + 1) % gallery.length)} style={{ padding: 12, backgroundColor: '#222', borderRadius: 9 }} accessibilityLabel="Próxima foto"><Feather name="chevron-right" size={22} color={white}/></AnimatedPressable>
+            </View>}
+          </View>
+          <View style={{ width: compact ? '100%' : 335, backgroundColor: '#181818', padding: 23, borderRadius: 18, alignSelf: 'flex-start', borderWidth: 1, borderColor: '#333' }}>
+            <Text style={{ color: '#BABABA', fontSize: 12 }}>VALOR DO VEÍCULO</Text>
+            <Text style={{ color: YELLOW, fontSize: 34, fontWeight: '900', marginTop: 6 }}>R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text>
+            {[['Marca', vehicle.brand], ['Modelo', vehicle.model], ['Ano', vehicle.year], ['Quilometragem', vehicle.mileage || 'Sob consulta'], ['Tipo', vehicle.vehicle_type || 'Sob consulta']].map(([label, value]) => <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#333' }}><Text style={{ color: '#AFAFAF' }}>{label}</Text><Text style={{ color: white, fontWeight: '700', flexShrink: 1, textAlign: 'right' }}>{value}</Text></View>)}
+            <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${headline} ${vehicle.year}, anunciado por R$ ${Number(vehicle.price).toLocaleString('pt-BR')}. Link: https://lustosao.vercel.app/veiculos/${encodeURIComponent(vehicle.id)}`))} style={{ marginTop: 20 }}>Tenho interesse no WhatsApp</GlassButton>
+          </View>
+        </View>
+        {!!vehicle.description && <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: '#333', paddingTop: 25 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Sobre este veículo</Text><Text style={{ color: '#D2D2D2', lineHeight: 26, marginTop: 12 }}>{vehicle.description}</Text></View>}
+        {related.length > 0 && <View style={{ marginTop: 44 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800', marginBottom: 20 }}>Outros veículos da marca</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 15 }}>{related.map(v => <AnimatedPressable key={v.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(v.id))} style={{ width: compact ? '100%' : '31%', backgroundColor: '#202020', borderRadius: 13, overflow: 'hidden' }}><Image source={{ uri: v.image_url }} style={{ width: '100%', height: 170 }}/><View style={{ padding: 15 }}><Text style={{ color: white, fontWeight: '800', fontSize: 17 }}>{v.brand} {v.model}</Text><Text style={{ color: YELLOW, fontWeight: '800', marginTop: 8 }}>R$ {Number(v.price).toLocaleString('pt-BR')}</Text></View></AnimatedPressable>)}</View></View>}
+      </View>}
+    </ScrollView>
+    <Modal visible={zoom && !!vehicle} transparent animationType="fade" onRequestClose={() => setZoom(false)}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.96)', justifyContent: 'center', alignItems: 'center', padding: 15 }}>
+        {gallery.length > 0 && <Image source={{ uri: gallery[selected] }} resizeMode="contain" style={{ width: '100%', height: Math.min(height * .78, 820) }}/>}
+        <AnimatedPressable onPress={() => setZoom(false)} accessibilityLabel="Fechar foto" style={{ position: 'absolute', top: 22, right: 22, padding: 13, backgroundColor: '#272727', borderRadius: 30 }}><Feather name="x" size={25} color={white}/></AnimatedPressable>
+        {gallery.length > 1 && <View style={{ flexDirection: 'row', gap: 40, position: 'absolute', bottom: 25 }}><AnimatedPressable onPress={() => setSelected((selected - 1 + gallery.length) % gallery.length)}><Feather name="chevron-left" size={36} color={white}/></AnimatedPressable><Text style={{ color: white, alignSelf: 'center' }}>{selected + 1}/{gallery.length}</Text><AnimatedPressable onPress={() => setSelected((selected + 1) % gallery.length)}><Feather name="chevron-right" size={36} color={white}/></AnimatedPressable></View>}
+      </View>
+    </Modal>
+  </View>;
+}
+
 const styles = StyleSheet.create({
   app: { flex: 1, backgroundColor: BLACK },
   header: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, backgroundColor: 'rgba(10,10,10,0.18)' },
@@ -457,6 +530,7 @@ export default function App() {
   const path = Platform.OS === 'web' && typeof window !== 'undefined' ? (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) : '/';
   if (path === '/admin') return <AdminPage />;
   if (path === '/veiculos') return <VehiclesPage />;
+  if (path.startsWith('/veiculos/')) return <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
   if (path === '/supermercado') return <SupermarketPage />;
   if (path === '/transportadora') return <TransportadoraPage />;
   return <BusinessHome />;
