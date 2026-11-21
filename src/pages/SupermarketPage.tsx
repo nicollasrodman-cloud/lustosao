@@ -66,7 +66,6 @@ export function SupermarketPage() {
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(140).duration(720)} style={[styles.heroContent, { paddingHorizontal: compact ? 22 : 48 }]}>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(200).duration(650)} style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(300).duration(700)} style={[styles.title, compact ? styles.titleCompact : null]}>Seu mercado, sua parada.</Animated.Text>
-          <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(420).duration(650)} style={styles.subtitle}>Mercado, restaurante e conveniência no mesmo endereço.</Animated.Text>
           <View style={[styles.heroActions, compact ? { alignItems: 'flex-start' } : null]}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)}><GlassButton onPress={() => Linking.openURL(MAPS)} variant="primary">Como chegar</GlassButton></Animated.View>
           </View>
@@ -143,7 +142,6 @@ const styles = StyleSheet.create({
   eyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 11, letterSpacing: 2.2, marginBottom: 14 },
   title: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 56, lineHeight: 64, maxWidth: 740 },
   titleCompact: { fontSize: 38, lineHeight: 45 },
-  subtitle: { color: 'rgba(255,255,255,0.88)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '600', fontSize: 17, marginTop: 14 },
   heroActions: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', marginTop: 25 },
   sections: { paddingTop: 62, paddingBottom: 58, maxWidth: 1200, width: '100%', alignSelf: 'center' },
   sectionEyebrow: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 10, letterSpacing: 2 },
