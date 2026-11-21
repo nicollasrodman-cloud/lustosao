@@ -67,7 +67,24 @@ export function BusinessHome() {
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(180).duration(650)} style={[styles.eyebrow, compact ? { textAlign: 'center', marginBottom: 6 } : null]}>MIX LUSTOSÃO · MARABÁ</Animated.Text>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).duration(700)} style={[styles.title, compact ? styles.titleCompact : null, compact ? { textAlign: 'center' } : null]}>O Lustosão.{ '\n' }Tudo mais perto de você.</Animated.Text>
           <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).duration(650)} style={[styles.description, compact ? { textAlign: 'center', fontSize: 13, lineHeight: 19, marginTop: 6 } : null]}>Escolha sua próxima experiência com o Lustosão: veículos, supermercado ou transporte para empresas.</Animated.Text>
-          <View style={[styles.options, compact ? styles.optionsCompact : null]}>
+          {compact ? (
+            <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+              {[
+                { label: 'VEÍCULOS', uri: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos' },
+                { label: 'SUPERMERCADO', uri: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado' },
+                { label: 'TRANSPORTE', uri: '/images/logo-lustosao-empresas.svg', path: '/transportadora' },
+              ].map((company, index) => {
+                const cardSize = Math.floor((width - 48) / 3);
+                return (
+                  <AnimatedPressable key={company.path} onPress={() => visit(company.path)} accessibilityRole="button" accessibilityLabel={`Acessar ${company.label}`} style={{ width: cardSize, height: cardSize, borderRadius: 15, borderWidth: index === 0 ? 2 : 1, borderColor: index === 0 ? YELLOW : 'rgba(255,255,255,0.32)', backgroundColor: 'rgba(10,10,10,0.94)', padding: 7, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    <Image source={{ uri: company.uri }} resizeMode="contain" style={{ width: '94%', height: Math.round(cardSize * .46) }} accessibilityLabel={`Logo ${company.label}`}/>
+                    <Text style={{ color: WHITE, fontSize: width < 370 ? 8 : 9, fontWeight: '800', textAlign: 'center', letterSpacing: 0.3 }} numberOfLines={1}>{company.label}</Text>
+                  </AnimatedPressable>
+                );
+              })}
+            </View>
+          ) : (
+          <View style={styles.options}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(620)} style={[styles.option, styles.optionFeatured, compact ? styles.optionCompact : null]}>
               <View style={[styles.optionLogo, compact ? { height: 44, marginBottom: 4, alignItems: 'center' } : null]}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.vehicleLogoFeatured, compact ? { height: 43, maxWidth: 160 } : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
               {!compact && <Text style={styles.optionDescription}>Carros selecionados e atendimento próximo para encontrar seu próximo veículo.</Text>}
@@ -84,6 +101,7 @@ export function BusinessHome() {
               <GlassButton onPress={() => visit('/transportadora')} variant="primary" style={[styles.action, compact ? { height: 39, marginTop: 4 } : null]} accessibilityLabel="Acessar a transportadora Lustosão Empresas">Acessar a transportadora</GlassButton>
             </Animated.View>
           </View>
+          )}
           <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(880).duration(620)}>
             <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact ? { marginTop: 15, paddingVertical: 10, paddingHorizontal: 12, minHeight: 70 } : null]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
               <View style={styles.locationIcon}><Feather name="map-pin" size={21} color={BLACK} /></View>
