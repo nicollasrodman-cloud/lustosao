@@ -165,7 +165,7 @@ function VehiclesPage() {
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500)} style={[styles.sectionHeader, compact ? { alignItems: 'center' } : null]}>
-              <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56, lineHeight: compact ? 48 : 64, textAlign: compact ? 'center' : 'left' }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
+              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370, textAlign: compact ? 'center' : 'left' }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
             {vehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
@@ -185,8 +185,8 @@ function VehiclesPage() {
 
         <View onLayout={(e) => setPosition('entregas', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
-            <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56, textAlign: compact ? 'center' : 'left' }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
+            <View style={[styles.sectionHeader, compact ? { width: '100%', alignItems: 'center', justifyContent: 'center' } : null]}>
+              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
             </View>
             {compact ? (
@@ -195,13 +195,9 @@ function VehiclesPage() {
                   {DELIVERY_IMAGES.map((item, index) => (
                     <AnimatedPressable key={index} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, borderRadius: 15, overflow: 'hidden', backgroundColor: '#242424' }}>
                       <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: Math.round(galleryFrameWidth * .70) }} resizeMode="cover" accessibilityLabel={item.alt} />
-                      <Text style={{ color: WHITE, fontSize: 13, fontWeight: '700', textAlign: 'center', padding: 12 }}>Entrega {index + 1} de {DELIVERY_IMAGES.length}</Text>
                     </AnimatedPressable>
                   ))}
                 </ScrollView>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 14 }}>
-                  {DELIVERY_IMAGES.map((_, index) => <AnimatedPressable key={index} onPress={() => { setDeliveryIndex(index); deliveryScrollRef.current?.scrollTo({ x: index * galleryFrameWidth, animated: true }); }} accessibilityLabel={`Ver entrega ${index + 1}`} style={{ width: index === deliveryIndex ? 23 : 9, height: 9, borderRadius: 6, backgroundColor: index === deliveryIndex ? YELLOW : '#777' }} />)}
-                </View>
               </View>
             ) : (
               <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
@@ -295,9 +291,6 @@ function VehiclesPage() {
                     </View>
                   ))}
                 </ScrollView>
-                <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 }}>
-                  {CUSTOMER_REVIEWS.map((_, index) => <AnimatedPressable key={index} onPress={() => { setReviewIndex(index); reviewsScrollRef.current?.scrollTo({ x: index * reviewWidth, animated: true }); }} accessibilityLabel={`Ver avaliação ${index + 1}`} style={{ width: index === reviewIndex ? 23 : 9, height: 9, borderRadius: 6, backgroundColor: index === reviewIndex ? YELLOW : '#888' }} />)}
-                </View>
               </View>
             ) : (
               <View style={styles.reviewGrid}>
@@ -361,24 +354,24 @@ function VehiclesPage() {
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={[styles.sectionHeader, compact ? { alignItems: 'center' } : null]}>
-              <View><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
+              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 36 : 56, lineHeight: compact ? 44 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
             <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              <View style={[styles.contactCard, { flex: 1 }]}>
+              <View style={[styles.contactCard, { flex: compact ? 0 : 1 }]}>
                 <Text style={styles.contactHeading}>Deixe seu contato</Text><Text style={styles.contactSub}>A mensagem será aberta no WhatsApp da loja.</Text>
                 <Text style={styles.inputLabel}>Seu nome</Text><TextInput accessibilityLabel="Seu nome" placeholder="Como podemos chamar você?" placeholderTextColor="#858585" value={form.name} onChangeText={(name) => setForm({ ...form, name })} style={styles.input} />
                 <Text style={styles.inputLabel}>Telefone</Text><TextInput accessibilityLabel="Seu telefone" placeholder="(00) 00000-0000" placeholderTextColor="#858585" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} style={styles.input} />
                 <Text style={styles.inputLabel}>O que você procura?</Text><TextInput accessibilityLabel="Mensagem" placeholder="Conte para a equipe..." placeholderTextColor="#858585" value={form.message} onChangeText={(message) => setForm({ ...form, message })} multiline style={[styles.input, styles.textArea]} />
                 <GlassButton textStyle={styles.buttonText} onPress={submitForm} style={{ width: '100%' }}>{formSent ? 'Abrir conversa no WhatsApp' : 'Enviar pelo WhatsApp'} </GlassButton>
               </View>
-              <View style={[styles.contactInfo, { flex: 1 }]}>
+              <View style={[styles.contactInfo, { flex: compact ? 0 : 1, paddingBottom: compact ? 32 : 24, minWidth: 0 }]}>
                 <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></AnimatedPressable>
                 <AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></AnimatedPressable>
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="map-pin" size={20} color={BLACK} /></View><View style={{ flex: 1 }}><Text style={styles.infoLabel}>ONDE ESTAMOS</Text><Text style={styles.infoValue}>{BUSINESS.address}</Text><Text style={styles.infoSmall}>BR-230 · Jardim Vitória</Text></View></View>
                 <AnimatedPressable onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(BUSINESS.mapQuery)}`)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></AnimatedPressable>
                 
-                <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={styles.infoValue}>{hour}</Text>)}</View></View>
+                <View style={[styles.infoLine, compact ? { alignItems: 'flex-start', paddingVertical: 10, minHeight: 104 } : null]}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View style={{ flex: 1, minWidth: 0, paddingBottom: 3 }}><Text style={[styles.infoLabel, compact ? { fontSize: 9, lineHeight: 14, letterSpacing: 1.0 } : null]}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={[styles.infoValue, compact ? { fontSize: 13, lineHeight: 21, flexShrink: 1 } : null]}>{hour}</Text>)}</View></View>
               </View>
             </View>
           </View>
