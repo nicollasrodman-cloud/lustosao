@@ -201,6 +201,34 @@ function VehiclesPage() {
           </View>
         </View>
 
+        <View style={{ backgroundColor: BLACK, paddingVertical: compact ? 52 : 76, borderTopWidth: 1, borderTopColor: '#292929' }}>
+          <View style={{ maxWidth, width: '100%', alignSelf: 'center', paddingHorizontal: compact ? 20 : 30 }}>
+            <Text style={[styles.kicker, { textAlign: 'center' }]}>MARCAS COM QUE TRABALHAMOS</Text>
+            <Text style={[styles.sectionTitle, styles.whiteTitle, { textAlign: 'center', fontSize: compact ? 36 : 50, lineHeight: compact ? 43 : 58, marginTop: 10 }]}>
+              Representante <Text style={styles.yellowText}>independente</Text>
+            </Text>
+            <Text style={{ color: '#D2D2D2', textAlign: 'center', fontSize: compact ? 14 : 16, lineHeight: 24, marginTop: 14, maxWidth: 720, alignSelf: 'center' }}>
+              Trabalhamos de forma independente com veículos das marcas FIAT, Toyota, Jeep e RAM.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginTop: 32 }}>
+              {[
+                { name: 'FIAT', logo: 'https://cdn.simpleicons.org/fiat/FFFFFF' },
+                { name: 'Toyota', logo: 'https://cdn.simpleicons.org/toyota/FFFFFF' },
+                { name: 'Jeep', logo: 'https://cdn.simpleicons.org/jeep/FFFFFF' },
+                { name: 'RAM', logo: 'https://cdn.simpleicons.org/ram/FFFFFF' },
+              ].map((brand) => (
+                <View key={brand.name} style={{ width: compact ? '47%' : '23%', minHeight: compact ? 132 : 158, paddingHorizontal: 18, paddingVertical: 23, backgroundColor: '#171717', borderWidth: 1, borderColor: '#383838', borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}>
+                  <Image source={{ uri: brand.logo }} resizeMode="contain" style={{ width: compact ? 64 : 82, height: compact ? 64 : 82 }} accessibilityLabel={`Logomarca ${brand.name}`} />
+                  <Text style={{ marginTop: 12, color: WHITE, fontWeight: '700', fontSize: 14, letterSpacing: 0.8 }}>{brand.name}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={{ color: '#9E9E9E', textAlign: 'center', fontSize: 12, lineHeight: 19, marginTop: 22 }}>
+              A Lustosão Veículos é uma revenda independente e não se apresenta como concessionária autorizada ou representante oficial das fabricantes.
+            </Text>
+          </View>
+        </View>
+
         <View style={[styles.section, styles.testimonialSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }]}>
             <Text style={[styles.kicker, { textAlign: 'center' }]}>AVALIAÇÕES DE CLIENTES</Text>
