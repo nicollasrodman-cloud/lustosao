@@ -19,7 +19,7 @@ function HomeHeroSlideshow({ reduceMotion }: { reduceMotion: boolean }) {
     if (reduceMotion) return;
     progress.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 1000 }),
+        withDelay(5200, withTiming(1, { duration: 1000 })),
         withDelay(5200, withTiming(0, { duration: 1000 })),
       ),
       -1,
