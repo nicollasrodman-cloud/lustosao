@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Image, ImageBackground, Linking, Modal, Platform, Pressable, ScrollView, StatusBar,
+  Image, ImageBackground, Linking, Modal, Platform, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { AnimatedPressable } from './src/components/AnimatedPressable';
 import { GlassButton } from './src/components/GlassButton';
 import { LazyImage } from './src/components/LazyImage';
 import { BusinessHome } from './src/pages/BusinessHome';
@@ -12,12 +13,13 @@ import { SupermarketPage } from './src/pages/SupermarketPage';
 import { AdminPage } from './src/pages/AdminPage';
 import { TransportadoraPage } from './src/pages/TransportadoraPage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from './src/config';
-import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES, METRICS } from './src/data';
+import { BENEFITS, BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from './src/data';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const WHITE = '#FFFFFF';
 const maxWidth = 1160;
+const LOOPED_DELIVERY_IMAGES = [...DELIVERY_IMAGES, ...DELIVERY_IMAGES];
 
 const waLink = (message: string) => `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 const goToSite = (path: string) => { if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path); else Linking.openURL(path); };
@@ -34,8 +36,8 @@ function VehiclesPage() {
   const galleryHeight = Math.round(galleryFrameWidth * 3 / 4);
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
-  const galleryCarouselRef = useRef<ScrollView>(null);
-  const [galleryIndex, setGalleryIndex] = useState(0);
+  const galleryOffset = useSharedValue(0);
+  const galleryTrackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: galleryOffset.value }] }));
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [headerSolid, setHeaderSolid] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -57,14 +59,22 @@ function VehiclesPage() {
   }, []);
 
   useEffect(() => {
-    if (DELIVERY_IMAGES.length < 2) return;
-    const timer = setInterval(() => setGalleryIndex((index) => (index + 1) % DELIVERY_IMAGES.length), 4500);
-    return () => clearInterval(timer);
-  }, []);
+    cancelAnimation(galleryOffset);
+    if (reduceMotion || DELIVERY_IMAGES.length < 2) {
+      galleryOffset.value = 0;
+      return;
+    }
 
-  useEffect(() => {
-    galleryCarouselRef.current?.scrollTo({ x: galleryIndex * galleryFrameWidth, animated: !reduceMotion });
-  }, [galleryIndex, galleryFrameWidth, reduceMotion]);
+    galleryOffset.value = withRepeat(
+      withTiming(-galleryFrameWidth * DELIVERY_IMAGES.length, {
+        duration: DELIVERY_IMAGES.length * 8500,
+        easing: Easing.linear,
+      }),
+      -1,
+      false,
+    );
+    return () => cancelAnimation(galleryOffset);
+  }, [galleryFrameWidth, reduceMotion]);
 
 
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
@@ -85,9 +95,9 @@ function VehiclesPage() {
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
-          <Pressable onPress={() => goToSite('/')} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={styles.backToServices}>
+          <AnimatedPressable onPress={() => goToSite('/')} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={styles.backToServices}>
             <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backToServicesText}>Voltar</Text>
-          </Pressable>
+          </AnimatedPressable>
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
         </View>
       </View>
@@ -114,10 +124,6 @@ function VehiclesPage() {
                 <GlassButton textStyle={styles.buttonText} onPress={() => goTo('estoque')} style={compact ? { width: '100%' } : null}>Ver estoque </GlassButton>
                 <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} style={compact ? { width: '100%' } : null}>Falar com um vendedor</GlassButton>
               </Animated.View>
-              <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(680).springify()} style={[styles.metricsRow, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'flex-start' : 'center' }]}>
-                {METRICS.map((metric, index) => <View key={metric.label} style={[styles.metric]}><Text style={styles.metricValue}>{metric.value}</Text><Text style={styles.metricLabel}>{metric.label}</Text></View>)}
-              </Animated.View>
-
             </View>
           </View>
         </View>
@@ -133,7 +139,7 @@ function VehiclesPage() {
                 <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} />
                 <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${vehicle.brand} ${vehicle.model} ${vehicle.year}.`))} style={{ marginTop: 12 }}>Tenho interesse</GlassButton></View>
               </View>)}
-              <Pressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></Pressable>
+              <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></AnimatedPressable>
             </View> : <View style={styles.stockInquiryCard}>
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
               <Text style={styles.stockInquiryTitle}>Consulte o estoque atualizado</Text>
@@ -150,12 +156,12 @@ function VehiclesPage() {
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu a Lustosão.</Text>
             </View>
             <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
-              <ScrollView ref={galleryCarouselRef} horizontal scrollEnabled={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryTrack}>
-                {DELIVERY_IMAGES.map((item, index) => <Pressable key={index} onPress={() => setLightbox(index)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
+              <Animated.View style={[styles.galleryTrack, { width: galleryFrameWidth * LOOPED_DELIVERY_IMAGES.length }, galleryTrackStyle]}>
+                {LOOPED_DELIVERY_IMAGES.map((item, index) => <AnimatedPressable key={`${index}-${item.uri}`} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel="Ampliar imagem" style={[styles.galleryTile, { width: galleryFrameWidth, height: galleryHeight }]}>
                   <LazyImage source={{ uri: item.uri }} style={styles.galleryImage} resizeMode="cover" accessibilityLabel={item.alt} />
                   <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais uma conquista entregue</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS · MARABÁ</Text></View>
-                </Pressable>)}
-              </ScrollView>
+                </AnimatedPressable>)}
+              </Animated.View>
             </View>
             <Text style={styles.photoNotice}>Cada entrega marca o começo de uma nova jornada.</Text>
           </View>
@@ -220,10 +226,10 @@ function VehiclesPage() {
                 <GlassButton textStyle={styles.buttonText} onPress={submitForm} style={{ width: '100%' }}>{formSent ? 'Abrir conversa no WhatsApp' : 'Enviar pelo WhatsApp'} </GlassButton>
               </View>
               <View style={[styles.contactInfo, { flex: 1 }]}>
-                <Pressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></Pressable>
-                <Pressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></Pressable>
+                <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></AnimatedPressable>
+                <AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></AnimatedPressable>
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="map-pin" size={20} color={BLACK} /></View><View style={{ flex: 1 }}><Text style={styles.infoLabel}>ONDE ESTAMOS</Text><Text style={styles.infoValue}>{BUSINESS.address}</Text><Text style={styles.infoSmall}>BR-230 · Jardim Vitória</Text></View></View>
-                <Pressable onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(BUSINESS.mapQuery)}`)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></Pressable>
+                <AnimatedPressable onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(BUSINESS.mapQuery)}`)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></AnimatedPressable>
                 
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={styles.infoValue}>{hour}</Text>)}</View></View>
               </View>
@@ -235,23 +241,23 @@ function VehiclesPage() {
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={[styles.footerTop, { flexDirection: compact ? 'column' : 'row' }]}>
               <View style={styles.footerBrand}><View style={styles.footerLogoRow}><View style={[styles.logoFrame, styles.footerLogoFrame]}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={styles.footerLogo} accessibilityLabel="Logo Lustosão Veículos" /></View></View><Text style={styles.footerTag}>Seu próximo carro começa aqui.</Text></View>
-              <View style={styles.footerLinks}><Text style={styles.footerHeading}>NAVEGUE</Text>{navItems.map((item) => <Pressable key={item.id} onPress={() => goTo(item.id)}><Text style={styles.footerLink}>{item.label}</Text></Pressable>)}</View>
-              <View style={styles.footerLinks}><Text style={styles.footerHeading}>FALE COM A GENTE</Text><Pressable onPress={() => Linking.openURL(waLink('Olá!'))}><Text style={styles.footerLink}>{BUSINESS.phoneLabel}</Text></Pressable><Text style={styles.footerLink}>{BUSINESS.address}</Text><View style={styles.socials}><Pressable onPress={() => Linking.openURL(BUSINESS.instagram)} accessibilityLabel="Instagram @lustosao_veiculos" style={styles.socialButton}><Feather name="instagram" size={17} color={YELLOW} /></Pressable><Pressable onPress={() => Linking.openURL(waLink('Olá!'))} accessibilityLabel="WhatsApp Lustosão Veículos" style={styles.socialButton}><FontAwesome name="whatsapp" size={17} color={YELLOW} /></Pressable></View></View>
+              <View style={styles.footerLinks}><Text style={styles.footerHeading}>NAVEGUE</Text>{navItems.map((item) => <AnimatedPressable key={item.id} onPress={() => goTo(item.id)}><Text style={styles.footerLink}>{item.label}</Text></AnimatedPressable>)}</View>
+              <View style={styles.footerLinks}><Text style={styles.footerHeading}>FALE COM A GENTE</Text><AnimatedPressable onPress={() => Linking.openURL(waLink('Olá!'))}><Text style={styles.footerLink}>{BUSINESS.phoneLabel}</Text></AnimatedPressable><Text style={styles.footerLink}>{BUSINESS.address}</Text><View style={styles.socials}><AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} accessibilityLabel="Instagram @lustosao_veiculos" style={styles.socialButton}><Feather name="instagram" size={17} color={YELLOW} /></AnimatedPressable><AnimatedPressable onPress={() => Linking.openURL(waLink('Olá!'))} accessibilityLabel="WhatsApp Lustosão Veículos" style={styles.socialButton}><FontAwesome name="whatsapp" size={17} color={YELLOW} /></AnimatedPressable></View></View>
             </View>
             <View style={[styles.footerBottom, { flexDirection: compact ? 'column' : 'row' }]}><Text style={styles.copyright}>© Lustosão Veículos · Todos os direitos reservados</Text><Text style={styles.footerCity}>MARABÁ · PARÁ</Text></View>
           </View>
         </View>
       </ScrollView>
 
-      <Pressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} accessibilityRole="button" accessibilityLabel="Falar pelo WhatsApp" style={[styles.floatingWhats, { right: compact ? 16 : 26, bottom: compact ? 16 : 26 }]}>
+      <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} accessibilityRole="button" accessibilityLabel="Falar pelo WhatsApp" style={[styles.floatingWhats, { right: compact ? 16 : 26, bottom: compact ? 16 : 26 }]}>
         <FontAwesome name="whatsapp" size={25} color={BLACK} />
-      </Pressable>
+      </AnimatedPressable>
 
       <Modal visible={lightbox !== null} transparent animationType="fade" onRequestClose={() => setLightbox(null)}>
-        <Pressable style={styles.lightbox} onPress={() => setLightbox(null)} accessibilityLabel="Fechar galeria">
+        <AnimatedPressable style={styles.lightbox} onPress={() => setLightbox(null)} accessibilityLabel="Fechar galeria">
           {lightbox !== null && <LazyImage source={{ uri: DELIVERY_IMAGES[lightbox].uri }} style={[styles.lightboxImage, { height: Math.min(height * 0.78, 760), width: Math.min(width * 0.92, 1100) }]} resizeMode="contain" accessibilityLabel={DELIVERY_IMAGES[lightbox].alt} />}
-          <Pressable style={styles.lightboxClose} onPress={() => setLightbox(null)} accessibilityLabel="Fechar"><Feather name="x" size={24} color={WHITE} /></Pressable>
-        </Pressable>
+          <AnimatedPressable style={styles.lightboxClose} onPress={() => setLightbox(null)} accessibilityLabel="Fechar"><Feather name="x" size={24} color={WHITE} /></AnimatedPressable>
+        </AnimatedPressable>
       </Modal>
     </View>
   );
@@ -283,10 +289,6 @@ const styles = StyleSheet.create({
   yellowText: { color: YELLOW },
   heroLead: { color: 'rgba(255,255,255,0.84)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', lineHeight: 26, marginTop: 16 },
   heroActions: { gap: 13, marginTop: 24 },
-  metricsRow: { gap: 0, marginTop: 34 },
-  metric: { paddingVertical: 2, marginRight: 28, marginBottom: 9 },
-  metricValue: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontStyle: 'italic', fontSize: 27, lineHeight: 28 },
-  metricLabel: { color: 'rgba(255,255,255,0.7)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 11, marginTop: 2 },
   section: { paddingVertical: 84 },
   lightSection: { backgroundColor: WHITE },
   darkSection: { backgroundColor: BLACK },

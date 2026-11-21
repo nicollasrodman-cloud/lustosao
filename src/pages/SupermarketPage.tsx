@@ -1,6 +1,7 @@
 import React from 'react';
+import { AnimatedPressable } from '../components/AnimatedPressable';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ImageBackground, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
 
@@ -32,10 +33,10 @@ function MapsPreview({ compact }: { compact: boolean }) {
             referrerPolicy: 'no-referrer-when-downgrade',
             style: { width: '100%', height: '100%', border: 0, display: 'block' },
           })
-        : <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.mapFallback}>
+        : <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={styles.mapFallback}>
             <Feather name="map-pin" size={30} color={YELLOW} />
             <Text style={styles.mapFallbackText}>Abrir localização no Maps</Text>
-          </Pressable>}
+          </AnimatedPressable>}
       <View pointerEvents="none" style={styles.mapBadge}><Text style={styles.mapBadgeText}>MAPS</Text></View>
     </View>
   );
@@ -52,15 +53,15 @@ export function SupermarketPage() {
         <View style={styles.shade} />
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 18 : 48 }]}>
           <View style={styles.headerStart}>
-            <Pressable onPress={() => visit('/')} style={[styles.backButton, compact && styles.backButtonCompact]} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
+            <AnimatedPressable onPress={() => visit('/')} style={[styles.backButton, compact && styles.backButtonCompact]} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
               <Feather name="arrow-left" size={18} color="#fff" />
               {!compact ? <Text style={styles.backButtonText}>Voltar</Text> : null}
-            </Pressable>
-            <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></AnimatedPressable>
           </View>
           <View style={styles.nav}>
-            {!compact ? <Pressable onPress={() => visit('/veiculos')}><Text style={styles.navText}>Veículos</Text></Pressable> : null}
-            <Pressable onPress={() => visit('/')}><Text style={styles.navText}>Início</Text></Pressable>
+            {!compact ? <AnimatedPressable onPress={() => visit('/veiculos')}><Text style={styles.navText}>Veículos</Text></AnimatedPressable> : null}
+            <AnimatedPressable onPress={() => visit('/')}><Text style={styles.navText}>Início</Text></AnimatedPressable>
           </View>
         </Animated.View>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(140).duration(720)} style={[styles.heroContent, { paddingHorizontal: compact ? 22 : 48 }]}>
@@ -114,8 +115,8 @@ export function SupermarketPage() {
         </View>
       </Animated.View>
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(700)} style={styles.footer}>
-        <Pressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.footerLogo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></Pressable>
-        <Pressable onPress={() => visit('/veiculos')}><Text style={styles.footerLink}>Lustosão Veículos</Text></Pressable>
+        <AnimatedPressable onPress={() => visit('/')}><Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.footerLogo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" /></AnimatedPressable>
+        <AnimatedPressable onPress={() => visit('/veiculos')}><Text style={styles.footerLink}>Lustosão Veículos</Text></AnimatedPressable>
         <Text style={styles.copyright}>© Lustosão · Marabá, Pará</Text>
       </Animated.View>
       </Animated.View>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Linking, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable } from '../components/AnimatedPressable';
+import { Image, Linking, Platform, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 const BLACK = '#0A0A0A';
@@ -21,17 +22,17 @@ export function TransportadoraPage() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
         <View style={[styles.header, { paddingHorizontal: compact ? 20 : 44 }]}>
-          <Pressable onPress={() => visit('/')} style={styles.back} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
+          <AnimatedPressable onPress={() => visit('/')} style={styles.back} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
             <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backText}>Página inicial</Text>
-          </Pressable>
+          </AnimatedPressable>
           <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão Empresas" />
-          <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contactTop} accessibilityRole="link"><Text style={styles.contactTopText}>Fale com a equipe</Text></Pressable>
+          <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contactTop} accessibilityRole="link"><Text style={styles.contactTopText}>Fale com a equipe</Text></AnimatedPressable>
         </View>
         <View style={[styles.hero, { paddingHorizontal: compact ? 20 : 44, paddingTop: compact ? 58 : 92 }]}>
           <Text style={styles.eyebrow}>LUSTOSÃO EMPRESAS · MARABÁ, PA</Text>
           <Text style={[styles.title, compact && styles.titleCompact]}>Transporte que{ '\n' }move negócios.</Text>
           <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>Soluções logísticas com a confiança de quem está na estrada todos os dias.</Text>
-          <Pressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.cta} accessibilityRole="link"><Text style={styles.ctaText}>Solicitar atendimento</Text><Feather name="arrow-up-right" size={18} color={BLACK} /></Pressable>
+          <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.cta} accessibilityRole="link"><Text style={styles.ctaText}>Solicitar atendimento</Text><Feather name="arrow-up-right" size={18} color={BLACK} /></AnimatedPressable>
         </View>
         <View style={[styles.details, { paddingHorizontal: compact ? 20 : 44 }]}>
           <View style={styles.detailHeading}><Text style={styles.detailEyebrow}>TRANSPORTE DE CARGAS</Text><Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>Estrutura pronta para{ '\n' }seguir com você.</Text></View>
@@ -41,7 +42,7 @@ export function TransportadoraPage() {
             <View style={styles.detailCard}><View style={styles.iconBox}><Feather name="message-circle" size={21} color={BLACK} /></View><Text style={styles.cardTitle}>Contato direto</Text><Text style={styles.cardText}>Converse com nossa equipe para apresentar sua demanda de transporte.</Text></View>
           </View>
         </View>
-        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><Pressable onPress={() => visit('/')}><Text style={styles.footerLink}>Voltar para Lustosão</Text></Pressable></View>
+        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><AnimatedPressable onPress={() => visit('/')}><Text style={styles.footerLink}>Voltar para Lustosão</Text></AnimatedPressable></View>
       </ScrollView>
     </View>
   );

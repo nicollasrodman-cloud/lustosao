@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Image, ImageBackground, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AnimatedPressable } from '../components/AnimatedPressable';
+import { Image, ImageBackground, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { GlassButton } from '../components/GlassButton';
@@ -58,8 +59,8 @@ export function BusinessHome() {
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
-            <Pressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></Pressable>
-            <Pressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></Pressable>
+            <AnimatedPressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></AnimatedPressable>
+            <AnimatedPressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
           </View> : null}
         </Animated.View>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(100).duration(720)} style={[styles.content, { paddingHorizontal: compact ? 22 : 48, paddingTop: compact ? 88 : 100 }]}>
@@ -84,14 +85,14 @@ export function BusinessHome() {
             </Animated.View>
           </View>
           <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(880).duration(620)}>
-            <Pressable onPress={() => Linking.openURL(MAPS)} style={styles.locationCard} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
+            <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={styles.locationCard} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
               <View style={styles.locationIcon}><Feather name="map-pin" size={21} color={BLACK} /></View>
               <View style={styles.locationCopy}>
                 <Text style={styles.locationEyebrow}>LOCALIZAÇÃO</Text>
                 <Text style={styles.addressText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text>
               </View>
               <View style={styles.locationAction}><Text style={styles.locationActionText}>COMO CHEGAR</Text><Feather name="arrow-up-right" size={16} color={YELLOW} /></View>
-            </Pressable>
+            </AnimatedPressable>
           </Animated.View>
         </Animated.View>
         {footerVisible ? <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={styles.bottom}>
