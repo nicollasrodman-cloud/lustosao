@@ -225,11 +225,11 @@ function VehiclesPage() {
             </View>
             <View style={{ marginTop: 34, gap: 16 }}>
               <Text style={{ color: YELLOW, letterSpacing: 2, fontSize: 11, fontWeight: '800', textAlign: 'center' }}>EXPERIÊNCIAS NA LUSTOSÃO</Text>
-              <Text style={{ color: WHITE, fontSize: compact ? 25 : 32, fontWeight: '900', textAlign: 'center' }}>Conheça nossos veículos de demonstração</Text>
+              <Text style={{ color: WHITE, fontSize: compact ? 25 : 32, fontWeight: '900', textAlign: 'center' }}>Veículos das marcas com que trabalhamos</Text>
               <View style={{ flexDirection: compact ? 'column' : 'row', gap: 17 }}>
                 {[
-                  { name: 'Toyota Hilux', subtitle: 'Test Drive Lustosão', uri: '/images/lustosao-hilux-representantes.jpg' },
-                  { name: 'Jeep Renegade', subtitle: 'Test Drive Lustosão', uri: '/images/lustosao-renegade-representantes.jpg' },
+                  { name: 'Toyota Hilux', subtitle: 'Toyota · Lustosão Veículos', uri: '/images/lustosao-hilux-representantes.jpg' },
+                  { name: 'Jeep Renegade', subtitle: 'Jeep · Lustosão Veículos', uri: '/images/lustosao-renegade-representantes.jpg' },
                 ].map((car) => (
                   <View key={car.name} style={{ flex: 1, minWidth: 0, backgroundColor: '#191919', borderColor: '#333', borderWidth: 1, borderRadius: 15, overflow: 'hidden' }}>
                     <Image source={{ uri: car.uri }} resizeMode="cover" style={{ width: '100%', height: compact ? Math.round((width - 40) * .55) : 260 }} accessibilityLabel={`Foto de ${car.name} da Lustosão em Test Drive`}/>
@@ -240,7 +240,7 @@ function VehiclesPage() {
                   </View>
                 ))}
               </View>
-              <Text style={{ color: '#AAAAAA', fontSize: 12, textAlign: 'center' }}>Fotos institucionais de test drive. Consulte o estoque para verificar disponibilidade.</Text>
+              <Text style={{ color: '#AAAAAA', fontSize: 12, textAlign: 'center' }}>Imagens institucionais. Consulte o estoque para verificar os veículos disponíveis.</Text>
             </View>
             <Text style={{ color: '#9E9E9E', textAlign: 'center', fontSize: 12, lineHeight: 19, marginTop: 22 }}>
               A Lustosão Veículos é uma revenda independente e não se apresenta como concessionária autorizada ou representante oficial das fabricantes.
@@ -298,6 +298,23 @@ function VehiclesPage() {
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={styles.infoValue}>{hour}</Text>)}</View></View>
               </View>
             </View>
+          </View>
+        </View>
+
+        <View style={{ backgroundColor: '#F5F5F5', paddingVertical: compact ? 50 : 74 }}>
+          <View style={{ maxWidth, width: '100%', alignSelf: 'center', paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }}>
+            <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}>
+              <Feather name="credit-card" size={24} color={BLACK} />
+            </View>
+            <Text style={{ fontSize: compact ? 31 : 44, lineHeight: compact ? 38 : 51, color: BLACK, fontWeight: '900', marginTop: 16, textAlign: 'center' }}>
+              Financiamento para seu próximo carro
+            </Text>
+            <Text style={{ fontSize: 15, color: '#545454', lineHeight: 24, maxWidth: 650, textAlign: 'center', marginTop: 14 }}>
+              Consulte nossa equipe sobre as opções de financiamento e instituições financeiras disponíveis para sua proposta. Condições, taxas e aprovação de crédito dependem da análise da instituição.
+            </Text>
+            <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink('Olá! Gostaria de conhecer as opções de financiamento disponíveis na Lustosão Veículos.'))} style={{ marginTop: 24 }}>
+              Consultar financiamento
+            </GlassButton>
           </View>
         </View>
 
