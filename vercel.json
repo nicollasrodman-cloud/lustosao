@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/veiculos/:id",
+      "destination": "/"
+    },
+    {
       "source": "/veiculos",
       "destination": "/"
     },
