@@ -46,6 +46,7 @@ export function SupermarketPage() {
   const { width } = useWindowDimensions();
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
+  const secondaryPhotoHeight = compact ? Math.min(480, Math.max(360, width * 1.05)) : 300;
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(900)}>
@@ -88,16 +89,16 @@ export function SupermarketPage() {
         <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(240).duration(600)} style={styles.sectionEyebrow}>CONHEÇA O MIX LUSTOSÃO</Animated.Text>
         <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(310).duration(650)} style={[styles.sectionTitle, compact ? { fontSize: 30, lineHeight: 36 } : null]}>Cada área, do seu jeito.</Animated.Text>
         <View style={[styles.photoGrid, compact && styles.photoGridCompact]}>
-          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(380).duration(650)} style={styles.photoCard}>
-            <Image source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Visão geral do interior do Mix Lustosão" />
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(380).duration(650)} style={[styles.photoCard, compact && styles.photoCardCompact]}>
+            <Image source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: secondaryPhotoHeight, objectPosition: 'center center' } as any]} accessibilityLabel="Visão geral do interior do Mix Lustosão" />
             <View style={styles.photoCaption}><Text style={styles.photoTitle}>O mercado por dentro</Text><Text style={styles.photoText}>Um lugar completo para resolver o seu dia.</Text></View>
           </Animated.View>
-          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(470).duration(650)} style={styles.photoCard}>
-            <Image source={{ uri: '/images/mercado-padaria.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Padaria e lanchonete do Mix Lustosão" />
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(470).duration(650)} style={[styles.photoCard, compact && styles.photoCardCompact]}>
+            <Image source={{ uri: '/images/mercado-padaria.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: secondaryPhotoHeight, objectPosition: 'center center' } as any]} accessibilityLabel="Padaria e lanchonete do Mix Lustosão" />
             <View style={styles.photoCaption}><Text style={styles.photoTitle}>Padaria e lanchonete</Text><Text style={styles.photoText}>Café, doces, salgados e opções para a pausa.</Text></View>
           </Animated.View>
-          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(560).duration(650)} style={styles.photoCard}>
-            <Image source={{ uri: '/images/mercado-hortifruti.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: compact ? 240 : 300 }]} accessibilityLabel="Hortifruti, frios e congelados do Mix Lustosão" />
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(560).duration(650)} style={[styles.photoCard, compact && styles.photoCardCompact]}>
+            <Image source={{ uri: '/images/mercado-hortifruti.jpg' }} resizeMode="cover" style={[styles.galleryPhoto, { height: secondaryPhotoHeight, objectPosition: 'center center' } as any]} accessibilityLabel="Hortifruti, frios e congelados do Mix Lustosão" />
             <View style={styles.photoCaption}><Text style={styles.photoTitle}>Hortifruti, frios e congelados</Text><Text style={styles.photoText}>Mais variedade para as compras da casa.</Text></View>
           </Animated.View>
         </View>
@@ -157,9 +158,10 @@ const styles = StyleSheet.create({
   cardText: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500', fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 500 },
   photoSection: { paddingBottom: 62, paddingTop: 8, maxWidth: 1296, width: '100%', alignSelf: 'center' },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 26 },
-  photoGridCompact: { flexDirection: 'column' },
+  photoGridCompact: { flexDirection: 'column', alignItems: 'center' },
   photoCard: { flex: 1, minWidth: 190, overflow: 'hidden', borderRadius: 16, backgroundColor: '#fff' },
-  galleryPhoto: { width: '100%', borderRadius: 16 },
+  photoCardCompact: { width: '100%', maxWidth: 560, flex: 0 },
+  galleryPhoto: { width: '100%', alignSelf: 'center', borderRadius: 16 },
   photoCaption: { marginTop: 13, gap: 5, paddingHorizontal: 2, paddingBottom: 8 },
   photoTitle: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 18 },
   photoText: { color: '#656565', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 13 },
