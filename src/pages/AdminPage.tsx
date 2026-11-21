@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 import { ActivityIndicator, Image, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ const baseHeaders = { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLI
 const ADMIN_SESSION_KEY = 'lustosao-admin-session';
 const LEGACY_SESSION_KEY = 'lustosao-admin-token';
 const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
-type AdminSession = { token: string | null; expiresAt: number | null };
+type AdminSession = { token: string | null; expiresAt: number | null; username?: string };
 
 function readAdminSession(): AdminSession {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return { token: null, expiresAt: null };
@@ -60,6 +60,9 @@ export function AdminPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [form, setForm] = useState<Vehicle>(blank());
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const selectedPreviews = useMemo(() => Platform.OS === 'web' && typeof URL !== 'undefined' ? selectedFiles.map((file) => URL.createObjectURL(file)) : [], [selectedFiles]);
+  useEffect(() => () => { selectedPreviews.forEach((url) => URL.revokeObjectURL(url)); }, [selectedPreviews]);
+  const displayName = !session.username || session.username.toLowerCase() === 'kawaniadmin' ? 'Kawany' : session.username;
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -101,7 +104,7 @@ export function AdminPage() {
     setBusy(true); setError(''); setNotice('');
     try {
       const result = await request('login', { username, password });
-      const nextSession = { token: result.token as string, expiresAt: Date.now() + ADMIN_SESSION_DURATION };
+      const nextSession = { token: result.token as string, expiresAt: Date.now() + ADMIN_SESSION_DURATION, username: String(result.username || username) };
       if (Platform.OS === 'web' && typeof window !== 'undefined') window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession));
       setPassword(''); setSession(nextSession); setNotice('Acesso liberado.');
     } catch (e) { setError((e as Error).message); }
@@ -139,7 +142,7 @@ export function AdminPage() {
     <View style={styles.top}><Text style={styles.brand}>LUSTOSÃO <Text style={{ color: '#FFC107' }}>GESTÃO</Text></Text></View>
     {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name="lock" size={24} color="#FFC107"/></View><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Entre para cadastrar e atualizar os veículos da loja.</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View></View>
     : <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.heading}><View><Text style={styles.eyebrow}>PAINEL DA LOJA</Text><Text style={styles.title}>Estoque de veículos</Text></View><AnimatedPressable onPress={logout} style={styles.logout}><Feather name="log-out" size={16} color="#FFC107"/><Text style={styles.backText}>Sair</Text></AnimatedPressable></View>
+      <View style={styles.heading}><View><Text style={styles.eyebrow}>PAINEL DA LOJA</Text><Text style={[styles.title, { color: "#FFC107" }]}>Bem-vinda, {displayName}!</Text><Text style={[styles.sub, { marginTop: 4, marginBottom: 0 }]}>Boas-vindas à gestão da Lustosão. Gerencie os veículos e suas fotos abaixo.</Text><Text style={[styles.formTitle, { marginTop: 20, marginBottom: 0 }]}>Estoque de veículos</Text></View><AnimatedPressable onPress={logout} style={styles.logout}><Feather name="log-out" size={16} color="#FFC107"/><Text style={styles.backText}>Sair</Text></AnimatedPressable></View>
       <View style={styles.formPanel}><Text style={styles.formTitle}>{form.id ? 'Editar veículo' : 'Cadastrar veículo'}</Text><View style={styles.fields}>
         {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Informações adicionais" placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
@@ -147,7 +150,10 @@ export function AdminPage() {
       {Platform.OS === 'web' && <input id="lustosao-photo-input" type="file" multiple accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(event)=>setSelectedFiles(Array.from(event.currentTarget.files || []).slice(0, 20))}/>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
         {(form.image_urls?.length ? form.image_urls : form.image_url ? [form.image_url] : []).map((uri, index) => <View key={uri + index} style={{ position: 'relative' }}><Image source={{ uri }} style={styles.preview} resizeMode="cover"/><AnimatedPressable accessibilityLabel="Remover foto" onPress={() => { const next = (form.image_urls?.length ? form.image_urls : [form.image_url]).filter((_, i) => i !== index); setForm({ ...form, image_urls: next, image_url: next[0] || '' }); }} style={{ position: 'absolute', right: 5, top: 5, padding: 6, backgroundColor: '#000', borderRadius: 18 }}><Feather name="x" size={16} color="#FFF"/></AnimatedPressable></View>)}
-        {selectedFiles.map((file, index) => <View key={file.name + index} style={{ backgroundColor: '#252525', padding: 10, borderRadius: 8, maxWidth: 180 }}><Text style={{ color: '#FFF', fontSize: 12 }} numberOfLines={2}>{file.name}</Text><AnimatedPressable onPress={() => setSelectedFiles((files) => files.filter((_, i) => i !== index))}><Text style={{ color: '#FFC107', marginTop: 8 }}>Remover</Text></AnimatedPressable></View>)}
+        {selectedFiles.map((file, index) => <View key={file.name + index} style={{ width: 160, backgroundColor: '#252525', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: '#494949' }}>
+          {!!selectedPreviews[index] && <Image source={{ uri: selectedPreviews[index] }} resizeMode="cover" style={{ width: '100%', height: 110, backgroundColor: '#171717' }} accessibilityLabel={`Prévia da foto ${index + 1}`}/>}
+          <View style={{ padding: 9 }}><Text style={{ color: '#FFF', fontSize: 11 }} numberOfLines={2}>{index === 0 && !(form.image_urls?.length || form.image_url) ? 'Foto principal · ' : ''}{file.name}</Text><AnimatedPressable accessibilityRole="button" accessibilityLabel={`Remover ${file.name}`} onPress={() => setSelectedFiles((files) => files.filter((_, i) => i !== index))} style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 5 }}><Feather name="trash-2" size={13} color="#FFC107"/><Text style={{ color: '#FFC107', fontSize: 12, fontWeight: '700' }}>Remover</Text></AnimatedPressable></View>
+        </View>)}
       </View>
       <View style={styles.actions}>{!!form.id && <AnimatedPressable onPress={()=>{setForm(blank());setSelectedFiles([]);}} style={styles.secondary}><Text style={styles.backText}>Cancelar edição</Text></AnimatedPressable>}<AnimatedPressable disabled={busy} onPress={save} style={styles.primary}>{busy?<ActivityIndicator color="#111"/>:<Text style={styles.primaryText}>{form.id?'Salvar alterações':'Cadastrar veículo'}</Text>}</AnimatedPressable></View>
       {!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View>
