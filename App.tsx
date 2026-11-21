@@ -39,8 +39,13 @@ function VehiclesPage() {
   const galleryContentWidth = compact ? Math.max(280, width - 40) : Math.min(width, maxWidth) - 76;
   const galleryFrameWidth = Math.min(galleryContentWidth, 680);
   const galleryHeight = Math.round(galleryFrameWidth * 3 / 4);
+  const reviewWidth = Math.max(260, width - 40);
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
+  const deliveryScrollRef = useRef<ScrollView>(null);
+  const reviewsScrollRef = useRef<ScrollView>(null);
+  const [deliveryIndex, setDeliveryIndex] = useState(0);
+  const [reviewIndex, setReviewIndex] = useState(0);
   const galleryOffset = useSharedValue(0);
   const galleryTrackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: galleryOffset.value }] }));
   const [positions, setPositions] = useState<Record<string, number>>({});
@@ -82,6 +87,30 @@ function VehiclesPage() {
   }, [galleryFrameWidth, reduceMotion]);
 
 
+  useEffect(() => {
+    if (!compact || reduceMotion) return;
+    const timer = setInterval(() => {
+      setDeliveryIndex((current) => {
+        const next = (current + 1) % DELIVERY_IMAGES.length;
+        deliveryScrollRef.current?.scrollTo({ x: next * galleryFrameWidth, animated: next !== 0 });
+        return next;
+      });
+    }, 4400);
+    return () => clearInterval(timer);
+  }, [compact, reduceMotion, galleryFrameWidth]);
+
+  useEffect(() => {
+    if (!compact || reduceMotion) return;
+    const timer = setInterval(() => {
+      setReviewIndex((current) => {
+        const next = (current + 1) % CUSTOMER_REVIEWS.length;
+        reviewsScrollRef.current?.scrollTo({ x: next * reviewWidth, animated: next !== 0 });
+        return next;
+      });
+    }, 5600);
+    return () => clearInterval(timer);
+  }, [compact, reduceMotion, reviewWidth]);
+
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
     const y = positions[id] ?? 0;
@@ -117,12 +146,12 @@ function VehiclesPage() {
           <View style={[styles.hero, { minHeight: Math.max(height, 690) }]}>
             <Image source={{ uri: HERO_IMAGES[0] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" accessible={false} />
             <View style={styles.heroOverlay} />
-            <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148 }]}>
+            <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148, alignItems: compact ? 'center' : 'flex-start' }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 35 : 60, lineHeight: compact ? 43 : 68, maxWidth: compact ? 600 : 1060 }]}>
                 A MAIS COMPLETA DA <Text style={styles.yellowText}>REGIÃO</Text>
               </Animated.Text>
-              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540 }]}>
+              <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540, textAlign: compact ? 'center' : 'left' }]}>
                 Confiança, procedência e condições facilitadas para você dirigir a próxima conquista.
               </Animated.Text>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).springify()} style={[styles.heroActions, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', width: compact ? '100%' : undefined }]}>
@@ -135,9 +164,9 @@ function VehiclesPage() {
 
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
-            <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500)} style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56, lineHeight: compact ? 48 : 64 }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
-              <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370 }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500)} style={[styles.sectionHeader, compact ? { alignItems: 'center' } : null]}>
+              <View><Text style={styles.kicker}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 56, lineHeight: compact ? 48 : 64, textAlign: compact ? 'center' : 'left' }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
+              <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370, textAlign: compact ? 'center' : 'left' }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
             {vehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
               {vehicles.map((vehicle) => <AnimatedPressable key={vehicle.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(vehicle.id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
@@ -157,17 +186,22 @@ function VehiclesPage() {
         <View onLayout={(e) => setPosition('entregas', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56 }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350 }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
+              <View><Text style={styles.kicker}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 40 : 56, textAlign: compact ? 'center' : 'left' }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
             </View>
             {compact ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', width: '100%' }}>
-                {DELIVERY_IMAGES.map((item, index) => (
-                  <AnimatedPressable key={item.uri} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: width < 440 ? '100%' : '48%', borderRadius: 14, overflow: 'hidden', backgroundColor: '#242424' }}>
-                    <LazyImage source={{ uri: item.uri }} style={{ width: '100%', height: width < 440 ? Math.round((width - 40) * 0.72) : 190 }} resizeMode="cover" accessibilityLabel={item.alt} />
-                    <View style={{ padding: 12 }}><Text style={{ color: WHITE, fontSize: 13, fontWeight: '700' }}>Entrega {index + 1} de {DELIVERY_IMAGES.length}</Text></View>
-                  </AnimatedPressable>
-                ))}
+              <View style={{ width: '100%', alignItems: 'center' }}>
+                <ScrollView ref={deliveryScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setDeliveryIndex(Math.round(event.nativeEvent.contentOffset.x / galleryFrameWidth)) % DELIVERY_IMAGES.length} style={{ width: galleryFrameWidth }} contentContainerStyle={{ alignItems: 'center' }}>
+                  {DELIVERY_IMAGES.map((item, index) => (
+                    <AnimatedPressable key={index} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, borderRadius: 15, overflow: 'hidden', backgroundColor: '#242424' }}>
+                      <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: Math.round(galleryFrameWidth * .70) }} resizeMode="cover" accessibilityLabel={item.alt} />
+                      <Text style={{ color: WHITE, fontSize: 13, fontWeight: '700', textAlign: 'center', padding: 12 }}>Entrega {index + 1} de {DELIVERY_IMAGES.length}</Text>
+                    </AnimatedPressable>
+                  ))}
+                </ScrollView>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 14 }}>
+                  {DELIVERY_IMAGES.map((_, index) => <AnimatedPressable key={index} onPress={() => { setDeliveryIndex(index); deliveryScrollRef.current?.scrollTo({ x: index * galleryFrameWidth, animated: true }); }} accessibilityLabel={`Ver entrega ${index + 1}`} style={{ width: index === deliveryIndex ? 23 : 9, height: 9, borderRadius: 6, backgroundColor: index === deliveryIndex ? YELLOW : '#777' }} />)}
+                </View>
               </View>
             ) : (
               <View style={[styles.galleryGrid, { width: galleryFrameWidth, height: galleryHeight, alignSelf: 'center' }]}>
@@ -247,18 +281,38 @@ function VehiclesPage() {
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30, alignItems: 'center' }]}>
             <Text style={[styles.kicker, { textAlign: 'center' }]}>AVALIAÇÕES DE CLIENTES</Text>
             <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, lineHeight: compact ? 48 : 62, textAlign: 'center' }]}>O que dizem sobre o <Text style={styles.yellowText}>Lustosão?</Text></Text>
-            <View style={[styles.reviewGrid, compact && styles.reviewGridCompact]}>
-              {CUSTOMER_REVIEWS.map((review) => (
-                <View key={review.name} style={[styles.customerReviewCard, compact && styles.customerReviewCardCompact]}>
-                  <View style={styles.customerReviewStars} accessibilityLabel={`${review.rating} de 5 estrelas`}>
-                    {Array.from({ length: 5 }, (_, index) => <Feather key={index} name="star" size={17} color={index < review.rating ? YELLOW : '#777'} />)}
-                  </View>
-                  <Text style={styles.customerReviewComment}>“{review.comment}”</Text>
-                  <Text style={styles.customerReviewName}>{review.name}</Text>
-                  <Text style={styles.customerReviewSource}>AVALIAÇÃO NO GOOGLE</Text>
+            {compact ? (
+              <View style={{ width: '100%', marginTop: 26, alignItems: 'center' }}>
+                <ScrollView ref={reviewsScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setReviewIndex(Math.round(event.nativeEvent.contentOffset.x / reviewWidth) % CUSTOMER_REVIEWS.length)} style={{ width: reviewWidth }}>
+                  {CUSTOMER_REVIEWS.map((review) => (
+                    <View key={review.name} style={[styles.customerReviewCard, { width: reviewWidth, minHeight: 205, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 }]}>
+                      <View style={styles.customerReviewStars} accessibilityLabel={`${review.rating} de 5 estrelas`}>
+                        {Array.from({ length: 5 }, (_, index) => <Feather key={index} name="star" size={17} color={index < review.rating ? YELLOW : '#777'} />)}
+                      </View>
+                      <Text style={[styles.customerReviewComment, { textAlign: 'center' }]}>“{review.comment}”</Text>
+                      <Text style={[styles.customerReviewName, { textAlign: 'center' }]}>{review.name}</Text>
+                      <Text style={[styles.customerReviewSource, { textAlign: 'center' }]}>AVALIAÇÃO NO GOOGLE</Text>
+                    </View>
+                  ))}
+                </ScrollView>
+                <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 14 }}>
+                  {CUSTOMER_REVIEWS.map((_, index) => <AnimatedPressable key={index} onPress={() => { setReviewIndex(index); reviewsScrollRef.current?.scrollTo({ x: index * reviewWidth, animated: true }); }} accessibilityLabel={`Ver avaliação ${index + 1}`} style={{ width: index === reviewIndex ? 23 : 9, height: 9, borderRadius: 6, backgroundColor: index === reviewIndex ? YELLOW : '#888' }} />)}
                 </View>
-              ))}
-            </View>
+              </View>
+            ) : (
+              <View style={styles.reviewGrid}>
+                {CUSTOMER_REVIEWS.map((review) => (
+                  <View key={review.name} style={styles.customerReviewCard}>
+                    <View style={styles.customerReviewStars} accessibilityLabel={`${review.rating} de 5 estrelas`}>
+                      {Array.from({ length: 5 }, (_, index) => <Feather key={index} name="star" size={17} color={index < review.rating ? YELLOW : '#777'} />)}
+                    </View>
+                    <Text style={styles.customerReviewComment}>“{review.comment}”</Text>
+                    <Text style={styles.customerReviewName}>{review.name}</Text>
+                    <Text style={styles.customerReviewSource}>AVALIAÇÃO NO GOOGLE</Text>
+                  </View>
+                ))}
+              </View>
+            )}
             <View style={styles.testimonialCard}>
               <Text style={[styles.testimonialQuote, { fontSize: compact ? 22 : 30, lineHeight: compact ? 30 : 40 }]}>Sua experiência ajuda outras pessoas a escolher com confiança.</Text>
               <Text style={styles.testimonialNote}>Já foi atendido pela loja? Deixe uma avaliação verdadeira no Google ou conte sua experiência à nossa equipe.</Text>
@@ -307,7 +361,7 @@ function VehiclesPage() {
         <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.kicker}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64 }]}>Vamos conversar?</Text></View>
+              <View><Text style={styles.kicker}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 41 : 56, lineHeight: compact ? 50 : 64, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: 350 }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
             <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>
