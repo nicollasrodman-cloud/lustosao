@@ -44,8 +44,10 @@ function VehiclesPage() {
   const scrollRef = useRef<ScrollView>(null);
   const deliveryScrollRef = useRef<ScrollView>(null);
   const reviewsScrollRef = useRef<ScrollView>(null);
-  const [deliveryIndex, setDeliveryIndex] = useState(0);
-  const [reviewIndex, setReviewIndex] = useState(0);
+  const [deliveryIndex, setDeliveryIndex] = useState(DELIVERY_IMAGES.length);
+  const [reviewIndex, setReviewIndex] = useState(CUSTOMER_REVIEWS.length);
+  const mobileDeliveryLoop = [...DELIVERY_IMAGES, ...DELIVERY_IMAGES, ...DELIVERY_IMAGES];
+  const mobileReviewLoop = [...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS];
   const galleryOffset = useSharedValue(0);
   const galleryTrackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: galleryOffset.value }] }));
   const [positions, setPositions] = useState<Record<string, number>>({});
@@ -87,12 +89,22 @@ function VehiclesPage() {
   }, [galleryFrameWidth, reduceMotion]);
 
 
+  // Three sets let the carousels cross the final item smoothly; reset to an
+  // identical middle item offscreen after the transition, never scrolling backwards.
+  useEffect(() => {
+    if (!compact) return;
+    deliveryScrollRef.current?.scrollTo({ x: DELIVERY_IMAGES.length * galleryFrameWidth, animated: false });
+    reviewsScrollRef.current?.scrollTo({ x: CUSTOMER_REVIEWS.length * reviewWidth, animated: false });
+    setDeliveryIndex(DELIVERY_IMAGES.length);
+    setReviewIndex(CUSTOMER_REVIEWS.length);
+  }, [compact, galleryFrameWidth, reviewWidth]);
+
   useEffect(() => {
     if (!compact || reduceMotion) return;
     const timer = setInterval(() => {
       setDeliveryIndex((current) => {
-        const next = (current + 1) % DELIVERY_IMAGES.length;
-        deliveryScrollRef.current?.scrollTo({ x: next * galleryFrameWidth, animated: next !== 0 });
+        const next = current + 1;
+        deliveryScrollRef.current?.scrollTo({ x: next * galleryFrameWidth, animated: true });
         return next;
       });
     }, 4400);
@@ -103,13 +115,28 @@ function VehiclesPage() {
     if (!compact || reduceMotion) return;
     const timer = setInterval(() => {
       setReviewIndex((current) => {
-        const next = (current + 1) % CUSTOMER_REVIEWS.length;
-        reviewsScrollRef.current?.scrollTo({ x: next * reviewWidth, animated: next !== 0 });
+        const next = current + 1;
+        reviewsScrollRef.current?.scrollTo({ x: next * reviewWidth, animated: true });
         return next;
       });
     }, 5600);
     return () => clearInterval(timer);
   }, [compact, reduceMotion, reviewWidth]);
+
+  const onDeliveryScrollEnd = (offsetX: number) => {
+    const n = DELIVERY_IMAGES.length;
+    let index = Math.round(offsetX / galleryFrameWidth);
+    if (index >= 2 * n) { index -= n; deliveryScrollRef.current?.scrollTo({ x: index * galleryFrameWidth, animated: false }); }
+    else if (index < n) { index += n; deliveryScrollRef.current?.scrollTo({ x: index * galleryFrameWidth, animated: false }); }
+    setDeliveryIndex(index);
+  };
+  const onReviewScrollEnd = (offsetX: number) => {
+    const n = CUSTOMER_REVIEWS.length;
+    let index = Math.round(offsetX / reviewWidth);
+    if (index >= 2 * n) { index -= n; reviewsScrollRef.current?.scrollTo({ x: index * reviewWidth, animated: false }); }
+    else if (index < n) { index += n; reviewsScrollRef.current?.scrollTo({ x: index * reviewWidth, animated: false }); }
+    setReviewIndex(index);
+  };
 
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
@@ -191,9 +218,9 @@ function VehiclesPage() {
             </View>
             {compact ? (
               <View style={{ width: '100%', alignItems: 'center' }}>
-                <ScrollView ref={deliveryScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setDeliveryIndex(Math.round(event.nativeEvent.contentOffset.x / galleryFrameWidth) % DELIVERY_IMAGES.length)} style={{ width: galleryFrameWidth }} contentContainerStyle={{ alignItems: 'center' }}>
-                  {DELIVERY_IMAGES.map((item, index) => (
-                    <AnimatedPressable key={index} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, borderRadius: 15, overflow: 'hidden', backgroundColor: '#242424' }}>
+                <ScrollView ref={deliveryScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => onDeliveryScrollEnd(event.nativeEvent.contentOffset.x)} style={{ width: galleryFrameWidth }} contentContainerStyle={{ alignItems: 'center' }}>
+                  {mobileDeliveryLoop.map((item, index) => (
+                    <AnimatedPressable key={index} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, borderRadius: 15, overflow: 'hidden', backgroundColor: '#242424' }}>
                       <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: Math.round(galleryFrameWidth * .70) }} resizeMode="cover" accessibilityLabel={item.alt} />
                     </AnimatedPressable>
                   ))}
@@ -214,17 +241,13 @@ function VehiclesPage() {
         </View>
 
         <View onLayout={(e) => setPosition('sobre', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection]}>
-          <View style={[styles.container, styles.aboutLayout, { paddingHorizontal: compact ? 20 : 30, flexDirection: compact ? 'column' : 'row' }]}>
-            <View style={[styles.aboutImageWrap, { height: compact ? 310 : 480, width: compact ? '100%' : '48%' }]}>
-              <LazyImage source={{ uri: '/images/lustosao-loja-1.jpg' }} style={styles.aboutImage} resizeMode="cover" accessibilityLabel="Picape branca em frente à Lustosão Veículos" />
-              <View style={styles.aboutImageTag}><Text style={styles.aboutImageTagText}>LUSTOSÃO VEÍCULOS</Text></View>
-            </View>
-            <View style={[styles.aboutTextCol, compact ? { alignItems: 'center' } : null]}>
+          <View style={[styles.container, styles.aboutLayout, { paddingHorizontal: compact ? 20 : 30, flexDirection: 'column', alignItems: 'center' }]}>
+            <View style={[styles.aboutTextCol, { width: '100%', maxWidth: 780, alignItems: 'center' }]}>
               <Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>SOBRE A LOJA</Text>
-              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 39 : 58, lineHeight: compact ? 47 : 66, textAlign: compact ? 'center' : 'left' }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 520, marginTop: 18, textAlign: compact ? 'center' : 'left' }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
-              <View style={[styles.aboutPoints, compact ? { alignItems: 'center' } : null]}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
-              <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: compact ? 'center' : 'flex-start', marginTop: 26 }}>Conheça a loja </GlassButton>
+              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 39 : 58, lineHeight: compact ? 47 : 66, textAlign: 'center' }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 620, marginTop: 18, textAlign: 'center' }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
+              <View style={[styles.aboutPoints, { alignItems: 'center' }]}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
+              <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'center', marginTop: 26 }}>Conheça a loja </GlassButton>
             </View>
           </View>
         </View>
@@ -279,9 +302,9 @@ function VehiclesPage() {
             <Text style={[styles.sectionTitle, { fontSize: compact ? 40 : 54, lineHeight: compact ? 48 : 62, textAlign: 'center' }]}>O que dizem sobre o <Text style={styles.yellowText}>Lustosão?</Text></Text>
             {compact ? (
               <View style={{ width: '100%', marginTop: 26, alignItems: 'center' }}>
-                <ScrollView ref={reviewsScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setReviewIndex(Math.round(event.nativeEvent.contentOffset.x / reviewWidth) % CUSTOMER_REVIEWS.length)} style={{ width: reviewWidth }}>
-                  {CUSTOMER_REVIEWS.map((review) => (
-                    <View key={review.name} style={[styles.customerReviewCard, { width: reviewWidth, minHeight: 205, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 }]}>
+                <ScrollView ref={reviewsScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => onReviewScrollEnd(event.nativeEvent.contentOffset.x)} style={{ width: reviewWidth }}>
+                  {mobileReviewLoop.map((review, index) => (
+                    <View key={`${review.name}-${index}`} style={[styles.customerReviewCard, { width: reviewWidth, minHeight: 205, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 }]}>
                       <View style={styles.customerReviewStars} accessibilityLabel={`${review.rating} de 5 estrelas`}>
                         {Array.from({ length: 5 }, (_, index) => <Feather key={index} name="star" size={17} color={index < review.rating ? YELLOW : '#777'} />)}
                       </View>
@@ -357,15 +380,15 @@ function VehiclesPage() {
               <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 36 : 56, lineHeight: compact ? 44 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Tire dúvidas sobre estoque, financiamento ou avaliação do seu usado.</Text>
             </View>
-            <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              <View style={[styles.contactCard, { flex: compact ? 0 : 1 }]}>
-                <Text style={styles.contactHeading}>Deixe seu contato</Text><Text style={styles.contactSub}>A mensagem será aberta no WhatsApp da loja.</Text>
+            <View style={[styles.contactGrid, { flexDirection: compact ? 'column' : 'row', width: '100%', alignItems: 'stretch' }]}>
+              <View style={[styles.contactCard, compact ? { width: '100%', flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'stretch', padding: 20, minHeight: 450 } : { flex: 1 }]}>
+                <Text style={[styles.contactHeading, compact ? { fontSize: 25, lineHeight: 33, textAlign: 'center' } : null]}>Deixe seu contato</Text><Text style={[styles.contactSub, compact ? { textAlign: 'center' } : null]}>A mensagem será aberta no WhatsApp da loja.</Text>
                 <Text style={styles.inputLabel}>Seu nome</Text><TextInput accessibilityLabel="Seu nome" placeholder="Como podemos chamar você?" placeholderTextColor="#858585" value={form.name} onChangeText={(name) => setForm({ ...form, name })} style={styles.input} />
                 <Text style={styles.inputLabel}>Telefone</Text><TextInput accessibilityLabel="Seu telefone" placeholder="(00) 00000-0000" placeholderTextColor="#858585" keyboardType="phone-pad" value={form.phone} onChangeText={(phone) => setForm({ ...form, phone })} style={styles.input} />
                 <Text style={styles.inputLabel}>O que você procura?</Text><TextInput accessibilityLabel="Mensagem" placeholder="Conte para a equipe..." placeholderTextColor="#858585" value={form.message} onChangeText={(message) => setForm({ ...form, message })} multiline style={[styles.input, styles.textArea]} />
                 <GlassButton textStyle={styles.buttonText} onPress={submitForm} style={{ width: '100%' }}>{formSent ? 'Abrir conversa no WhatsApp' : 'Enviar pelo WhatsApp'} </GlassButton>
               </View>
-              <View style={[styles.contactInfo, { flex: compact ? 0 : 1, paddingBottom: compact ? 32 : 24, minWidth: 0 }]}>
+              <View style={[styles.contactInfo, compact ? { width: '100%', flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'stretch', padding: 20, paddingBottom: 32, minWidth: 0, gap: 18 } : { flex: 1 }]}>
                 <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></AnimatedPressable>
                 <AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></AnimatedPressable>
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="map-pin" size={20} color={BLACK} /></View><View style={{ flex: 1 }}><Text style={styles.infoLabel}>ONDE ESTAMOS</Text><Text style={styles.infoValue}>{BUSINESS.address}</Text><Text style={styles.infoSmall}>BR-230 · Jardim Vitória</Text></View></View>
