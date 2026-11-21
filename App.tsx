@@ -191,7 +191,7 @@ function VehiclesPage() {
             </View>
             {compact ? (
               <View style={{ width: '100%', alignItems: 'center' }}>
-                <ScrollView ref={deliveryScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setDeliveryIndex(Math.round(event.nativeEvent.contentOffset.x / galleryFrameWidth)) % DELIVERY_IMAGES.length} style={{ width: galleryFrameWidth }} contentContainerStyle={{ alignItems: 'center' }}>
+                <ScrollView ref={deliveryScrollRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={(event) => setDeliveryIndex(Math.round(event.nativeEvent.contentOffset.x / galleryFrameWidth) % DELIVERY_IMAGES.length)} style={{ width: galleryFrameWidth }} contentContainerStyle={{ alignItems: 'center' }}>
                   {DELIVERY_IMAGES.map((item, index) => (
                     <AnimatedPressable key={index} onPress={() => setLightbox(index)} accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, borderRadius: 15, overflow: 'hidden', backgroundColor: '#242424' }}>
                       <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: Math.round(galleryFrameWidth * .70) }} resizeMode="cover" accessibilityLabel={item.alt} />
