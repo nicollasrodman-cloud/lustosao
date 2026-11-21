@@ -223,6 +223,25 @@ function VehiclesPage() {
                 </View>
               ))}
             </View>
+            <View style={{ marginTop: 34, gap: 16 }}>
+              <Text style={{ color: YELLOW, letterSpacing: 2, fontSize: 11, fontWeight: '800', textAlign: 'center' }}>EXPERIÊNCIAS NA LUSTOSÃO</Text>
+              <Text style={{ color: WHITE, fontSize: compact ? 25 : 32, fontWeight: '900', textAlign: 'center' }}>Conheça nossos veículos de demonstração</Text>
+              <View style={{ flexDirection: compact ? 'column' : 'row', gap: 17 }}>
+                {[
+                  { name: 'Toyota Hilux', subtitle: 'Test Drive Lustosão', uri: '/images/lustosao-hilux-representantes.jpg' },
+                  { name: 'Jeep Renegade', subtitle: 'Test Drive Lustosão', uri: '/images/lustosao-renegade-representantes.jpg' },
+                ].map((car) => (
+                  <View key={car.name} style={{ flex: 1, minWidth: 0, backgroundColor: '#191919', borderColor: '#333', borderWidth: 1, borderRadius: 15, overflow: 'hidden' }}>
+                    <Image source={{ uri: car.uri }} resizeMode="cover" style={{ width: '100%', height: compact ? Math.round((width - 40) * .55) : 260 }} accessibilityLabel={`Foto de ${car.name} da Lustosão em Test Drive`}/>
+                    <View style={{ paddingHorizontal: 18, paddingVertical: 15 }}>
+                      <Text style={{ color: WHITE, fontSize: 20, fontWeight: '800' }}>{car.name}</Text>
+                      <Text style={{ color: YELLOW, fontSize: 12, fontWeight: '700', marginTop: 5 }}>{car.subtitle}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+              <Text style={{ color: '#AAAAAA', fontSize: 12, textAlign: 'center' }}>Fotos institucionais de test drive. Consulte o estoque para verificar disponibilidade.</Text>
+            </View>
             <Text style={{ color: '#9E9E9E', textAlign: 'center', fontSize: 12, lineHeight: 19, marginTop: 22 }}>
               A Lustosão Veículos é uma revenda independente e não se apresenta como concessionária autorizada ou representante oficial das fabricantes.
             </Text>
