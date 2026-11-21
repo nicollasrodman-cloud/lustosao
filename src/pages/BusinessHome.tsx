@@ -57,7 +57,7 @@ export function BusinessHome() {
         <HomeHeroSlideshow reduceMotion={reduceMotion} />
         <View style={styles.shade} />
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48, minHeight: compact ? 58 : 84, justifyContent: compact ? 'center' : 'space-between' }]}>
-          <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
+          <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }, compact ? { height: 48, width: 150 } : null]} accessibilityLabel="Lustosão" />
           {!compact ? <View style={styles.headerLinks}>
             <AnimatedPressable onPress={() => visit('/veiculos')}><Text style={styles.headerLink}>Veículos</Text></AnimatedPressable>
             <AnimatedPressable onPress={() => visit('/supermercado')}><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
@@ -74,14 +74,14 @@ export function BusinessHome() {
               <GlassButton onPress={() => visit('/veiculos')} variant="primary" style={[styles.action, compact ? { height: 39, marginTop: 4 } : null]} accessibilityLabel="Entrar na loja de veículos">Ver carros disponíveis</GlassButton>
             </Animated.View>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(640).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
-              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.marketLogo, compact ? { height: 43, maxWidth: 170 } : null]} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
+              <View style={[styles.optionLogo, compact ? { height: 44, marginBottom: 4, alignItems: 'center' } : null]}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.marketLogo, compact ? { height: 43, maxWidth: 170 } : null]} accessibilityLabel="Logo Mix Lustosão Supermercado" /></View>
               {!compact && <Text style={styles.optionDescription}>Mercado, padaria, açougue, hortifruti e restaurante.</Text>}
-              <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={styles.action} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
+              <GlassButton onPress={() => visit('/supermercado')} variant="primary" style={[styles.action, compact ? { height: 39, marginTop: 4 } : null]} accessibilityLabel="Entrar no supermercado">Acessar o supermercado</GlassButton>
             </Animated.View>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(760).duration(620)} style={[styles.option, compact ? styles.optionCompact : null]}>
-              <View style={styles.optionLogo}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.transportLogo, compact ? { height: 43, maxWidth: 170 } : null]} accessibilityLabel="Logo Lustosão Empresas Transportadora" /></View>
+              <View style={[styles.optionLogo, compact ? { height: 44, marginBottom: 4, alignItems: 'center' } : null]}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.transportLogo, compact ? { height: 43, maxWidth: 170 } : null]} accessibilityLabel="Logo Lustosão Empresas Transportadora" /></View>
               {!compact && <Text style={styles.optionDescription}>Transporte e soluções logísticas para empresas.</Text>}
-              <GlassButton onPress={() => visit('/transportadora')} variant="primary" style={styles.action} accessibilityLabel="Acessar a transportadora Lustosão Empresas">Acessar a transportadora</GlassButton>
+              <GlassButton onPress={() => visit('/transportadora')} variant="primary" style={[styles.action, compact ? { height: 39, marginTop: 4 } : null]} accessibilityLabel="Acessar a transportadora Lustosão Empresas">Acessar a transportadora</GlassButton>
             </Animated.View>
           </View>
           <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(880).duration(620)}>
