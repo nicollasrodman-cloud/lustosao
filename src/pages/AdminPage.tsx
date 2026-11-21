@@ -4,8 +4,8 @@ import { ActivityIndicator, Image, Platform, ScrollView, StyleSheet, Text, TextI
 import { Feather } from '@expo/vector-icons';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 
-type Vehicle = { id?: string; brand: string; model: string; year: string; mileage: string; price: string; vehicle_type: string; description: string; image_url: string; active: boolean };
-const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', price: '', vehicle_type: 'Carro', description: '', image_url: '', active: true });
+type Vehicle = { id?: string; brand: string; model: string; year: string; mileage: string; price: string; vehicle_type: string; description: string; image_url: string; image_urls?: string[]; active: boolean };
+const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', price: '', vehicle_type: 'Carro', description: '', image_url: '', image_urls: [], active: true });
 const baseHeaders = { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY };
 const ADMIN_SESSION_KEY = 'lustosao-admin-session';
 const LEGACY_SESSION_KEY = 'lustosao-admin-token';
@@ -59,7 +59,7 @@ export function AdminPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [form, setForm] = useState<Vehicle>(blank());
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -111,15 +111,16 @@ export function AdminPage() {
     if (!token) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      let imageUrl = form.image_url;
-      if (selectedFile) {
-        const base64 = await fileToBase64(selectedFile);
-        const uploaded = await request('upload_vehicle_image', { mime_type: selectedFile.type, file_base64: base64 }, token);
-        imageUrl = uploaded.image_url;
+      const gallery = [...(form.image_urls?.length ? form.image_urls : (form.image_url ? [form.image_url] : []))];
+      for (const file of selectedFiles) {
+        const base64 = await fileToBase64(file);
+        const uploaded = await request('upload_vehicle_image', { mime_type: file.type, file_base64: base64 }, token);
+        gallery.push(uploaded.image_url);
       }
-      const result = await request('save_vehicle', { vehicle: { ...form, price: money(form.price), image_url: imageUrl } }, token);
+      const imageUrl = gallery[0] || form.image_url;
+      const result = await request('save_vehicle', { vehicle: { ...form, price: money(form.price), image_url: imageUrl, image_urls: gallery } }, token);
       setVehicles((old) => [result.vehicle, ...old.filter((item) => item.id !== result.vehicle.id)]);
-      setForm(blank()); setSelectedFile(null); setNotice('Veículo salvo e publicado no estoque.');
+      setForm(blank()); setSelectedFiles([]); setNotice('Veículo salvo e publicado no estoque.');
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -142,13 +143,16 @@ export function AdminPage() {
       <View style={styles.formPanel}><Text style={styles.formTitle}>{form.id ? 'Editar veículo' : 'Cadastrar veículo'}</Text><View style={styles.fields}>
         {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Informações adicionais" placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
-      <AnimatedPressable onPress={choosePhoto} style={styles.photoPicker}><Feather name="image" size={19} color="#FFC107"/><Text style={styles.photoPickerText}>{selectedFile?.name || (form.image_url ? 'Foto carregada · escolher outra' : 'Selecionar foto do veículo')}</Text></AnimatedPressable>
-      {Platform.OS === 'web' && <input id="lustosao-photo-input" type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(event)=>setSelectedFile(event.currentTarget.files?.[0] ?? null)}/>}
-      {!!(selectedFile || form.image_url) && <Image source={{ uri: selectedFile ? URL.createObjectURL(selectedFile) : form.image_url }} style={styles.preview} resizeMode="cover"/>}
-      <View style={styles.actions}>{!!form.id && <AnimatedPressable onPress={()=>{setForm(blank());setSelectedFile(null);}} style={styles.secondary}><Text style={styles.backText}>Cancelar edição</Text></AnimatedPressable>}<AnimatedPressable disabled={busy} onPress={save} style={styles.primary}>{busy?<ActivityIndicator color="#111"/>:<Text style={styles.primaryText}>{form.id?'Salvar alterações':'Cadastrar veículo'}</Text>}</AnimatedPressable></View>
+      <AnimatedPressable onPress={choosePhoto} style={styles.photoPicker}><Feather name="image" size={19} color="#FFC107"/><Text style={styles.photoPickerText}>{selectedFiles.length ? `${selectedFiles.length} nova(s) foto(s) selecionada(s)` : 'Adicionar fotos do veículo (até 20)'}</Text></AnimatedPressable>
+      {Platform.OS === 'web' && <input id="lustosao-photo-input" type="file" multiple accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(event)=>setSelectedFiles(Array.from(event.currentTarget.files || []).slice(0, 20))}/>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+        {(form.image_urls?.length ? form.image_urls : form.image_url ? [form.image_url] : []).map((uri, index) => <View key={uri + index} style={{ position: 'relative' }}><Image source={{ uri }} style={styles.preview} resizeMode="cover"/><AnimatedPressable accessibilityLabel="Remover foto" onPress={() => { const next = (form.image_urls?.length ? form.image_urls : [form.image_url]).filter((_, i) => i !== index); setForm({ ...form, image_urls: next, image_url: next[0] || '' }); }} style={{ position: 'absolute', right: 5, top: 5, padding: 6, backgroundColor: '#000', borderRadius: 18 }}><Feather name="x" size={16} color="#FFF"/></AnimatedPressable></View>)}
+        {selectedFiles.map((file, index) => <View key={file.name + index} style={{ backgroundColor: '#252525', padding: 10, borderRadius: 8, maxWidth: 180 }}><Text style={{ color: '#FFF', fontSize: 12 }} numberOfLines={2}>{file.name}</Text><AnimatedPressable onPress={() => setSelectedFiles((files) => files.filter((_, i) => i !== index))}><Text style={{ color: '#FFC107', marginTop: 8 }}>Remover</Text></AnimatedPressable></View>)}
+      </View>
+      <View style={styles.actions}>{!!form.id && <AnimatedPressable onPress={()=>{setForm(blank());setSelectedFiles([]);}} style={styles.secondary}><Text style={styles.backText}>Cancelar edição</Text></AnimatedPressable>}<AnimatedPressable disabled={busy} onPress={save} style={styles.primary}>{busy?<ActivityIndicator color="#111"/>:<Text style={styles.primaryText}>{form.id?'Salvar alterações':'Cadastrar veículo'}</Text>}</AnimatedPressable></View>
       {!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View>
       <Text style={styles.formTitle}>Veículos cadastrados ({vehicles.length})</Text>
-      {vehicles.length===0 ? <Text style={styles.empty}>Nenhum veículo cadastrado ainda.</Text> : vehicles.map((vehicle)=><View key={vehicle.id} style={styles.vehicleRow}><Image source={{uri:vehicle.image_url}} style={styles.thumb}/><View style={{flex:1}}><Text style={styles.vehicleTitle}>{vehicle.brand} {vehicle.model}</Text><Text style={styles.vehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Km não informado'} · R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text><Text style={[styles.vehicleMeta,{color:vehicle.active?'#80D7A0':'#E9A6A6'}]}>{vehicle.active?'Publicado':'Oculto do site'}</Text></View><AnimatedPressable onPress={()=>{setForm({...vehicle,price:String(vehicle.price)});setSelectedFile(null);}} style={styles.iconButton}><Feather name="edit-2" size={17} color="#FFC107"/></AnimatedPressable><AnimatedPressable onPress={()=>void remove(vehicle.id)} style={styles.iconButton}><Feather name="trash-2" size={17} color="#FF8E8E"/></AnimatedPressable></View>)}
+      {vehicles.length===0 ? <Text style={styles.empty}>Nenhum veículo cadastrado ainda.</Text> : vehicles.map((vehicle)=><View key={vehicle.id} style={styles.vehicleRow}><Image source={{uri:vehicle.image_url}} style={styles.thumb}/><View style={{flex:1}}><Text style={styles.vehicleTitle}>{vehicle.brand} {vehicle.model}</Text><Text style={styles.vehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Km não informado'} · R$ {Number(vehicle.price).toLocaleString('pt-BR')}</Text><Text style={[styles.vehicleMeta,{color:vehicle.active?'#80D7A0':'#E9A6A6'}]}>{vehicle.active?'Publicado':'Oculto do site'}</Text></View><AnimatedPressable onPress={()=>{setForm({...vehicle,price:String(vehicle.price)});setSelectedFiles([]);}} style={styles.iconButton}><Feather name="edit-2" size={17} color="#FFC107"/></AnimatedPressable><AnimatedPressable onPress={()=>void remove(vehicle.id)} style={styles.iconButton}><Feather name="trash-2" size={17} color="#FF8E8E"/></AnimatedPressable></View>)}
     </ScrollView>}
   </View>;
 }
