@@ -34,7 +34,7 @@ function HomeHeroSlideshow({ reduceMotion }: { reduceMotion: boolean }) {
     </Animated.View>
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, secondPhotoStyle]}>
       <ImageBackground source={{ uri: homepageSlides[1] }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
-    </View>
+    </Animated.View>
     <View pointerEvents="none" style={styles.slideLabel}><Text style={styles.slideLabelText}>POSTO LUSTOSÃO · LUSTOSÃO EMPRESAS</Text></View>
   </>;
 }
