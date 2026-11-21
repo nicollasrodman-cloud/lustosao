@@ -13,6 +13,24 @@ const homepageSlides = [
   { image: '/images/frota-lustosao.jpg', label: 'Lustosão Empresas' },
 ];
 
+function HomeHeroSlideshow({ reduceMotion }: { reduceMotion: boolean }) {
+  const [activeSlide, setActiveSlide] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setActiveSlide((current) => (current + 1) % homepageSlides.length), 6500);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <>
+    <Animated.View key={homepageSlides[activeSlide].image} entering={reduceMotion ? undefined : FadeIn.duration(1000)} exiting={reduceMotion ? undefined : FadeOut.duration(1000)} style={StyleSheet.absoluteFillObject}>
+      <ImageBackground source={{ uri: homepageSlides[activeSlide].image }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
+    </Animated.View>
+    <View pointerEvents="none" style={styles.slideLabel}>
+      <Text style={styles.slideLabelText}>{homepageSlides[activeSlide].label}</Text>
+      <View style={styles.slideDots}>{homepageSlides.map((slide, index) => <View key={slide.image} style={[styles.slideDot, index === activeSlide && styles.slideDotActive]} />)}</View>
+    </View>
+  </>;
+}
+
 function visit(path: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path);
   else Linking.openURL(path);
@@ -23,18 +41,11 @@ export function BusinessHome() {
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
   const [footerVisible, setFooterVisible] = useState(false);
-  const [activeSlide, setActiveSlide] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setActiveSlide((current) => (current + 1) % homepageSlides.length), 6500);
-    return () => clearInterval(timer);
-  }, []);
   return (
     <View style={styles.page}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator scrollEventThrottle={16} onScroll={(event) => { if (!footerVisible && event.nativeEvent.contentOffset.y > 28) setFooterVisible(true); }}>
       <View style={[styles.hero, { minHeight: Math.max(height, compact ? 760 : 700) }]}>
-        <Animated.View key={homepageSlides[activeSlide].image} entering={reduceMotion ? undefined : FadeIn.duration(1000)} exiting={reduceMotion ? undefined : FadeOut.duration(1000)} style={StyleSheet.absoluteFillObject}>
-          <ImageBackground source={{ uri: homepageSlides[activeSlide].image }} resizeMode="cover" style={styles.backgroundImage} imageStyle={styles.photo} />
-        </Animated.View>
+        <HomeHeroSlideshow reduceMotion={reduceMotion} />
         <View style={styles.shade} />
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(650)} style={[styles.header, { paddingHorizontal: compact ? 20 : 48 }]}>
           <Image source={{ uri: '/images/logo-lustosao.png' }} resizeMode="contain" style={[styles.logo, { tintColor: '#fff' }]} accessibilityLabel="Lustosão" />
@@ -83,7 +94,6 @@ export function BusinessHome() {
             <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerBrandLogo} accessibilityLabel="Logo Lustosão Empresas Transportadora" />
           </View>
         </Animated.View> : null}
-        <View pointerEvents="none" style={styles.slideLabel}><Text style={styles.slideLabelText}>{homepageSlides[activeSlide].label}</Text><View style={styles.slideDots}>{homepageSlides.map((slide, index) => <View key={slide.image} style={[styles.slideDot, index === activeSlide && styles.slideDotActive]} />)}</View></View>
       </View>
       </ScrollView>
     </View>
