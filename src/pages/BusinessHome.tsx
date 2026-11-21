@@ -7,6 +7,7 @@ import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
+const WHITE = '#FFFFFF';
 const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
 const homepageSlides = ['/images/posto-lustosao.jpg', '/images/frota-lustosao.jpg'];
