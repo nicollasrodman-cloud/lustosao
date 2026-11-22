@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { BusinessHome } from './src/pages/BusinessHome';
 import { PageEntrance } from './src/components/PageEntrance';
+import { SitePolicies } from './src/components/SitePolicies';
 
 // Keep internal pages and delivery photos out of the homepage's initial download.
 const VehiclesPage = lazy(() => import('./src/pages/VehiclesPage').then(module => ({ default: module.VehiclesPage })));
@@ -36,6 +37,6 @@ export default function App() {
   else if (path.startsWith('/veiculos/')) page = <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
   else if (path === '/supermercado') page = <PageEntrance><SupermarketPage /></PageEntrance>;
   else if (path === '/transportadora') page = <PageEntrance><TransportadoraPage /></PageEntrance>;
-  else return <BusinessHome />;
-  return <Suspense fallback={<RouteLoading />}>{page}</Suspense>;
+  else page = <BusinessHome />;
+  return <><Suspense fallback={<RouteLoading />}>{page}</Suspense>{path !== '/admin' && <SitePolicies />}</>;
 }

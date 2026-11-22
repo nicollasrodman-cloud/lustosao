@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { POSTO_MAPS_URL as MAPS } from '../location';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 import { BackButton } from '../components/BackButton';
+import { hasExternalMediaConsent } from '../components/SitePolicies';
 import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
@@ -52,11 +53,18 @@ function Reveal({ children, style }: { children: React.ReactNode; style?: StyleP
 }
 
 function MapsPreview({ compact }: { compact: boolean }) {
+  const [externalAllowed, setExternalAllowed] = useState(hasExternalMediaConsent);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const update = (event: Event) => setExternalAllowed((event as CustomEvent).detail === 'all');
+    window.addEventListener('lustosao:privacy-preference', update);
+    return () => window.removeEventListener('lustosao:privacy-preference', update);
+  }, []);
   return <View style={[styles.mapPreview, compact && styles.mapPreviewCompact]}>
-    {Platform.OS === 'web' ? React.createElement('iframe', {
+    {Platform.OS === 'web' && externalAllowed ? React.createElement('iframe', {
       title: 'Mapa da unidade Mix Lustosão', src: `https://maps.google.com/maps?q=${MAPS_COORDINATES}&z=17&output=embed`, loading: 'lazy',
       referrerPolicy: 'no-referrer-when-downgrade', style: { width: '100%', height: '100%', border: 0, display: 'block' },
-    }) : <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={styles.mapFallback} accessibilityRole="link" accessibilityLabel="Abrir localização do Mix Lustosão no Maps"><Feather name="map-pin" size={30} color={YELLOW} /><Text style={styles.footerText}>Abrir localização no Maps</Text></AnimatedPressable>}
+    }) : <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={styles.mapFallback} accessibilityRole="link" accessibilityLabel="Abrir localização do Mix Lustosão no Maps"><Feather name="map-pin" size={30} color={YELLOW} /><Text style={styles.footerText}>{Platform.OS === 'web' ? 'Mapa externo bloqueado · altere em Privacidade ou abra no Maps' : 'Abrir localização no Maps'}</Text></AnimatedPressable>}
   </View>;
 }
 
