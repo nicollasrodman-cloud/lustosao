@@ -12,8 +12,8 @@ const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteam
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
 const companies = [
   { title: 'Veículos', logo: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos', description: 'Carros selecionados e atendimento próximo para encontrar seu próximo veículo.', action: 'Ver carros disponíveis' },
-  { title: 'Supermercado', logo: '/images/logo-mix-lustosao-vetor.svg', path: '/supermercado', description: 'Mercado, padaria, açougue, hortifruti e restaurante.', action: 'Acessar o supermercado' },
-  { title: 'Transporte', logo: '/images/logo-lustosao-empresas-vetor.svg', path: '/transportadora', description: 'Transporte e soluções logísticas para empresas.', action: 'Acessar a transportadora' },
+  { title: 'Supermercado', logo: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado', description: 'Mercado, padaria, açougue, hortifruti e restaurante.', action: 'Acessar o supermercado' },
+  { title: 'Transporte', logo: '/images/logo-lustosao-empresas.svg', path: '/transportadora', description: 'Transporte e soluções logísticas para empresas.', action: 'Acessar a transportadora' },
 ];
 
 function visit(path: string) {
@@ -62,7 +62,7 @@ export function BusinessHome() {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
         <View style={[styles.hero, { minHeight: height }]}>
           <HomeReveal reduceMotion={reduceMotion} style={[styles.header, { paddingHorizontal: sidePadding, minHeight: compact ? 64 : 84 }]}>
-            <Image source={{ uri: '/images/logo-lustosao-empresas-vetor.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Lustosão" />
+            <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Lustosão" />
             {!compact && <View style={styles.headerLinks}>
               <AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.headerLink}>Veículos</Text></AnimatedPressable>
               <AnimatedPressable onPress={() => visit('/supermercado')} accessibilityRole="link"><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
