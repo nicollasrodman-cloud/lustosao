@@ -20,7 +20,7 @@ function saveChoice(choice: Choice) {
 const sections = [
   {
     title: 'Política de Privacidade',
-    text: 'Este site apresenta informações sobre as unidades Lustosão. A página de Veículos consulta o estoque público para exibir os anúncios disponíveis. Ao preencher o formulário de contato, seu nome, telefone e mensagem são usados para montar uma conversa no WhatsApp; o envio só acontece quando você abre e confirma o contato no aplicativo. O site não recebe esse formulário para armazenamento. Ao abrir links do WhatsApp, Instagram ou Google Maps, você passa a usar serviços sujeitos às políticas desses provedores.\n\nNão identificamos no código do site ferramentas próprias de publicidade comportamental ou medição de audiência. O conteúdo e o estoque podem mudar. Para solicitar acesso, correção ou exclusão de dados que você tenha enviado diretamente a uma unidade, fale pelos canais oficiais publicados no site e informe qual canal utilizou. Os pedidos serão encaminhados à equipe responsável.',
+    text: 'Este site apresenta informações sobre as unidades Lustosão. A página de Veículos consulta o estoque público para exibir os anúncios disponíveis. Se você salvar carros como favoritos, os identificadores desses anúncios ficam armazenados somente no navegador deste aparelho; o site não envia essa lista para uma conta nem para a equipe. Ao preencher o formulário de contato, seu nome, telefone e mensagem são usados para montar uma conversa no WhatsApp; o envio só acontece quando você abre e confirma o contato no aplicativo. O site não recebe esse formulário para armazenamento. Ao abrir links do WhatsApp, Instagram ou Google Maps, você passa a usar serviços sujeitos às políticas desses provedores.\n\nNão identificamos no código do site ferramentas próprias de publicidade comportamental ou medição de audiência. O conteúdo e o estoque podem mudar. Para solicitar acesso, correção ou exclusão de dados que você tenha enviado diretamente a uma unidade, fale pelos canais oficiais publicados no site e informe qual canal utilizou. Os pedidos serão encaminhados à equipe responsável.',
   },
   {
     title: 'Termos de Uso',
@@ -32,11 +32,11 @@ const sections = [
   },
   {
     title: 'Aviso de Cookies',
-    text: 'Na primeira visita, guardamos no armazenamento local do navegador a sua escolha de privacidade, para não exibir o aviso novamente. Essa preferência é essencial para lembrar sua decisão. Este site não usa cookies próprios de publicidade ou análise. O mapa interativo do Google é conteúdo de terceiros e só é carregado depois que você permitir mídia externa. Você pode continuar sem carregar o mapa e abrir a localização diretamente no Google Maps quando quiser.',
+    text: 'Este site guarda no armazenamento local do navegador a escolha de privacidade e, se você usar o botão de favoritos, os IDs dos veículos salvos neste aparelho. Essas preferências não são enviadas para uma conta Lustosão. O site não usa cookies próprios de publicidade ou análise. O mapa interativo do Google é conteúdo de terceiros e só é carregado depois que você permitir mídia externa. Você pode continuar sem carregar o mapa e abrir a localização diretamente no Google Maps quando quiser.',
   },
   {
     title: 'Política de Cookies',
-    text: 'Essenciais: armazenamento local “lustosao-site-preferences-v1”, que registra “essencial” ou “todos” para lembrar sua escolha. Mídia externa: o mapa incorporado do Google Maps pode usar cookies e tecnologias próprias do Google quando você permite seu carregamento. A opção “Somente essenciais” mantém o mapa incorporado bloqueado. Links externos para Google, Meta/Instagram ou WhatsApp só são acessados quando você clica neles; esses serviços podem aplicar as próprias tecnologias de armazenamento. Não há cookies próprios analíticos ou de publicidade configurados pelo site.',
+    text: 'Preferências locais: “lustosao-site-preferences-v1” lembra se você escolheu “essencial” ou “todos”; “lustosao-vehicle-favorites-v1” guarda, neste navegador, os IDs dos veículos que você marcou como favoritos. São itens no armazenamento local, não cookies tradicionais. Mídia externa: o mapa incorporado do Google Maps pode usar cookies e tecnologias próprias do Google quando você permite seu carregamento. A opção “Somente essenciais” mantém o mapa incorporado bloqueado. Links externos para Google, Meta/Instagram ou WhatsApp só são acessados quando você clica neles; esses serviços podem aplicar as próprias tecnologias de armazenamento. Não há cookies próprios analíticos ou de publicidade configurados pelo site.',
   },
 ];
 
@@ -77,7 +77,7 @@ export function SitePolicies() {
             {hasChoice && <Pressable accessibilityRole="button" accessibilityLabel="Fechar políticas" onPress={() => setVisible(false)} hitSlop={12} style={styles.close}><Feather name="x" size={20} color="#bbb" /></Pressable>}
           </View>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.policyContent}>
-            <Text style={styles.intro}>O site usa armazenamento local apenas para lembrar esta escolha. O Google Maps incorporado só carrega se você permitir mídia externa.</Text>
+            <Text style={styles.intro}>O site guarda esta escolha e seus carros favoritos apenas neste navegador. O Google Maps incorporado só carrega se você permitir mídia externa.</Text>
             {sections.map(section => <View key={section.title} style={styles.policySection}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>{section.title}</Text>
               <Text style={styles.body}>{section.text}</Text>

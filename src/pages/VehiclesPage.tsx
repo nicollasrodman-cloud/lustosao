@@ -13,6 +13,7 @@ import { LazyImage } from '../components/LazyImage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from '../data';
 import { POSTO_MAPS_URL } from '../location';
+import { useVehicleFavorites } from '../useVehicleFavorites';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
@@ -53,17 +54,27 @@ export function VehiclesPage() {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [stockSearch, setStockSearch] = useState('');
   const [stockBrand, setStockBrand] = useState('Todas');
+  const [stockYear, setStockYear] = useState('Todos');
   const [stockPrice, setStockPrice] = useState('Todos');
+  const [stockMileage, setStockMileage] = useState('Todos');
+  const [stockType, setStockType] = useState('Todos');
   const [stockSort, setStockSort] = useState('Recentes');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const { favoriteIds, isFavorite, toggleFavorite } = useVehicleFavorites();
   const stockBrands = ['Todas', ...Array.from(new Set(vehicles.map(v => String(v.brand || '').trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'pt-BR'))];
+  const stockYears = ['Todos', ...Array.from(new Set(vehicles.map(v => String(v.year || '').trim()).filter(Boolean))).sort((a,b) => b.localeCompare(a, 'pt-BR', { numeric: true }))];
+  const stockTypes = ['Todos', ...Array.from(new Set(vehicles.map(v => String(v.vehicle_type || '').trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'pt-BR'))];
   const normalizedSearch = stockSearch.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const shownVehicles = vehicles.filter(v => {
     const searchable = [v.brand, v.model, v.year, v.vehicle_type, v.description].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const price = Number(v.price) || 0;
+    const mileageText = String(v.mileage || '').trim();
+    const mileage = Number(mileageText.replace(/\D/g, ''));
     const priceMatches = stockPrice === 'Todos' || (stockPrice === 'Até R$ 50 mil' && price <= 50000) || (stockPrice === 'R$ 50–100 mil' && price > 50000 && price <= 100000) || (stockPrice === 'Acima de R$ 100 mil' && price > 100000);
-    return (!normalizedSearch || searchable.includes(normalizedSearch)) && (stockBrand === 'Todas' || v.brand === stockBrand) && priceMatches;
+    const mileageMatches = stockMileage === 'Todos' || (stockMileage === 'Até 30 mil km' && mileageText !== '' && mileage <= 30000) || (stockMileage === '30–60 mil km' && mileageText !== '' && mileage > 30000 && mileage <= 60000) || (stockMileage === '60–100 mil km' && mileageText !== '' && mileage > 60000 && mileage <= 100000) || (stockMileage === 'Acima de 100 mil km' && mileageText !== '' && mileage > 100000) || (stockMileage === 'Não informado' && mileageText === '');
+    return (!normalizedSearch || searchable.includes(normalizedSearch)) && (stockBrand === 'Todas' || v.brand === stockBrand) && (stockYear === 'Todos' || String(v.year) === stockYear) && (stockType === 'Todos' || String(v.vehicle_type || '') === stockType) && mileageMatches && priceMatches && (!favoritesOnly || isFavorite(String(v.id)));
   }).sort((a,b) => stockSort === 'Menor preço' ? Number(a.price) - Number(b.price) : stockSort === 'Maior preço' ? Number(b.price) - Number(a.price) : 0);
-  const resetStockFilters = () => { setStockSearch(''); setStockBrand('Todas'); setStockPrice('Todos'); setStockSort('Recentes'); };
+  const resetStockFilters = () => { setStockSearch(''); setStockBrand('Todas'); setStockYear('Todos'); setStockPrice('Todos'); setStockMileage('Todos'); setStockType('Todos'); setStockSort('Recentes'); setFavoritesOnly(false); };
 
   useEffect(() => {
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
@@ -138,7 +149,7 @@ export function VehiclesPage() {
                 <View style={{ flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', gap: 12 }}>
                   <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: WHITE, borderRadius: 12, borderWidth: 1, borderColor: '#DBDBDB', paddingHorizontal: 13, minHeight: 48, gap: 10 }}>
                     <Feather name="search" size={18} color="#555" />
-                    <TextInput accessibilityLabel="Pesquisar veículos por marca, modelo ou ano" placeholder="Buscar marca, modelo ou ano..." placeholderTextColor="#888" value={stockSearch} onChangeText={setStockSearch} style={{ flex: 1, minHeight: 46, fontSize: 14, color: BLACK }} />
+                    <TextInput accessibilityLabel="Pesquisar veículo por marca, modelo, ano ou detalhes do anúncio" placeholder="Marca, modelo, ano, câmbio ou combustível..." placeholderTextColor="#888" value={stockSearch} onChangeText={setStockSearch} style={{ flex: 1, minHeight: 46, fontSize: 14, color: BLACK }} />
                     {stockSearch !== '' && <AnimatedPressable onPress={() => setStockSearch('')} accessibilityLabel="Limpar busca"><Feather name="x" size={18} color="#555"/></AnimatedPressable>}
                   </View>
                   <AnimatedPressable onPress={resetStockFilters} accessibilityRole="button" style={{ paddingHorizontal: 16, minHeight: 46, borderWidth: 1, borderColor: '#CCC', borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
@@ -154,6 +165,22 @@ export function VehiclesPage() {
                   </View>
                 </View>
                 <View style={{ gap: 7 }}>
+                  <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>ANO</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {stockYears.map(year => <AnimatedPressable key={year} accessibilityRole="button" accessibilityState={{ selected: year === stockYear }} onPress={() => setStockYear(year)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: year === stockYear ? BLACK : WHITE, borderWidth: 1, borderColor: year === stockYear ? BLACK : '#DDD' }}>
+                      <Text style={{ color: year === stockYear ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{year}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>
+                {stockTypes.length > 1 && <View style={{ gap: 7 }}>
+                  <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>TIPO</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {stockTypes.map(type => <AnimatedPressable key={type} accessibilityRole="button" accessibilityState={{ selected: type === stockType }} onPress={() => setStockType(type)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: type === stockType ? BLACK : WHITE, borderWidth: 1, borderColor: type === stockType ? BLACK : '#DDD' }}>
+                      <Text style={{ color: type === stockType ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{type}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>}
+                <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>FAIXA DE PREÇO</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
@@ -161,8 +188,21 @@ export function VehiclesPage() {
                     </AnimatedPressable>)}
                   </View>
                 </View>
+                <View style={{ gap: 7 }}>
+                  <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>QUILOMETRAGEM</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {['Todos', 'Até 30 mil km', '30–60 mil km', '60–100 mil km', 'Acima de 100 mil km', 'Não informado'].map(range => <AnimatedPressable key={range} accessibilityRole="button" accessibilityState={{ selected: range === stockMileage }} onPress={() => setStockMileage(range)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: range === stockMileage ? YELLOW : WHITE, borderWidth: 1, borderColor: range === stockMileage ? YELLOW : '#DDD' }}>
+                      <Text style={{ color: BLACK, fontSize: 12, fontWeight: range === stockMileage ? '900' : '600' }}>{range}</Text>
+                    </AnimatedPressable>)}
+                  </View>
+                </View>
                 <View style={{ flexDirection: compact ? 'column' : 'row', gap: 8, justifyContent: 'space-between', alignItems: compact ? 'flex-start' : 'center' }}>
-                  <Text style={{ color: BLACK, fontWeight: '800', fontSize: 13 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo encontrado' : 'veículos encontrados'}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <Text style={{ color: BLACK, fontWeight: '800', fontSize: 13 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo encontrado' : 'veículos encontrados'}</Text>
+                    <AnimatedPressable onPress={() => setFavoritesOnly(value => !value)} accessibilityRole="button" accessibilityLabel={favoritesOnly ? 'Mostrar todos os veículos' : 'Mostrar veículos favoritos'} accessibilityState={{ selected: favoritesOnly }} style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: favoritesOnly ? '#231516' : WHITE, borderWidth: 1, borderColor: favoritesOnly ? '#B63C42' : '#DDD' }}>
+                      <Feather name={favoritesOnly ? 'heart' : 'heart'} size={15} color={favoritesOnly ? '#B63C42' : '#555'} /><Text style={{ color: favoritesOnly ? '#8B1F26' : '#444', fontWeight: '800', fontSize: 12 }}>Favoritos ({favoriteIds.length})</Text>
+                    </AnimatedPressable>
+                  </View>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
                     {['Recentes', 'Menor preço', 'Maior preço'].map(order => <AnimatedPressable key={order} accessibilityRole="button" onPress={() => setStockSort(order)} style={{ paddingVertical: 7, paddingHorizontal: 10, backgroundColor: order === stockSort ? '#222' : WHITE, borderRadius: 8, borderWidth: 1, borderColor: '#DDD' }}>
                       <Text style={{ fontSize: 11, fontWeight: '700', color: order === stockSort ? WHITE : '#444' }}>{order}</Text>
@@ -172,15 +212,26 @@ export function VehiclesPage() {
               </View>
             )}
             {vehicles.length > 0 ? shownVehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
-              {shownVehicles.map((vehicle) => <AnimatedPressable key={vehicle.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(vehicle.id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
-                {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={33} color="#777" /><Text style={{ color: '#666', fontWeight: '700' }}>Foto sob consulta</Text></View>}
-                <View style={styles.publicVehicleBody}><Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<View style={{ marginTop: 12, backgroundColor: YELLOW, padding: 13, borderRadius: 10, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800' }}>Ver detalhes e fotos</Text></View></View>
-              </AnimatedPressable>)}
+              {shownVehicles.map((vehicle) => {
+                const id = String(vehicle.id);
+                const favorite = isFavorite(id);
+                return <View key={id} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
+                  <View style={{ position: 'relative' }}>
+                    {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={33} color="#777" /><Text style={{ color: '#666', fontWeight: '700' }}>Foto sob consulta</Text></View>}
+                    <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: 12, right: 12, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
+                      <Feather name="heart" size={19} color={favorite ? '#C3313A' : '#333'} />
+                    </AnimatedPressable>
+                  </View>
+                  <AnimatedPressable onPress={() => goToSite('/veiculos/' + encodeURIComponent(id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={styles.publicVehicleBody}>
+                    <Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<View style={{ marginTop: 12, backgroundColor: YELLOW, padding: 13, borderRadius: 10, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800' }}>Ver detalhes e fotos</Text></View>
+                  </AnimatedPressable>
+                </View>;
+              })}
               <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Quero consultar os veículos disponíveis na Lustosão.'))} style={styles.stockMore}><Feather name="message-circle" size={20} color={BLACK}/><Text style={styles.stockMoreText}>Fale com a equipe sobre o estoque</Text></AnimatedPressable>
             </View> : <View style={[styles.stockInquiryCard, { gap: 12 }]}>
               <Feather name="filter" size={27} color={YELLOW}/>
               <Text style={styles.stockInquiryTitle}>Nenhum veículo encontrado</Text>
-              <Text style={styles.stockInquiryText}>Tente outra marca, outro valor ou remova os filtros para ver todo o estoque.</Text>
+              <Text style={styles.stockInquiryText}>Tente outra busca, faixa de preço, ano ou quilometragem. Para câmbio e combustível, pesquise também pelos termos que aparecem na descrição do anúncio.</Text>
               <GlassButton textStyle={styles.buttonText} onPress={resetStockFilters}>Ver todos os veículos</GlassButton>
             </View> : <View style={styles.stockInquiryCard}>
               <View style={styles.stockInquiryIcon}><Feather name="message-circle" size={23} color={BLACK} /></View>
@@ -397,6 +448,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const { isFavorite, toggleFavorite } = useVehicleFavorites();
   useEffect(() => {
     let live = true;
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
@@ -421,7 +473,12 @@ export function VehicleDetailPage({ id }: { id: string }) {
       {loading ? <Text style={{ color: white, padding: 32, textAlign: 'center' }}>Carregando detalhes do veículo...</Text> : !vehicle ? <View style={{ padding: 35, alignItems: 'center', gap: 16 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Veículo não disponível</Text><Text style={{ color: '#BBB', textAlign: 'center' }}>Este anúncio pode ter sido removido ou desativado.</Text><GlassButton onPress={() => goToSite('/veiculos')} textStyle={styles.buttonText}>Ver estoque</GlassButton></View> :
       <View style={{ width: '100%', maxWidth: 1160, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
         <Text style={{ color: YELLOW, fontWeight: '800', letterSpacing: 2, fontSize: 11 }}>DETALHES DO VEÍCULO</Text>
-        <Text style={{ color: white, fontSize: compact ? 33 : 49, fontWeight: '900', marginTop: 10 }}>{headline}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
+          <Text style={{ color: white, fontSize: compact ? 33 : 49, fontWeight: '900', flex: 1 }}>{headline}</Text>
+          <AnimatedPressable onPress={() => toggleFavorite(String(vehicle?.id || id))} accessibilityRole="button" accessibilityLabel={isFavorite(String(vehicle?.id || id)) ? 'Remover dos favoritos' : 'Salvar nos favoritos'} accessibilityState={{ selected: isFavorite(String(vehicle?.id || id)) }} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: isFavorite(String(vehicle?.id || id)) ? '#C3313A' : '#555', backgroundColor: isFavorite(String(vehicle?.id || id)) ? '#251416' : '#151515' }}>
+            <Feather name="heart" size={16} color={isFavorite(String(vehicle?.id || id)) ? '#F17A7F' : '#ddd'} /><Text style={{ color: white, fontWeight: '700', fontSize: 12 }}>{isFavorite(String(vehicle?.id || id)) ? 'Salvo' : 'Salvar'}</Text>
+          </AnimatedPressable>
+        </View>
         <Text style={{ color: '#BEBEBE', marginTop: 7 }}>{vehicle.year} · {vehicle.mileage || 'Quilometragem sob consulta'}</Text>
         <View style={{ flexDirection: compact ? 'column' : 'row', gap: 26, marginTop: 28 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -441,7 +498,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
             <Text style={{ color: '#BABABA', fontSize: 12 }}>VALOR DO VEÍCULO</Text>
             <Text style={{ color: YELLOW, fontSize: compact ? 23 : 34, fontWeight: '900', marginTop: 6 }}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'EXEMPLO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>
             {[['Marca', vehicle.brand], ['Modelo', vehicle.model], ['Ano', vehicle.year], ['Quilometragem', vehicle.mileage || 'Sob consulta'], ['Tipo', vehicle.vehicle_type || 'Sob consulta']].map(([label, value]) => <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#333' }}><Text style={{ color: '#AFAFAF' }}>{label}</Text><Text style={{ color: white, fontWeight: '700', flexShrink: 1, textAlign: 'right' }}>{value}</Text></View>)}
-            {vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? <Text style={{ color: '#BDBDBD', marginTop: 20, lineHeight: 22 }}>Anúncio criado apenas para visualizar o funcionamento da página. O veículo não faz parte do estoque disponível.</Text> : <GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${headline} ${vehicle.year}, anunciado por R$ ${Number(vehicle.price).toLocaleString('pt-BR')}. Link: https://lustosao.vercel.app/veiculos/${encodeURIComponent(vehicle.id)}`))} style={{ marginTop: 20 }}>Tenho interesse no WhatsApp</GlassButton>}
+            {vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? <Text style={{ color: '#BDBDBD', marginTop: 20, lineHeight: 22 }}>Anúncio criado apenas para visualizar o funcionamento da página. O veículo não faz parte do estoque disponível.</Text> : <><GlassButton textStyle={styles.buttonText} onPress={() => Linking.openURL(waLink(`Olá! Tenho interesse no ${headline} ${vehicle.year}, anunciado por R$ ${Number(vehicle.price).toLocaleString('pt-BR')}. Link: https://lustosao.vercel.app/veiculos/${encodeURIComponent(vehicle.id)}`))} style={{ marginTop: 20 }}>Tenho interesse no WhatsApp</GlassButton><Text style={{ color: '#AAA', fontSize: 11, lineHeight: 17, marginTop: 11, textAlign: 'center' }}>Financiamento sujeito à análise de crédito e às condições da instituição financeira. Consulte a equipe sobre as opções para este veículo.</Text></>}
           </View>
         </View>
         {!!vehicle.description && <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: '#333', paddingTop: 25 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Sobre este veículo</Text><Text style={{ color: '#D2D2D2', lineHeight: 26, marginTop: 12 }}>{vehicle.description}</Text></View>}
