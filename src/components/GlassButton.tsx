@@ -64,14 +64,14 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
         onPressIn={(event) => {
           setPoint({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
           if (reduceMotion) return;
-          scale.value = withSpring(0.95, { damping: 15, stiffness: 280 });
+          scale.value = withSpring(0.965, { damping: 17, stiffness: 280 });
           lift.value = withTiming(0, { duration: 120 });
           ripple.value = 0;
           ripple.value = withTiming(1, { duration: 550 });
         }}
         onPressOut={() => {
           if (reduceMotion) return;
-          scale.value = withSpring(1, { damping: 13, stiffness: 250 });
+          scale.value = withSpring(1, { damping: 15, stiffness: 250 });
           lift.value = withSpring(0, { damping: 14, stiffness: 220 });
         }}
         onHoverIn={() => { if (!reduceMotion) lift.value = withSpring(-2, { damping: 14, stiffness: 220 }); }}
@@ -92,3 +92,4 @@ export function GlassButton({ children, onPress, variant = 'primary', style, tex
     </Animated.View>
   );
 }
+

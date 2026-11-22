@@ -8,7 +8,7 @@ const MotionPressable = Animated.createAnimatedComponent(Pressable);
 type AnimatedPressableProps = PressableProps & { pressDepth?: number };
 
 /** A shared press interaction for links and controls across Lustosão pages. */
-export function AnimatedPressable({ style, onPressIn, onPressOut, pressDepth = 0.055, ...props }: AnimatedPressableProps) {
+export function AnimatedPressable({ style, onPressIn, onPressOut, pressDepth = 0.035, ...props }: AnimatedPressableProps) {
   const reduceMotion = useReducedMotion();
   const pressed = useSharedValue(0);
   const motionStyle = useAnimatedStyle(() => ({
@@ -34,3 +34,4 @@ export function AnimatedPressable({ style, onPressIn, onPressOut, pressDepth = 0
     />
   );
 }
+

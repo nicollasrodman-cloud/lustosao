@@ -50,7 +50,6 @@ function CompanyCard({ company, compact, cardSize, featured, onVisit }: {
       onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}
       onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      pressDepth={0.025}
       accessibilityRole="link" accessibilityLabel={`Acessar ${company.title}`} accessibilityHint={company.shortDescription}
       style={compact ? styles.mobileOption : [styles.option, featured && styles.optionFeatured, active && styles.optionActive]}
     >
@@ -79,7 +78,7 @@ function FooterSection({ title, icon, compact, width, children }: {
   const contentId = `home-footer-content-${icon}`;
   const content = <View style={compact ? styles.footerAccordionContent : undefined}>{children}</View>;
   return <View style={[styles.footerColumn, { width }, compact && styles.footerAccordion]}>
-    {compact ? <AnimatedPressable nativeID={toggleId} onPress={() => setExpanded(value => !value)} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} aria-expanded={expanded} aria-controls={contentId} style={styles.footerAccordionButton} pressDepth={0.015}>
+    {compact ? <AnimatedPressable nativeID={toggleId} onPress={() => setExpanded(value => !value)} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} aria-expanded={expanded} aria-controls={contentId} style={styles.footerAccordionButton}>
       <Feather name={icon} size={17} color={YELLOW} />
       <Text style={[styles.footerHeading, styles.footerAccordionTitle]}>{title}</Text>
       <View style={[{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }, Platform.OS === 'web' && { transition: reduceMotion ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)' } as ViewStyle]}><Feather name="chevron-down" size={19} color={YELLOW} /></View>
@@ -197,7 +196,7 @@ export function BusinessHome() {
                 ))}
               </View>
               <HomeReveal reduceMotion={reduceMotion} delay={580} rise style={styles.locationReveal}>
-                <AnimatedPressable onPress={() => Linking.openURL(MAPS)} pressDepth={0.02} style={[styles.locationCard, compact && styles.locationCardCompact]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
+                <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact && styles.locationCardCompact]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
                   <View style={styles.locationMain}>
                     <View style={styles.locationIcon}><Feather name="map-pin" size={21} color={BLACK} /></View>
                     <View style={styles.locationCopy}>
