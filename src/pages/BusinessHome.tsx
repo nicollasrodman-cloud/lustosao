@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { POSTO_MAPS_URL as MAPS } from '../location';
@@ -74,13 +74,20 @@ function FooterSection({ title, icon, compact, width, children }: {
   title: string; icon: 'clock' | 'instagram' | 'map-pin'; compact: boolean; width: '100%' | '45%' | '21%'; children: React.ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const toggleId = `home-footer-toggle-${icon}`;
+  const contentId = `home-footer-content-${icon}`;
+  const content = <View style={compact ? styles.footerAccordionContent : undefined}>{children}</View>;
   return <View style={[styles.footerColumn, { width }, compact && styles.footerAccordion]}>
-    {compact ? <AnimatedPressable onPress={() => setExpanded(value => !value)} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} aria-expanded={expanded} style={styles.footerAccordionButton} pressDepth={0.015}>
+    {compact ? <AnimatedPressable nativeID={toggleId} onPress={() => setExpanded(value => !value)} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} aria-expanded={expanded} aria-controls={contentId} style={styles.footerAccordionButton} pressDepth={0.015}>
       <Feather name={icon} size={17} color={YELLOW} />
       <Text style={[styles.footerHeading, styles.footerAccordionTitle]}>{title}</Text>
-      <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={19} color={YELLOW} />
+      <View style={[{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }, Platform.OS === 'web' && { transition: reduceMotion ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)' } as ViewStyle]}><Feather name="chevron-down" size={19} color={YELLOW} /></View>
     </AnimatedPressable> : <View style={styles.footerHeadingRow}><Feather name={icon} size={16} color={YELLOW} /><Text accessibilityRole="header" style={styles.footerHeading}>{title}</Text></View>}
-    {(!compact || expanded) && <View style={compact ? styles.footerAccordionContent : undefined}>{children}</View>}
+    {compact && Platform.OS === 'web' ? React.createElement('div', {
+      id: contentId, role: 'region', 'aria-labelledby': toggleId, 'aria-hidden': !expanded, inert: !expanded ? true : undefined,
+      style: { display: 'grid', gridTemplateRows: expanded ? '1fr' : '0fr', opacity: expanded ? 1 : 0, pointerEvents: expanded ? 'auto' : 'none', transition: reduceMotion ? 'none' : 'grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease' },
+    }, <View style={{ minHeight: 0, overflow: 'hidden' }}>{content}</View>) : (!compact || expanded) && content}
   </View>;
 }
 
@@ -89,6 +96,19 @@ export function BusinessHome() {
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const scrollProgress = useSharedValue(0);
+  const scrollMetrics = useRef({ y: 0, contentHeight: 0, viewportHeight: 0 });
+  const updateScrollProgress = () => {
+    const { y, contentHeight, viewportHeight } = scrollMetrics.current;
+    const distance = contentHeight - viewportHeight;
+    scrollProgress.value = distance > 0 ? Math.max(0, Math.min(1, y / distance)) : 0;
+  };
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    scrollMetrics.current = { y: contentOffset.y, contentHeight: contentSize.height, viewportHeight: layoutMeasurement.height };
+    updateScrollProgress();
+  };
+  const progressStyle = useAnimatedStyle(() => ({ width: `${scrollProgress.value * 100}%` as `${number}%` }));
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitProgress = useSharedValue(1);
   useEffect(() => {
@@ -113,6 +133,7 @@ export function BusinessHome() {
     navigationTimer.current = setTimeout(() => visit(path), 180);
   };
   const sidePadding = compact ? 16 : 32;
+  const headerHeight = compact ? 64 : 84;
   const mobilePortraitBudget = Math.max(150, (height - (width < 380 ? 405 : 380)) / 1.04);
   const portraitWidth = compact ? Math.min(width - 40, 320, mobilePortraitBudget) : Math.min(300, Math.max(240, height * 0.30));
   const portraitHeight = portraitWidth * 4 / 3;
@@ -129,15 +150,19 @@ export function BusinessHome() {
   return (
     <View style={styles.page}>
       <Animated.View style={[styles.scroll, exitStyle]}>
-        <ScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
-          <View style={[styles.hero, { minHeight: height }]}>
-            <HomeReveal reduceMotion={reduceMotion} style={[styles.header, { paddingHorizontal: sidePadding, minHeight: compact ? 64 : 84 }]}>
+        <View testID="home-fixed-header" style={[styles.header, { paddingHorizontal: sidePadding, height: headerHeight }]}>
+          <View pointerEvents="none" style={styles.scrollProgressTrack}><Animated.View testID="home-scroll-progress" style={[styles.scrollProgressFill, progressStyle]} /></View>
               <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Lustosão" />
               {!compact && <View style={styles.headerLinks}>
                 <AnimatedPressable onPress={() => navigate('/veiculos')} accessibilityRole="link"><Text style={styles.headerLink}>Veículos</Text></AnimatedPressable>
                 <AnimatedPressable onPress={() => navigate('/supermercado')} accessibilityRole="link"><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
               </View>}
-            </HomeReveal>
+        </View>
+        <ScrollView ref={scrollRef} testID="home-scroll" style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator onScroll={handleScroll} scrollEventThrottle={16}
+          onContentSizeChange={(_width, contentHeight) => { scrollMetrics.current.contentHeight = contentHeight; updateScrollProgress(); }}
+          onLayout={event => { scrollMetrics.current.viewportHeight = event.nativeEvent.layout.height; updateScrollProgress(); }}>
+          <View style={[styles.hero, { minHeight: height - headerHeight }]}>
+
             <View style={[styles.content, { paddingHorizontal: sidePadding, paddingTop: compact ? 22 : 28 }]}>
               <View style={styles.intro}>
                 <HomeReveal reduceMotion={reduceMotion} delay={80} rise style={styles.textReveal}><Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text></HomeReveal>
@@ -231,7 +256,9 @@ const styles = StyleSheet.create({
   page: { flex: 1, minHeight: '100vh' as any, backgroundColor: YELLOW },
   scroll: { flex: 1 }, scrollContent: { flexGrow: 1 },
   hero: { width: '100%', overflow: 'hidden', backgroundColor: YELLOW },
-  header: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: BLACK },
+  header: { flexShrink: 0, zIndex: 10, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: BLACK },
+  scrollProgressTrack: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: '#1D1D1D', overflow: 'hidden' },
+  scrollProgressFill: { height: 3, backgroundColor: YELLOW },
   logo: { width: 174, height: 62 }, logoCompact: { width: 150, height: 48 },
   headerLinks: { position: 'absolute', right: 32, flexDirection: 'row', alignItems: 'center', gap: 24 },
   headerLink: { fontFamily: 'Satoshi, Arial, sans-serif', color: WHITE, fontWeight: '700', fontSize: 14 },
