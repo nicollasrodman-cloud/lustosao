@@ -120,7 +120,7 @@ export function SupermarketPage() {
           <GlassButton onPress={() => Linking.openURL(MAPS)} variant="primary" accessibilityLabel="Como chegar ao Mix Lustosão pelo Posto Lustosão no Google Maps">Como chegar no Google Maps</GlassButton>
         </View>
         <View style={[styles.locationVisual, compact && styles.locationVisualCompact]}>
-          <Image source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={styles.locationPhoto} accessibilityLabel="Interior do Mix Lustosão, no Posto Lustosão" />
+          <Image source={{ uri: '/images/mercado-fachada.jpg' }} resizeMode="cover" style={styles.locationPhoto} accessibilityLabel="Fachada do Mix Lustosão no Posto Lustosão" />
           <View style={styles.locationCaption}><Feather name="map-pin" size={17} color={YELLOW} /><Text style={styles.locationCaptionText}>Mix Lustosão · no Posto Lustosão</Text></View>
           <MapsPreview compact={compact} />
         </View>
