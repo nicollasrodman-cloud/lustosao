@@ -135,7 +135,7 @@ export function BusinessHome() {
   const sidePadding = compact ? 16 : 32;
   const headerHeight = compact ? 64 : 84;
   const mobilePortraitBudget = Math.max(150, (height - (width < 380 ? 405 : 380)) / 1.04);
-  const portraitWidth = compact ? Math.min(width - 40, 320, mobilePortraitBudget) : Math.min(300, Math.max(240, height * 0.30));
+  const portraitWidth = compact ? Math.min(width - 40, 320, mobilePortraitBudget) : Math.min(400, Math.max(300, height * 0.40));
   const portraitHeight = portraitWidth * 4 / 3;
   const cardSize = Math.floor((width - sidePadding * 2 - 16) / 3);
   const overlap = Math.round(portraitHeight * 0.22);
