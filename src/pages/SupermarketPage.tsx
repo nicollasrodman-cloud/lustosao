@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Image, ImageBackground, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion, useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { POSTO_MAPS_URL as MAPS } from '../location';
 import { AnimatedPressable } from '../components/AnimatedPressable';
@@ -64,16 +64,19 @@ export function SupermarketPage() {
   const compact = width < 760;
   const photoHeight = compact ? Math.min(480, Math.max(360, width * 1.05)) : 300;
   const padding = compact ? 20 : 48;
-  return <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
+  const headerHeight = compact ? 64 : 84;
+  const scrollProgress = useSharedValue(0);
+  const progressStyle = useAnimatedStyle(() => ({ width: `${scrollProgress.value * 100}%` as `${number}%` }));
+  return <View style={styles.page}>
+    <View testID="market-fixed-header" style={[styles.header, { height: headerHeight, paddingHorizontal: compact ? 18 : 48 }]}>
+      <View pointerEvents="none" style={styles.progressTrack}><Animated.View testID="market-scroll-progress" style={[styles.progressFill, progressStyle]} /></View>
+      <AnimatedPressable onPress={() => visit('/')} style={[styles.backButton, compact && styles.backButtonCompact]} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial"><Feather name="arrow-left" size={18} color="#fff" />{!compact && <Text style={styles.backButtonText}>Voltar</Text>}</AnimatedPressable>
+      <AnimatedPressable onPress={() => visit('/')} accessibilityRole="link" accessibilityLabel="Página inicial Lustosão" style={styles.centeredLogo}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Mix Lustosão Supermercado" /></AnimatedPressable>
+      {!compact && <View style={styles.nav}><AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.navText}>Veículos</Text></AnimatedPressable><AnimatedPressable onPress={() => visit('/')} accessibilityRole="link"><Text style={styles.navText}>Início</Text></AnimatedPressable></View>}
+    </View>
+    <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.pageContent} onScroll={event => { const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent; const distance = contentSize.height - layoutMeasurement.height; scrollProgress.value = distance > 0 ? Math.max(0, Math.min(1, contentOffset.y / distance)) : 0; }} scrollEventThrottle={16}>
     <ImageBackground source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: compact ? 610 : 680 }]} imageStyle={styles.heroPhoto}>
       <View style={styles.shade} />
-      <View style={[styles.header, { paddingHorizontal: compact ? 18 : 48 }]}>
-        <View style={styles.headerStart}>
-          <AnimatedPressable onPress={() => visit('/')} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial"><Feather name="arrow-left" size={18} color="#fff" />{!compact && <Text style={styles.backButtonText}>Voltar</Text>}</AnimatedPressable>
-          <AnimatedPressable onPress={() => visit('/')} accessibilityRole="link" accessibilityLabel="Página inicial Lustosão"><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Mix Lustosão Supermercado" /></AnimatedPressable>
-        </View>
-        <View style={styles.nav}>{!compact && <AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.navText}>Veículos</Text></AnimatedPressable>}<AnimatedPressable onPress={() => visit('/')} accessibilityRole="link"><Text style={styles.navText}>Início</Text></AnimatedPressable></View>
-      </View>
       <Reveal style={[styles.heroContent, { paddingHorizontal: padding }]}>
         <Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text>
         <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>Seu mercado,{ '\n' }sua parada.</Text>
@@ -139,18 +142,21 @@ export function SupermarketPage() {
         <Text style={styles.footerCredit}>Nicolas Rodmann</Text>
       </View>
     </View>
-  </ScrollView>;
+    </ScrollView>
+  </View>;
 }
 
 const styles = StyleSheet.create({
   footerCredit: { width: '100%', fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 24 },
 
-  page: { flex: 1, backgroundColor: '#FFFFFF' }, pageContent: { paddingBottom: 0 },
+  page: { flex: 1, backgroundColor: '#FFFFFF', minHeight: '100vh' as any }, bodyScroll: { flex: 1 }, pageContent: { paddingBottom: 0 },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden', backgroundColor: BLACK },
   heroPhoto: { opacity: 0.82 }, shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,7,9,0.57)' },
-  header: { minHeight: 84, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(10,10,10,0.34)' },
-  headerStart: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  header: { flexShrink: 0, zIndex: 10, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: BLACK },
+  progressTrack: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: '#1D1D1D', overflow: 'hidden' }, progressFill: { height: 3, backgroundColor: YELLOW },
+  centeredLogo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   backButton: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' },
+  backButtonCompact: { width: 44, height: 44, paddingHorizontal: 0 },
   backButtonText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 14 },
   logo: { width: 174, height: 62 }, logoCompact: { width: 124 }, nav: { flexDirection: 'row', alignItems: 'center', gap: 22 }, navText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 14 },
   heroContent: { width: '100%', maxWidth: 1296, alignSelf: 'center', alignItems: 'flex-start', paddingTop: 60, paddingBottom: 64 },
