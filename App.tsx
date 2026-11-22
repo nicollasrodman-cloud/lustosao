@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { PageEntrance } from './src/components/PageEntrance';
 import { AutoCarousel } from './src/components/AutoCarousel';
 import { AnimatedPressable } from './src/components/AnimatedPressable';
 import { GlassButton } from './src/components/GlassButton';
@@ -609,10 +610,10 @@ export default function App() {
   }, []);
   const path = Platform.OS === 'web' && typeof window !== 'undefined' ? (window.location.pathname.endsWith('/') ? window.location.pathname.slice(0, -1) : window.location.pathname) : '/';
   if (path === '/admin') return <AdminPage />;
-  if (path === '/veiculos') return <VehiclesPage />;
+  if (path === '/veiculos') return <PageEntrance><VehiclesPage /></PageEntrance>;
   if (path.startsWith('/veiculos/')) return <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
-  if (path === '/supermercado') return <SupermarketPage />;
-  if (path === '/transportadora') return <TransportadoraPage />;
+  if (path === '/supermercado') return <PageEntrance><SupermarketPage /></PageEntrance>;
+  if (path === '/transportadora') return <PageEntrance><TransportadoraPage /></PageEntrance>;
   return <BusinessHome />;
 }
 
