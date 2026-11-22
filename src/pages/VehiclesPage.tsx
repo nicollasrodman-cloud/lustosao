@@ -367,6 +367,7 @@ export function VehiclesPage() {
               <View style={styles.footerLinks}><Text style={styles.footerHeading}>FALE COM A GENTE</Text><AnimatedPressable onPress={() => Linking.openURL(waLink('Olá!'))}><Text style={styles.footerLink}>{BUSINESS.phoneLabel}</Text></AnimatedPressable><Text style={styles.footerLink}>{BUSINESS.address}</Text><View style={styles.socials}><AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} accessibilityLabel="Instagram @lustosao_veiculos" style={styles.socialButton}><Feather name="instagram" size={17} color={YELLOW} /></AnimatedPressable><AnimatedPressable onPress={() => Linking.openURL(waLink('Olá!'))} accessibilityLabel="WhatsApp Lustosão Veículos" style={styles.socialButton}><FontAwesome name="whatsapp" size={17} color={YELLOW} /></AnimatedPressable></View></View>
             </View>
             <View style={[styles.footerBottom, { flexDirection: compact ? 'column' : 'row' }]}><Text style={styles.copyright}>© Lustosão Veículos · Todos os direitos reservados</Text><Text style={styles.footerCity}>MARABÁ · PARÁ</Text></View>
+            <Text style={styles.footerCredit}>Nicolas Rodmann</Text>
           </View>
         </View>
       </ScrollView>
@@ -459,6 +460,8 @@ export function VehicleDetailPage({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
+  footerCredit: { width: '100%', fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 24 },
+
   app: { flex: 1, backgroundColor: BLACK },
   header: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20, backgroundColor: 'rgba(10,10,10,0.18)' },
   headerSolid: { backgroundColor: 'rgba(10,10,10,0.92)' },

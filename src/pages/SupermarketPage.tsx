@@ -136,12 +136,15 @@ export function SupermarketPage() {
           <View style={[styles.footerColumn, compact && styles.footerColumnCompact]}><Text accessibilityRole="header" style={styles.footerHeading}>ONDE ESTAMOS</Text><Text style={styles.footerText}>BR-230 Transamazônica, km 02{ '\n' }KM2 · Marabá – PA{ '\n' }Após o aeroporto · CEP 68503-430</Text><AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={styles.footerLink} accessibilityRole="link" accessibilityLabel="Abrir localização do Mix Lustosão no Google Maps"><Feather name="map-pin" size={17} color={YELLOW} /><Text style={styles.footerLinkText}>Como chegar</Text></AnimatedPressable></View>
         </View>
         <View style={styles.footerBottom}><AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.footerSmall}>Lustosão Veículos</Text></AnimatedPressable><AnimatedPressable onPress={() => visit('/')} accessibilityRole="link"><Text style={styles.footerSmall}>Página inicial Lustosão</Text></AnimatedPressable><Text style={styles.footerSmall}>© {new Date().getFullYear()} Mix Lustosão · Marabá, Pará</Text></View>
+        <Text style={styles.footerCredit}>Nicolas Rodmann</Text>
       </View>
     </View>
   </ScrollView>;
 }
 
 const styles = StyleSheet.create({
+  footerCredit: { width: '100%', fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 24 },
+
   page: { flex: 1, backgroundColor: '#FFFFFF' }, pageContent: { paddingBottom: 0 },
   hero: { width: '100%', justifyContent: 'space-between', overflow: 'hidden', backgroundColor: BLACK },
   heroPhoto: { opacity: 0.82 }, shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,7,9,0.57)' },

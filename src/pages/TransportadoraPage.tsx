@@ -49,13 +49,15 @@ export function TransportadoraPage() {
             <View style={styles.detailCard}><View style={styles.iconBox}><Feather name="message-circle" size={21} color={BLACK} /></View><Text style={styles.cardTitle}>Contato direto</Text><Text style={styles.cardText}>Converse com nossa equipe para apresentar sua demanda de transporte.</Text></View>
           </View>
         </View>
-        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><AnimatedPressable onPress={() => visit('/')}><Text style={styles.footerLink}>Voltar para Lustosão</Text></AnimatedPressable></View>
+        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><AnimatedPressable onPress={() => visit('/')}><Text style={styles.footerLink}>Voltar para Lustosão</Text></AnimatedPressable><Text style={styles.footerCredit}>Nicolas Rodmann</Text></View>
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  footerCredit: { width: '100%', fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 24 },
+
   page: { flex: 1, minHeight: '100vh' as any, backgroundColor: BLACK },
   scroll: { flexGrow: 1 },
   header: { minHeight: 82, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
@@ -94,3 +96,4 @@ const styles = StyleSheet.create({
   footerText: { color: 'rgba(255,255,255,0.65)', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 12, textAlign: 'center', lineHeight: 18 },
   footerLink: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 13, fontWeight: '700', marginTop: 4 },
 });
+
