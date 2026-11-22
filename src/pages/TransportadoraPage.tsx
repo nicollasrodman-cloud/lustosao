@@ -1,5 +1,6 @@
 import React from 'react';
 import { AnimatedPressable } from '../components/AnimatedPressable';
+import { BackButton } from '../components/BackButton';
 import { Image, Linking, Platform, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
@@ -22,9 +23,7 @@ export function TransportadoraPage() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
         <View style={[styles.header, { paddingHorizontal: compact ? 20 : 44 }]}>
-          <AnimatedPressable onPress={() => visit('/')} style={styles.back} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial">
-            <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backText}>Página inicial</Text>
-          </AnimatedPressable>
+          <BackButton onPress={() => visit('/')} accessibilityLabel="Voltar à página inicial" />
           <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão Empresas" />
           <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contactTop} accessibilityRole="link"><Text style={styles.contactTopText}>Fale com a equipe</Text></AnimatedPressable>
         </View>

@@ -4,6 +4,7 @@ import Animated, { useReducedMotion, useSharedValue, useAnimatedStyle } from 're
 import { Feather } from '@expo/vector-icons';
 import { POSTO_MAPS_URL as MAPS } from '../location';
 import { AnimatedPressable } from '../components/AnimatedPressable';
+import { BackButton } from '../components/BackButton';
 import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
@@ -70,7 +71,7 @@ export function SupermarketPage() {
   return <View style={styles.page}>
     <View testID="market-fixed-header" style={[styles.header, { height: headerHeight, paddingHorizontal: compact ? 18 : 48 }]}>
       <View pointerEvents="none" style={styles.progressTrack}><Animated.View testID="market-scroll-progress" style={[styles.progressFill, progressStyle]} /></View>
-      <AnimatedPressable onPress={() => setTimeout(() => visit('/'), 130)} style={[styles.backButton, compact && styles.backButtonCompact]} accessibilityRole="button" accessibilityLabel="Voltar para a página inicial"><Feather name="arrow-left" size={18} color="#fff" />{!compact && <Text style={styles.backButtonText}>Voltar</Text>}</AnimatedPressable>
+      <BackButton onPress={() => setTimeout(() => visit('/'), 130)} accessibilityLabel="Voltar à página inicial" />
       <AnimatedPressable onPress={() => visit('/')} accessibilityRole="link" accessibilityLabel="Página inicial Lustosão" style={styles.centeredLogo}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Mix Lustosão Supermercado" /></AnimatedPressable>
       {!compact && <View style={styles.nav}><AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.navText}>Veículos</Text></AnimatedPressable><AnimatedPressable onPress={() => visit('/')} accessibilityRole="link"><Text style={styles.navText}>Início</Text></AnimatedPressable></View>}
     </View>
