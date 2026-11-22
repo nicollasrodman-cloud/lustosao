@@ -95,7 +95,7 @@ export function VehiclesPage() {
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
-          <AnimatedPressable onPress={() => goToSite('/')} pressDepth={0.035} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={({ pressed }) => [styles.backToServices, pressed && styles.backToServicesPressed]}>
+          <AnimatedPressable onPress={() => setTimeout(() => goToSite('/'), 130)} pressDepth={0.035} accessibilityRole="button" accessibilityLabel="Voltar às opções de serviços" style={({ pressed }) => [styles.backToServices, pressed && styles.backToServicesPressed]}>
             <Feather name="arrow-left" size={18} color={YELLOW} /><Text style={styles.backToServicesText}>Voltar</Text>
           </AnimatedPressable>
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
