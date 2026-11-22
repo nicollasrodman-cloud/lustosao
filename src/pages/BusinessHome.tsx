@@ -243,6 +243,7 @@ export function BusinessHome() {
                   </FooterSection>
                 </View>
                 <View style={styles.footerLegal}><Text style={styles.footerLegalText}>© {new Date().getFullYear()} Lustosão. Todos os direitos reservados.</Text><Text style={styles.footerLegalText}>Marabá, Pará</Text></View>
+                <Text style={styles.footerCredit}>Nicolas Rodmann</Text>
               </View>
             </View>
           </View>
@@ -323,5 +324,6 @@ const styles = StyleSheet.create({
   footerMapLink: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginTop: 10 },
   footerMapText: { fontFamily: 'Satoshi, Arial, sans-serif', color: YELLOW, fontSize: 14, fontWeight: '700' },
   footerLegal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginTop: 28, paddingTop: 22, borderTopWidth: 1, borderTopColor: '#292929' },
+  footerCredit: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 24 },
   footerLegalText: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18 },
 });
