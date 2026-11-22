@@ -70,6 +70,20 @@ function CompanyCard({ company, compact, cardSize, featured, onVisit }: {
   );
 }
 
+function FooterSection({ title, icon, compact, width, children }: {
+  title: string; icon: 'clock' | 'instagram' | 'map-pin'; compact: boolean; width: '100%' | '45%' | '21%'; children: React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return <View style={[styles.footerColumn, { width }, compact && styles.footerAccordion]}>
+    {compact ? <AnimatedPressable onPress={() => setExpanded(value => !value)} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} aria-expanded={expanded} style={styles.footerAccordionButton} pressDepth={0.015}>
+      <Feather name={icon} size={17} color={YELLOW} />
+      <Text style={[styles.footerHeading, styles.footerAccordionTitle]}>{title}</Text>
+      <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={19} color={YELLOW} />
+    </AnimatedPressable> : <View style={styles.footerHeadingRow}><Feather name={icon} size={16} color={YELLOW} /><Text accessibilityRole="header" style={styles.footerHeading}>{title}</Text></View>}
+    {(!compact || expanded) && <View style={compact ? styles.footerAccordionContent : undefined}>{children}</View>}
+  </View>;
+}
+
 export function BusinessHome() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
@@ -99,7 +113,8 @@ export function BusinessHome() {
     navigationTimer.current = setTimeout(() => visit(path), 180);
   };
   const sidePadding = compact ? 16 : 32;
-  const portraitWidth = compact ? Math.min(width - 40, 320) : Math.min(300, Math.max(240, height * 0.30));
+  const mobilePortraitBudget = Math.max(150, (height - (width < 380 ? 405 : 380)) / 1.04);
+  const portraitWidth = compact ? Math.min(width - 40, 320, mobilePortraitBudget) : Math.min(300, Math.max(240, height * 0.30));
   const portraitHeight = portraitWidth * 4 / 3;
   const cardSize = Math.floor((width - sidePadding * 2 - 16) / 3);
   const overlap = Math.round(portraitHeight * 0.22);
@@ -134,7 +149,7 @@ export function BusinessHome() {
                   {Platform.OS === 'web' ? React.createElement('img', {
                     src: '/images/lustosao-retrato-home-640.webp',
                     srcSet: '/images/lustosao-retrato-home-640.webp 640w, /images/lustosao-retrato-home-960.webp 960w',
-                    sizes: '(max-width: 359px) calc(100vw - 40px), (max-width: 759px) 320px, 300px',
+                    sizes: `${Math.ceil(portraitWidth)}px`,
                     width: 1086, height: 1448,
                     alt: 'Representante da Lustosão Empresas em camisa polo preta, braços cruzados',
                     fetchPriority: 'high', loading: 'eager', decoding: 'async',
@@ -182,28 +197,25 @@ export function BusinessHome() {
                     <AnimatedPressable onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion })} accessibilityRole="link" accessibilityLabel="Voltar ao início" style={styles.footerNavLink}><Text style={styles.footerLinkText}>Início</Text></AnimatedPressable>
                     {companies.map(company => <AnimatedPressable key={company.path} onPress={() => navigate(company.path)} accessibilityRole="link" accessibilityLabel={`Ir para ${company.title}`} style={styles.footerNavLink}><Text style={styles.footerLinkText}>{company.title}</Text></AnimatedPressable>)}
                   </View>
-                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
-                    <View style={styles.footerHeadingRow}><Feather name="clock" size={16} color={YELLOW} /><Text accessibilityRole="header" style={styles.footerHeading}>HORÁRIOS</Text></View>
+                  <FooterSection title="HORÁRIOS" icon="clock" compact={compact} width={compact ? '100%' : width < 1100 ? '45%' : '21%'}>
                     <Text style={styles.footerBusinessName}>Veículos</Text>
                     <Text style={styles.footerDetail}>Segunda a sexta · 8h às 18h</Text>
                     <Text style={styles.footerDetail}>Sábado · 8h às 12h</Text>
                     <Text style={[styles.footerBusinessName, { marginTop: 18 }]}>Supermercado</Text>
                     <Text style={styles.footerDetail}>6h30 às 21h</Text>
-                  </View>
-                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
-                    <Text accessibilityRole="header" style={styles.footerHeading}>INSTAGRAM</Text>
+                  </FooterSection>
+                  <FooterSection title="INSTAGRAM" icon="instagram" compact={compact} width={compact ? '100%' : width < 1100 ? '45%' : '21%'}>
                     {socialProfiles.map(profile => <AnimatedPressable key={profile.url} onPress={() => Linking.openURL(profile.url)} accessibilityRole="link" accessibilityLabel={`Instagram ${profile.title} ${profile.handle}`} style={styles.footerSocialLink}>
                       <Feather name="instagram" size={19} color={YELLOW} /><View style={styles.footerSocialCopy}><Text style={styles.footerLinkText}>{profile.title}</Text><Text style={styles.footerHandle}>{profile.handle}</Text></View>
                     </AnimatedPressable>)}
-                  </View>
-                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
-                    <Text accessibilityRole="header" style={styles.footerHeading}>ENDEREÇO</Text>
+                  </FooterSection>
+                  <FooterSection title="ENDEREÇO" icon="map-pin" compact={compact} width={compact ? '100%' : width < 1100 ? '45%' : '21%'}>
                     <Text style={styles.footerBusinessName}>Posto Lustosão</Text>
                     <Text style={styles.footerDetail}>BR-230 Transamazônica, km 02</Text>
                     <Text style={styles.footerDetail}>Marabá – PA · após o aeroporto</Text>
                     <Text style={styles.footerDetail}>KM2 · CEP 68503-430</Text>
                     <AnimatedPressable onPress={() => Linking.openURL(MAPS)} accessibilityRole="link" accessibilityLabel="Abrir endereço no Google Maps" style={styles.footerMapLink}><Feather name="map-pin" size={16} color={YELLOW} /><Text style={styles.footerMapText}>Como chegar</Text></AnimatedPressable>
-                  </View>
+                  </FooterSection>
                 </View>
                 <View style={styles.footerLegal}><Text style={styles.footerLegalText}>© {new Date().getFullYear()} Lustosão. Todos os direitos reservados.</Text><Text style={styles.footerLegalText}>Marabá, Pará</Text></View>
               </View>
@@ -247,7 +259,7 @@ const styles = StyleSheet.create({
   mobileLogoPanel: { width: '100%', flex: 1, borderRadius: 8, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center' },
   mobileLogo: { width: '92%', height: '88%' },
   mobileCardTitle: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontWeight: '800', textAlign: 'center', paddingTop: 7, paddingBottom: 2 },
-  mobileOptionDescription: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 11, lineHeight: 15, textAlign: 'center', marginTop: 7, minHeight: 30, paddingHorizontal: 2 },
+  mobileOptionDescription: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 14, fontWeight: '500', lineHeight: 20, textAlign: 'center', marginTop: 8, minHeight: 40, paddingHorizontal: 2 },
   locationReveal: { width: '100%', maxWidth: 780 },
   locationCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 26, padding: 20, borderRadius: 18, backgroundColor: BLACK },
   locationCardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: 16, marginTop: 20, padding: 16 },
@@ -266,8 +278,12 @@ const styles = StyleSheet.create({
   footerLogos: { width: '100%', maxWidth: 760, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18, marginBottom: 28 },
   footerBrandLogo: { width: 180, height: 58 },
   footerColumns: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 28, paddingTop: 28, borderTopWidth: 1, borderTopColor: '#292929' },
-  footerColumnsCompact: { flexDirection: 'column', flexWrap: 'nowrap', gap: 28 },
+  footerColumnsCompact: { flexDirection: 'column', flexWrap: 'nowrap', gap: 8 },
   footerColumn: { minWidth: 0 },
+  footerAccordion: { borderBottomWidth: 1, borderBottomColor: '#292929' },
+  footerAccordionButton: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  footerAccordionTitle: { flex: 1, marginBottom: 0, fontSize: 14 },
+  footerAccordionContent: { paddingTop: 6, paddingBottom: 20 },
   footerHeading: { fontFamily: 'Satoshi, Arial, sans-serif', color: YELLOW, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, marginBottom: 12 },
   footerHeadingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   footerNavLink: { minHeight: 44, justifyContent: 'center', alignItems: 'flex-start' },
