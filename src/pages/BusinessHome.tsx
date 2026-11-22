@@ -2,13 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
+import { POSTO_MAPS_URL as MAPS } from '../location';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFD200';
 const WHITE = '#FFFFFF';
-const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
-const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
 const socialProfiles = [
   { title: 'Veículos', handle: '@lustosao_veiculos', url: 'https://www.instagram.com/lustosao_veiculos/' },
   { title: 'Supermercado', handle: '@supermercado_lustosao', url: 'https://www.instagram.com/supermercado_lustosao/' },

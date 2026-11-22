@@ -3,12 +3,12 @@ import { AnimatedPressable } from '../components/AnimatedPressable';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { Image, ImageBackground, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { POSTO_MAPS_URL as MAPS } from '../location';
 import { GlassButton } from '../components/GlassButton';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
-const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
 const INSTAGRAM = 'https://www.instagram.com/supermercado_lustosao/';
 const departments = [
   { icon: 'coffee', title: 'Padaria e lanchonete', description: 'Pães, lanches e opções para uma pausa no seu dia.' },
@@ -189,5 +189,6 @@ const styles = StyleSheet.create({
   footerLink: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
   copyright: { color: 'rgba(255,255,255,0.52)', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 11 },
 });
+
 
 

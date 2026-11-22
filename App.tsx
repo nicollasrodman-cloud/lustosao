@@ -16,6 +16,7 @@ import { AdminPage } from './src/pages/AdminPage';
 import { TransportadoraPage } from './src/pages/TransportadoraPage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from './src/config';
 import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from './src/data';
+import { POSTO_MAPS_URL } from './src/location';
 
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
@@ -355,7 +356,7 @@ function VehiclesPage() {
                 <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de saber mais sobre os veículos da Lustosão.'))} style={styles.infoLine}><View style={styles.infoIcon}><FontAwesome name="whatsapp" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>WHATSAPP</Text><Text style={styles.infoValue}>{BUSINESS.phoneLabel}</Text></View></AnimatedPressable>
                 <AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></AnimatedPressable>
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="map-pin" size={20} color={BLACK} /></View><View style={{ flex: 1 }}><Text style={styles.infoLabel}>ONDE ESTAMOS</Text><Text style={styles.infoValue}>{BUSINESS.address}</Text><Text style={styles.infoSmall}>BR-230 · Jardim Vitória</Text></View></View>
-                <AnimatedPressable onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(BUSINESS.mapQuery)}`)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></AnimatedPressable>
+                <AnimatedPressable onPress={() => Linking.openURL(POSTO_MAPS_URL)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></AnimatedPressable>
                 
                 <View style={[styles.infoLine, compact ? { alignItems: 'flex-start', paddingVertical: 10, minHeight: 104 } : null]}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View style={{ flex: 1, minWidth: 0, paddingBottom: 3 }}><Text style={[styles.infoLabel, compact ? { fontSize: 9, lineHeight: 14, letterSpacing: 1.0 } : null]}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={[styles.infoValue, compact ? { fontSize: 13, lineHeight: 21, flexShrink: 1 } : null]}>{hour}</Text>)}</View></View>
               </View>
