@@ -9,6 +9,10 @@ const YELLOW = '#FFD200';
 const WHITE = '#FFFFFF';
 const MAPS_QUERY = 'Posto Lustosão, Rodovia Transamazônica, S/N, KM 02, Loteamento do Aeroporto, Marabá - PA, 68502-700';
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
+const socialProfiles = [
+  { title: 'Veículos', handle: '@lustosao_veiculos', url: 'https://www.instagram.com/lustosao_veiculos/' },
+  { title: 'Supermercado', handle: '@supermercado_lustosao', url: 'https://www.instagram.com/supermercado_lustosao/' },
+];
 const companies = [
   { title: 'Veículos', logo: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos', description: 'Carros selecionados e condições de financiamento para sua próxima conquista.', shortDescription: 'Carros e financiamento', action: 'Ver carros disponíveis' },
   { title: 'Supermercado', logo: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado', description: 'Mercado, padaria, açougue, hortifruti e restaurante.', shortDescription: 'Compras do dia a dia', action: 'Acessar o supermercado' },
@@ -71,6 +75,7 @@ export function BusinessHome() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
   const reduceMotion = useReducedMotion();
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitProgress = useSharedValue(1);
   useEffect(() => {
@@ -110,7 +115,7 @@ export function BusinessHome() {
   return (
     <View style={styles.page}>
       <Animated.View style={[styles.scroll, exitStyle]}>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
+        <ScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
           <View style={[styles.hero, { minHeight: height }]}>
             <HomeReveal reduceMotion={reduceMotion} style={[styles.header, { paddingHorizontal: sidePadding, minHeight: compact ? 64 : 84 }]}>
               <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Lustosão" />
@@ -127,7 +132,22 @@ export function BusinessHome() {
               </View>
               <HomeReveal reduceMotion={reduceMotion} delay={220} pointerEvents="none" style={styles.portrait}>
                 <View style={[{ width: portraitWidth, height: portraitHeight }, portraitBlend]}>
-                  <Image source={{ uri: '/images/lustosao-retrato-home.png' }} resizeMode="contain" accessibilityLabel="Representante da Lustosão Empresas em camisa polo preta, braços cruzados" style={{ width: portraitWidth, height: portraitHeight }} />
+                  {Platform.OS === 'web' ? React.createElement('img', {
+                    src: '/images/lustosao-retrato-home-640.webp',
+                    srcSet: '/images/lustosao-retrato-home-640.webp 640w, /images/lustosao-retrato-home-960.webp 960w',
+                    sizes: '(max-width: 359px) calc(100vw - 40px), (max-width: 759px) 320px, 300px',
+                    width: 1086, height: 1448,
+                    alt: 'Representante da Lustosão Empresas em camisa polo preta, braços cruzados',
+                    fetchPriority: 'high', loading: 'eager', decoding: 'async',
+                    style: { display: 'block', width: portraitWidth, height: portraitHeight, objectFit: 'contain' },
+                    onError: (event: React.SyntheticEvent<HTMLImageElement>) => {
+                      const image = event.currentTarget;
+                      if (image.getAttribute('src') !== '/images/lustosao-retrato-home.png') {
+                        image.removeAttribute('srcset');
+                        image.src = '/images/lustosao-retrato-home.png';
+                      }
+                    },
+                  }) : <Image source={{ uri: '/images/lustosao-retrato-home.png' }} resizeMode="contain" accessibilityLabel="Representante da Lustosão Empresas em camisa polo preta, braços cruzados" style={{ width: portraitWidth, height: portraitHeight }} />}
                 </View>
               </HomeReveal>
               <View style={[styles.options, { marginTop: -overlap, gap: compact ? 8 : 16 }]}>
@@ -151,10 +171,42 @@ export function BusinessHome() {
                 </AnimatedPressable>
               </HomeReveal>
             </View>
-            <View style={styles.bottom}>
-              <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
-              <View style={styles.footerLogos}>
-                {companies.map(company => <Image key={company.path} source={{ uri: company.logo }} resizeMode="contain" style={[styles.footerBrandLogo, compact && { width: Math.min(cardSize, 150), height: 48 }]} accessibilityLabel={`Logo ${company.title}`} />)}
+            <View style={[styles.bottom, { paddingHorizontal: compact ? 16 : 32 }]}>
+              <View style={styles.footerContent}>
+                <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
+                <View style={styles.footerLogos}>
+                  {companies.map(company => <Image key={company.path} source={{ uri: company.logo }} resizeMode="contain" style={[styles.footerBrandLogo, compact && { width: Math.min(cardSize, 150), height: 48 }]} accessibilityLabel={`Logo ${company.title}`} />)}
+                </View>
+                <View style={[styles.footerColumns, compact && styles.footerColumnsCompact]}>
+                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
+                    <Text accessibilityRole="header" style={styles.footerHeading}>NAVEGUE</Text>
+                    <AnimatedPressable onPress={() => scrollRef.current?.scrollTo({ y: 0, animated: !reduceMotion })} accessibilityRole="link" accessibilityLabel="Voltar ao início" style={styles.footerNavLink}><Text style={styles.footerLinkText}>Início</Text></AnimatedPressable>
+                    {companies.map(company => <AnimatedPressable key={company.path} onPress={() => navigate(company.path)} accessibilityRole="link" accessibilityLabel={`Ir para ${company.title}`} style={styles.footerNavLink}><Text style={styles.footerLinkText}>{company.title}</Text></AnimatedPressable>)}
+                  </View>
+                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
+                    <View style={styles.footerHeadingRow}><Feather name="clock" size={16} color={YELLOW} /><Text accessibilityRole="header" style={styles.footerHeading}>HORÁRIOS</Text></View>
+                    <Text style={styles.footerBusinessName}>Veículos</Text>
+                    <Text style={styles.footerDetail}>Segunda a sexta · 8h às 18h</Text>
+                    <Text style={styles.footerDetail}>Sábado · 8h às 12h</Text>
+                    <Text style={[styles.footerBusinessName, { marginTop: 18 }]}>Supermercado</Text>
+                    <Text style={styles.footerDetail}>6h30 às 21h</Text>
+                  </View>
+                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
+                    <Text accessibilityRole="header" style={styles.footerHeading}>INSTAGRAM</Text>
+                    {socialProfiles.map(profile => <AnimatedPressable key={profile.url} onPress={() => Linking.openURL(profile.url)} accessibilityRole="link" accessibilityLabel={`Instagram ${profile.title} ${profile.handle}`} style={styles.footerSocialLink}>
+                      <Feather name="instagram" size={19} color={YELLOW} /><View style={styles.footerSocialCopy}><Text style={styles.footerLinkText}>{profile.title}</Text><Text style={styles.footerHandle}>{profile.handle}</Text></View>
+                    </AnimatedPressable>)}
+                  </View>
+                  <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
+                    <Text accessibilityRole="header" style={styles.footerHeading}>ENDEREÇO</Text>
+                    <Text style={styles.footerBusinessName}>Posto Lustosão</Text>
+                    <Text style={styles.footerDetail}>BR-230 Transamazônica, km 02</Text>
+                    <Text style={styles.footerDetail}>Marabá – PA · após o aeroporto</Text>
+                    <Text style={styles.footerDetail}>KM2 · CEP 68503-430</Text>
+                    <AnimatedPressable onPress={() => Linking.openURL(MAPS)} accessibilityRole="link" accessibilityLabel="Abrir endereço no Google Maps" style={styles.footerMapLink}><Feather name="map-pin" size={16} color={YELLOW} /><Text style={styles.footerMapText}>Como chegar</Text></AnimatedPressable>
+                  </View>
+                </View>
+                <View style={styles.footerLegal}><Text style={styles.footerLegalText}>© {new Date().getFullYear()} Lustosão. Todos os direitos reservados.</Text><Text style={styles.footerLegalText}>Marabá, Pará</Text></View>
               </View>
             </View>
           </View>
@@ -209,8 +261,25 @@ const styles = StyleSheet.create({
   locationAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: YELLOW },
   locationActionCompact: { width: '100%' },
   locationActionText: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontWeight: '800', fontSize: 13 },
-  bottom: { width: '100%', marginTop: 'auto', paddingHorizontal: 16, paddingVertical: 24, alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: BLACK },
-  bottomText: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#CFCFCF', fontWeight: '700', fontSize: 10, letterSpacing: 1.4 },
-  footerLogos: { width: '100%', maxWidth: 760, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  bottom: { width: '100%', marginTop: 'auto', paddingVertical: 36, alignItems: 'center', backgroundColor: BLACK },
+  footerContent: { width: '100%', maxWidth: 1160 },
+  bottomText: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#CFCFCF', fontWeight: '700', fontSize: 10, letterSpacing: 1.4, textAlign: 'center' },
+  footerLogos: { width: '100%', maxWidth: 760, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18, marginBottom: 28 },
   footerBrandLogo: { width: 180, height: 58 },
+  footerColumns: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 28, paddingTop: 28, borderTopWidth: 1, borderTopColor: '#292929' },
+  footerColumnsCompact: { flexDirection: 'column', flexWrap: 'nowrap', gap: 28 },
+  footerColumn: { minWidth: 0 },
+  footerHeading: { fontFamily: 'Satoshi, Arial, sans-serif', color: YELLOW, fontSize: 12, fontWeight: '800', letterSpacing: 1.4, marginBottom: 12 },
+  footerHeadingRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  footerNavLink: { minHeight: 44, justifyContent: 'center', alignItems: 'flex-start' },
+  footerLinkText: { fontFamily: 'Satoshi, Arial, sans-serif', color: WHITE, fontSize: 14, fontWeight: '600', lineHeight: 21 },
+  footerBusinessName: { fontFamily: 'Satoshi, Arial, sans-serif', color: WHITE, fontSize: 14, fontWeight: '700', lineHeight: 21, marginBottom: 5 },
+  footerDetail: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#BBBBBB', fontSize: 13, lineHeight: 22 },
+  footerSocialLink: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 62, marginBottom: 8 },
+  footerSocialCopy: { flex: 1, minWidth: 0 },
+  footerHandle: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#BBBBBB', fontSize: 12, lineHeight: 20 },
+  footerMapLink: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginTop: 10 },
+  footerMapText: { fontFamily: 'Satoshi, Arial, sans-serif', color: YELLOW, fontSize: 14, fontWeight: '700' },
+  footerLegal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginTop: 28, paddingTop: 22, borderTopWidth: 1, borderTopColor: '#292929' },
+  footerLegalText: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#999999', fontSize: 12, lineHeight: 18 },
 });
