@@ -22,15 +22,6 @@ const LEGACY_SESSION_KEY = 'lustosao-admin-token';
 const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
 type AdminSession = { token: string | null; expiresAt: number | null; username?: string };
 type WebmotorsProfile = 'revenda' | 'particular' | '';
-const WEBMOTORS_SETUP_KEY = 'lustosao-webmotors-setup';
-
-function readWebmotorsSetup(): { email: string; profile: WebmotorsProfile } {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return { email: '', profile: '' };
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(WEBMOTORS_SETUP_KEY) || '{}');
-    return { email: typeof stored.email === 'string' ? stored.email : '', profile: stored.profile === 'particular' || stored.profile === 'revenda' ? stored.profile : '' };
-  } catch { return { email: '', profile: '' }; }
-}
 
 function readAdminSession(): AdminSession {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return { token: null, expiresAt: null };
@@ -47,6 +38,7 @@ function readAdminSession(): AdminSession {
       const migrated = { token: legacyToken, expiresAt: Date.now() + ADMIN_SESSION_DURATION };
       window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(migrated));
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
+      window.localStorage.removeItem('lustosao-webmotors-setup');
       return migrated;
     }
   } catch {
@@ -100,9 +92,8 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [webmotorsEmail, setWebmotorsEmail] = useState(() => readWebmotorsSetup().email);
-  const [webmotorsProfile, setWebmotorsProfile] = useState<WebmotorsProfile>(() => readWebmotorsSetup().profile);
-  const [webmotorsSetupDone, setWebmotorsSetupDone] = useState(() => !!readWebmotorsSetup().email);
+  const [webmotorsEmail, setWebmotorsEmail] = useState('');
+  const [webmotorsProfile, setWebmotorsProfile] = useState<WebmotorsProfile>('');
   const [publishDestination, setPublishDestination] = useState<'site' | 'both'>('site');
   const [webmotorsCnpj, setWebmotorsCnpj] = useState('');
   const [webmotorsPassword, setWebmotorsPassword] = useState('');
@@ -119,6 +110,9 @@ export function AdminPage() {
   };
   useEffect(() => { if (token) void loadVehicles(token); }, [token]);
   useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.localStorage.removeItem('lustosao-webmotors-setup');
+  }, []);
+  useEffect(() => {
     if (!session.token || !session.expiresAt || Platform.OS !== 'web' || typeof window === 'undefined') return;
     const remaining = session.expiresAt - Date.now();
     if (remaining <= 0) {
@@ -126,7 +120,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
-      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword('');
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile('');
       setNotice('Sua sessão expirou. Entre novamente.');
       return;
     }
@@ -135,7 +129,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
-      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword('');
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile('');
       setNotice('Sua sessão expirou. Entre novamente.');
     }, remaining);
     return () => window.clearTimeout(timeout);
@@ -145,15 +139,16 @@ export function AdminPage() {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.localStorage.removeItem(ADMIN_SESSION_KEY);
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
+      window.localStorage.removeItem('lustosao-webmotors-setup');
     }
-    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setNotice('Sessão encerrada.');
+    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile(''); setNotice('Sessão encerrada.');
   }
   async function login() {
     setBusy(true); setError(''); setNotice('');
     try {
       const result = await request('login', { username, password });
       const nextSession = { token: result.token as string, expiresAt: Date.now() + ADMIN_SESSION_DURATION, username: String(result.username || username) };
-      if (Platform.OS === 'web' && typeof window !== 'undefined') window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession));
+      if (Platform.OS === 'web' && typeof window !== 'undefined') { window.localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession)); window.localStorage.removeItem('lustosao-webmotors-setup'); }
       setPassword(''); setSession(nextSession); setNotice('Acesso liberado.');
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
@@ -185,19 +180,6 @@ export function AdminPage() {
   function updateWebmotorsData(key: keyof WMVehicleData, value: string, label?: string) {
     const labelKey = key === 'transmission' ? 'transmission_label' : key === 'color' ? 'color_label' : undefined;
     setForm(old => ({ ...old, webmotors_data: { ...(old.webmotors_data || {}), [key]: value, ...(labelKey ? { [labelKey]: label || '' } : {}) } }));
-  }
-  function continueToAdminLogin() {
-    const email = webmotorsEmail.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError('Informe um e-mail válido da conta Webmotors.');
-      return;
-    }
-    if (!webmotorsProfile) { setError('Selecione se a conta Webmotors é de loja/revenda ou particular.'); return; }
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.localStorage.setItem(WEBMOTORS_SETUP_KEY, JSON.stringify({ email, profile: webmotorsProfile }));
-    }
-    setError('');
-    setWebmotorsSetupDone(true);
   }
   async function save() {
     if (!token) return;
@@ -262,14 +244,15 @@ export function AdminPage() {
 
   return <View style={styles.page}>
     <View style={styles.top}><Text style={styles.brand}>LUSTOSÃO <Text style={{ color: '#FFC107' }}>GESTÃO</Text></Text></View>
-    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name={webmotorsSetupDone ? 'lock' : 'user'} size={24} color="#FFC107"/></View>{!webmotorsSetupDone ? <><Text style={styles.title}>Conta Webmotors</Text><Text style={styles.sub}>Antes de entrar no painel, informe o e-mail e o perfil usados na Webmotors.</Text><Text style={styles.label}>E-mail da conta Webmotors</Text><TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="voce@exemplo.com" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Perfil da conta</Text><View style={styles.choiceRow}><AnimatedPressable onPress={() => setWebmotorsProfile('revenda')} style={[styles.choice, webmotorsProfile === 'revenda' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'revenda' && styles.choiceTextSelected]}>Loja / revenda</Text></AnimatedPressable><AnimatedPressable onPress={() => setWebmotorsProfile('particular')} style={[styles.choice, webmotorsProfile === 'particular' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'particular' && styles.choiceTextSelected]}>Particular</Text></AnimatedPressable></View><Text style={styles.helper}>A integração de estoque oficial da Webmotors é destinada a contas de revendedor.</Text><AnimatedPressable disabled={!webmotorsEmail.trim() || !webmotorsProfile} onPress={continueToAdminLogin} style={[styles.primary, (!webmotorsEmail.trim() || !webmotorsProfile) && { opacity: .6 }]}><Text style={styles.primaryText}>Continuar</Text></AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}</> : <><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Conta Webmotors: {webmotorsEmail} · {webmotorsProfile === 'revenda' ? 'Loja / revenda' : 'Particular'}</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable><AnimatedPressable onPress={() => { setWebmotorsSetupDone(false); setError(''); }} style={{ padding: 12, alignItems: 'center' }}><Text style={styles.choiceText}>Alterar dados da Webmotors</Text></AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</>}</View></View>
+    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name="lock" size={24} color="#FFC107"/></View><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Entre para cadastrar e atualizar os veículos. A conexão com a Webmotors é opcional e pode ser feita no cadastro do anúncio.</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View></View>
     : <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.heading}><View><Text style={styles.eyebrow}>PAINEL DA LOJA</Text><Text style={[styles.title, { color: "#FFC107" }]}>Bem-vinda, {displayName}!</Text><Text style={[styles.sub, { marginTop: 4, marginBottom: 0 }]}>Boas-vindas à gestão da Lustosão. Gerencie os veículos e suas fotos abaixo.</Text><Text style={[styles.formTitle, { marginTop: 20, marginBottom: 0 }]}>Estoque de veículos</Text></View><AnimatedPressable onPress={logout} style={styles.logout}><Feather name="log-out" size={16} color="#FFC107"/><Text style={styles.backText}>Sair</Text></AnimatedPressable></View>
-      <View style={styles.formPanel}><Text style={styles.formTitle}>Integração Webmotors</Text><Text style={[styles.sub, { marginTop: -8, marginBottom: 16 }]}>Conecte a conta de revendedor uma vez nesta sessão. A senha é usada apenas para autenticar e não é salva no painel.</Text>{webmotorsProfile === 'particular' ? <Text style={styles.helper}>O perfil informado é particular. O serviço oficial de estoque exige uma conta de revendedor.</Text> : webmotorsHash ? <View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D59A"/><Text style={styles.connectionText}>Conta conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setPublishDestination('site'); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View> : <><View style={styles.fields}><View style={styles.field}><Text style={styles.label}>CNPJ do revendedor</Text><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="00.000.000/0000-00" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>E-mail Webmotors</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail informado acima" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>Senha Webmotors</Text><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Usada apenas para conectar" placeholderTextColor="#888" style={styles.input}/></View></View><AnimatedPressable disabled={webmotorsBusy || !webmotorsCnpj || !webmotorsEmail || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { alignSelf: 'flex-start', opacity: webmotorsBusy || !webmotorsCnpj || !webmotorsEmail || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar Webmotors</Text>}</AnimatedPressable></>}{!!webmotorsNotice && <Text style={styles.notice}>{webmotorsNotice}</Text>}{!!error && <Text style={styles.error}>{error}</Text>}</View>
       <View style={styles.formPanel}><Text style={styles.formTitle}>{form.id ? 'Editar veículo' : 'Cadastrar veículo'}</Text><View style={styles.fields}>
         {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição e detalhes confirmados</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Inclua opcionais, estado de conservação, câmbio e combustível, se confirmados. Esses detalhes também podem ser encontrados pela busca do estoque." placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
-      <Text style={[styles.label, { marginTop: 3 }]}>Onde anunciar este veículo?</Text><View style={[styles.choiceRow, { marginBottom: 9 }]}><AnimatedPressable onPress={() => setPublishDestination('site')} style={[styles.choice, publishDestination === 'site' && styles.choiceSelected]}><Text style={[styles.choiceText, publishDestination === 'site' && styles.choiceTextSelected]}>Somente no site Lustosão</Text></AnimatedPressable><AnimatedPressable disabled={webmotorsProfile !== 'revenda' || !webmotorsHash} onPress={() => setPublishDestination('both')} style={[styles.choice, publishDestination === 'both' && styles.choiceSelected, (webmotorsProfile !== 'revenda' || !webmotorsHash) && { opacity: .45 }]}><Text style={[styles.choiceText, publishDestination === 'both' && styles.choiceTextSelected]}>Site + Webmotors</Text></AnimatedPressable></View><Text style={styles.helper}>{publishDestination === 'both' ? 'Selecione os dados técnicos nos catálogos oficiais da Webmotors. O anúncio e as fotos serão enviados após salvar.' : webmotorsProfile === 'particular' ? 'O perfil particular não habilita o envio de estoque pela integração oficial.' : !webmotorsHash ? 'Conecte uma conta de revendedor acima para habilitar o envio à Webmotors.' : 'A conta de revendedor está conectada e pronta para publicar.'}</Text>
+      <Text style={[styles.label, { marginTop: 3 }]}>Onde anunciar este veículo?</Text><View style={[styles.choiceRow, { marginBottom: 9 }]}><AnimatedPressable onPress={() => setPublishDestination('site')} style={[styles.choice, publishDestination === 'site' && styles.choiceSelected]}><Text style={[styles.choiceText, publishDestination === 'site' && styles.choiceTextSelected]}>Somente no site Lustosão</Text></AnimatedPressable><AnimatedPressable onPress={() => setPublishDestination('both')} style={[styles.choice, publishDestination === 'both' && styles.choiceSelected]}><Text style={[styles.choiceText, publishDestination === 'both' && styles.choiceTextSelected]}>Site + Webmotors</Text></AnimatedPressable></View><Text style={styles.helper}>{publishDestination === 'both' ? (webmotorsHash ? 'Conta conectada. Complete os dados técnicos e salve para anunciar nas duas plataformas.' : 'A conexão é opcional. Informe a conta Webmotors abaixo para habilitar o envio conjunto.') : 'Esta opção publica normalmente no site Lustosão, sem exigir conta Webmotors.'}</Text>
+      {publishDestination === 'both' && !webmotorsHash && <View style={[styles.formPanel, { padding: 16, marginTop: 4, marginBottom: 20 }]}><Text style={[styles.formTitle, { fontSize: 17, marginBottom: 8 }]}>Conectar uma conta Webmotors</Text><Text style={[styles.helper, { marginBottom: 12 }]}>Você pode conectar a conta da loja agora. A senha será usada só para autenticar e não será salva.</Text><Text style={styles.label}>Perfil da conta</Text><View style={styles.choiceRow}><AnimatedPressable onPress={() => setWebmotorsProfile('revenda')} style={[styles.choice, webmotorsProfile === 'revenda' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'revenda' && styles.choiceTextSelected]}>Loja / revenda</Text></AnimatedPressable><AnimatedPressable onPress={() => { setWebmotorsProfile('particular'); setPublishDestination('site'); }} style={[styles.choice, webmotorsProfile === 'particular' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'particular' && styles.choiceTextSelected]}>Particular</Text></AnimatedPressable></View>{webmotorsProfile === 'particular' ? <Text style={styles.helper}>O estoque oficial exige uma conta de loja / revenda. Você pode voltar para “Somente no site Lustosão” e publicar normalmente.</Text> : webmotorsProfile === 'revenda' ? <><View style={styles.fields}><View style={styles.field}><Text style={styles.label}>E-mail Webmotors</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da loja" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>CNPJ do revendedor</Text><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="00.000.000/0000-00" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>Senha Webmotors</Text><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Usada somente para conectar" placeholderTextColor="#888" style={styles.input}/></View></View><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { alignSelf: 'flex-start', opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar e continuar</Text>}</AnimatedPressable></> : <Text style={styles.helper}>Escolha o perfil e os dados da conta para habilitar a publicação na Webmotors.</Text>}{!!error && <Text style={styles.error}>{error}</Text>}</View>}
+      {publishDestination === 'both' && webmotorsHash && <><View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D59A"/><Text style={styles.connectionText}>Webmotors conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setPublishDestination('site'); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View>{!!webmotorsNotice && <Text style={styles.notice}>{webmotorsNotice}</Text>}</>}
       {publishDestination === 'both' && <View style={[styles.fields, { marginTop: 8, marginBottom: 20 }]}>
         <CatalogSelect label="Modalidade de anúncio" value={form.webmotors_data?.modality} options={webmotorsCatalogs.modalities || []} onChange={(value) => { const option = (webmotorsCatalogs.modalities || []).find(item => item.value === value); updateWebmotorsData('modality', value); updateWebmotorsData('ad_type', option?.type || 'Carro'); }}/>
         <CatalogSelect label="Marca Webmotors" value={form.webmotors_data?.brand_code} options={webmotorsCatalogs.brands || []} onChange={(value) => { updateWebmotorsData('brand_code', value); updateWebmotorsData('model_code', ''); updateWebmotorsData('version_code', ''); void loadWebmotorsModels(value); }}/>
