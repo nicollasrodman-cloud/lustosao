@@ -19,6 +19,7 @@ const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', pri
 const baseHeaders = { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY };
 const ADMIN_SESSION_KEY = 'lustosao-admin-session';
 const LEGACY_SESSION_KEY = 'lustosao-admin-token';
+const WEBMOTORS_ACCOUNT_TEST_KEY = 'lustosao-webmotors-account-login-tested';
 const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
 type AdminSession = { token: string | null; expiresAt: number | null; username?: string };
 
@@ -95,6 +96,7 @@ export function AdminPage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [webmotorsEmail, setWebmotorsEmail] = useState('');
+  const [webmotorsAccountLoginTested, setWebmotorsAccountLoginTested] = useState(false);
   const [publishDestination, setPublishDestination] = useState<'site' | 'both'>('site');
   const [showIntegrationModal, setShowIntegrationModal] = useState(false);
   const [showPublishChoice, setShowPublishChoice] = useState(false);
@@ -113,6 +115,9 @@ export function AdminPage() {
     catch (e) { setError((e as Error).message); if ((e as Error).message.includes('Sessão')) logout(); }
   };
   useEffect(() => { if (token) void loadVehicles(token); }, [token]);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') setWebmotorsAccountLoginTested(window.sessionStorage.getItem(WEBMOTORS_ACCOUNT_TEST_KEY) === 'true');
+  }, []);
   useEffect(() => {
     const wm = form.webmotors_data;
     if (showWebmotorsDetails && webmotorsHash && wm?.brand_code && webmotorsModels.length === 0) void loadWebmotorsModels(wm.brand_code);
@@ -153,6 +158,8 @@ export function AdminPage() {
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
       window.localStorage.removeItem('lustosao-webmotors-setup');
     }
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.sessionStorage.removeItem(WEBMOTORS_ACCOUNT_TEST_KEY);
+    setWebmotorsAccountLoginTested(false);
     setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setNotice('Sessão encerrada.');
   }
   async function login() {
@@ -164,6 +171,10 @@ export function AdminPage() {
       setPassword(''); setSession(nextSession); setNotice('Acesso liberado.');
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
+  }
+  function confirmWebmotorsAccountLogin() {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.sessionStorage.setItem(WEBMOTORS_ACCOUNT_TEST_KEY, 'true');
+    setWebmotorsAccountLoginTested(true);
   }
   function openWebmotorsAccountLogin() {
     const url = 'https://www.webmotors.com.br/login';
@@ -333,7 +344,7 @@ export function AdminPage() {
       <View style={styles.modalBackdrop}><View style={styles.modalPanel}>
         <View style={styles.modalHeader}><View><WebmotorsLogo/><Text style={styles.modalCopy}>Integração da conta</Text></View><AnimatedPressable accessibilityRole="button" accessibilityLabel="Fechar integração" onPress={() => { setShowIntegrationModal(false); setReturnToPublish(false); }} style={styles.modalClose}><Feather name="x" size={20} color="#DDD"/></AnimatedPressable></View>
         {webmotorsHash ? <><View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D69A"/><Text style={styles.connectionText}>Conta conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsModels([]); setWebmotorsVersions([]); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View><Text style={styles.helper}>A conta está pronta. Ao publicar um veículo, escolha “Site + Webmotors”.</Text></> : <>
-          <Text style={styles.modalCopy}>Conecte a conta Lustosão para anunciar no site e na Webmotors.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da conta" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ da conta" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><Text style={styles.helper}>A Webmotors exige e-mail, CNPJ e senha para conectar. A senha é usada somente na autenticação.</Text><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar por API</Text>}</AnimatedPressable><Text style={[styles.helper, { textAlign: 'center', marginTop: 12 }]}>Quer testar o acesso à conta sem CNPJ?</Text><AnimatedPressable accessibilityRole="button" onPress={openWebmotorsAccountLogin} style={styles.secondary}><Text style={styles.backText}>Entrar na Webmotors com e-mail e celular</Text></AnimatedPressable><Text style={styles.helper}>Abrimos o login oficial em outra aba. A Webmotors pode pedir senha e código enviado ao celular. Esse teste não conecta a API de anúncios.</Text>
+          <Text style={styles.modalCopy}>Conecte a conta Lustosão para anunciar no site e na Webmotors.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da conta" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ da conta" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><Text style={styles.helper}>A Webmotors exige e-mail, CNPJ e senha para conectar. A senha é usada somente na autenticação.</Text><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar por API</Text>}</AnimatedPressable><Text style={[styles.helper, { textAlign: 'center', marginTop: 12 }]}>Quer testar o acesso à conta sem CNPJ?</Text><AnimatedPressable accessibilityRole="button" onPress={openWebmotorsAccountLogin} style={styles.secondary}><Text style={styles.backText}>Entrar na Webmotors com e-mail e celular</Text></AnimatedPressable><Text style={styles.helper}>Abrimos o login oficial em outra aba. A Webmotors pode pedir senha e código enviado ao celular.</Text><AnimatedPressable accessibilityRole="button" onPress={confirmWebmotorsAccountLogin} style={[styles.secondary, { marginTop: 8 }]}><Text style={styles.backText}>Já entrei na conta</Text></AnimatedPressable>{webmotorsAccountLoginTested && <Text style={styles.notice}>Acesso confirmado por você · API de anúncios ainda não autenticada.</Text>}
         </>}
         {!!error && <Text style={styles.error}>{error}</Text>}
       </View></View>
