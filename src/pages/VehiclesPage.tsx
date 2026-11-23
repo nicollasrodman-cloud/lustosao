@@ -53,6 +53,7 @@ export function VehiclesPage() {
   const [formSent, setFormSent] = useState(false);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [stockSearch, setStockSearch] = useState('');
+  const [mobileFiltersExpanded, setMobileFiltersExpanded] = useState(false);
   const [stockBrand, setStockBrand] = useState('Todas');
   const [stockYear, setStockYear] = useState('Todos');
   const [stockPrice, setStockPrice] = useState('Todos');
@@ -146,53 +147,57 @@ export function VehiclesPage() {
             </Animated.View>
             {vehicles.length > 0 && (
               <View style={{ width: '100%', backgroundColor: '#F2F2F2', padding: compact ? 14 : 20, borderRadius: 18, gap: 14, marginBottom: 22 }}>
-                <View style={{ flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', gap: 12 }}>
-                  <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: WHITE, borderRadius: 12, borderWidth: 1, borderColor: '#DBDBDB', paddingHorizontal: 13, minHeight: 48, gap: 10 }}>
-                    <Feather name="search" size={18} color="#555" />
-                    <TextInput accessibilityLabel="Pesquisar veículo por marca, modelo, ano ou detalhes do anúncio" placeholder="Marca, modelo, ano, câmbio ou combustível..." placeholderTextColor="#888" value={stockSearch} onChangeText={setStockSearch} style={{ flex: 1, minHeight: 46, fontSize: 14, color: BLACK }} />
-                    {stockSearch !== '' && <AnimatedPressable onPress={() => setStockSearch('')} accessibilityLabel="Limpar busca"><Feather name="x" size={18} color="#555"/></AnimatedPressable>}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? 7 : 12 }}>
+                  <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', backgroundColor: WHITE, borderRadius: 10, borderWidth: 1, borderColor: '#DBDBDB', paddingHorizontal: compact ? 10 : 13, minHeight: compact ? 42 : 48, gap: 8 }}>
+                    <Feather name="search" size={compact ? 16 : 18} color="#555" />
+                    <TextInput accessibilityLabel="Pesquisar veículo por marca, modelo, ano ou detalhes do anúncio" placeholder={compact ? 'Marca, modelo ou ano...' : 'Marca, modelo, ano, câmbio ou combustível...'} placeholderTextColor="#888" value={stockSearch} onChangeText={setStockSearch} style={{ flex: 1, minWidth: 0, minHeight: compact ? 40 : 46, fontSize: compact ? 12 : 14, color: BLACK }} />
+                    {stockSearch !== '' && <AnimatedPressable onPress={() => setStockSearch('')} accessibilityLabel="Limpar busca"><Feather name="x" size={16} color="#555"/></AnimatedPressable>}
                   </View>
-                  <AnimatedPressable onPress={resetStockFilters} accessibilityRole="button" style={{ paddingHorizontal: 16, minHeight: 46, borderWidth: 1, borderColor: '#CCC', borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ color: BLACK, fontWeight: '700', fontSize: 13 }}>Limpar filtros</Text>
+                  {compact && <AnimatedPressable onPress={() => setMobileFiltersExpanded(value => !value)} accessibilityRole="button" accessibilityState={{ expanded: mobileFiltersExpanded }} style={{ paddingHorizontal: 11, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: mobileFiltersExpanded ? BLACK : WHITE, borderWidth: 1, borderColor: mobileFiltersExpanded ? BLACK : '#CCC', borderRadius: 10 }}>
+                    <Feather name="sliders" size={15} color={mobileFiltersExpanded ? WHITE : BLACK}/><Text style={{ color: mobileFiltersExpanded ? WHITE : BLACK, fontWeight: '700', fontSize: 12 }}>Filtros</Text>
+                  </AnimatedPressable>}
+                  <AnimatedPressable onPress={resetStockFilters} accessibilityRole="button" accessibilityLabel="Limpar filtros" style={{ paddingHorizontal: compact ? 9 : 16, minHeight: compact ? 42 : 46, borderWidth: 1, borderColor: '#CCC', borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: BLACK, fontWeight: '700', fontSize: compact ? 11 : 13 }}>{compact ? 'Limpar' : 'Limpar filtros'}</Text>
                   </AnimatedPressable>
                 </View>
+                {(!compact || mobileFiltersExpanded) && <View style={{ gap: compact ? 10 : 14 }}>
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>MARCA</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
-                      <Text style={{ color: brand === stockBrand ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{brand}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
+                    {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: compact ? 10 : 14, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
+                      <Text style={{ color: brand === stockBrand ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{brand}</Text>
                     </AnimatedPressable>)}
                   </View>
                 </View>
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>ANO</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {stockYears.map(year => <AnimatedPressable key={year} accessibilityRole="button" accessibilityState={{ selected: year === stockYear }} onPress={() => setStockYear(year)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: year === stockYear ? BLACK : WHITE, borderWidth: 1, borderColor: year === stockYear ? BLACK : '#DDD' }}>
-                      <Text style={{ color: year === stockYear ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{year}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
+                    {stockYears.map(year => <AnimatedPressable key={year} accessibilityRole="button" accessibilityState={{ selected: year === stockYear }} onPress={() => setStockYear(year)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: year === stockYear ? BLACK : WHITE, borderWidth: 1, borderColor: year === stockYear ? BLACK : '#DDD' }}>
+                      <Text style={{ color: year === stockYear ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{year}</Text>
                     </AnimatedPressable>)}
                   </View>
                 </View>
                 {stockTypes.length > 1 && <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>TIPO</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {stockTypes.map(type => <AnimatedPressable key={type} accessibilityRole="button" accessibilityState={{ selected: type === stockType }} onPress={() => setStockType(type)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: type === stockType ? BLACK : WHITE, borderWidth: 1, borderColor: type === stockType ? BLACK : '#DDD' }}>
-                      <Text style={{ color: type === stockType ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{type}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
+                    {stockTypes.map(type => <AnimatedPressable key={type} accessibilityRole="button" accessibilityState={{ selected: type === stockType }} onPress={() => setStockType(type)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: type === stockType ? BLACK : WHITE, borderWidth: 1, borderColor: type === stockType ? BLACK : '#DDD' }}>
+                      <Text style={{ color: type === stockType ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{type}</Text>
                     </AnimatedPressable>)}
                   </View>
                 </View>}
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>FAIXA DE PREÇO</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
-                      <Text style={{ color: BLACK, fontSize: 12, fontWeight: price === stockPrice ? '900' : '600' }}>{price}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
+                    {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
+                      <Text style={{ color: BLACK, fontSize: compact ? 11 : 12, fontWeight: price === stockPrice ? '900' : '600' }}>{price}</Text>
                     </AnimatedPressable>)}
                   </View>
                 </View>
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>QUILOMETRAGEM</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {['Todos', 'Até 30 mil km', '30–60 mil km', '60–100 mil km', 'Acima de 100 mil km', 'Não informado'].map(range => <AnimatedPressable key={range} accessibilityRole="button" accessibilityState={{ selected: range === stockMileage }} onPress={() => setStockMileage(range)} style={{ paddingHorizontal: 12, paddingVertical: 10, borderRadius: 999, backgroundColor: range === stockMileage ? YELLOW : WHITE, borderWidth: 1, borderColor: range === stockMileage ? YELLOW : '#DDD' }}>
-                      <Text style={{ color: BLACK, fontSize: 12, fontWeight: range === stockMileage ? '900' : '600' }}>{range}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
+                    {['Todos', 'Até 30 mil km', '30–60 mil km', '60–100 mil km', 'Acima de 100 mil km', 'Não informado'].map(range => <AnimatedPressable key={range} accessibilityRole="button" accessibilityState={{ selected: range === stockMileage }} onPress={() => setStockMileage(range)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: range === stockMileage ? YELLOW : WHITE, borderWidth: 1, borderColor: range === stockMileage ? YELLOW : '#DDD' }}>
+                      <Text style={{ color: BLACK, fontSize: compact ? 11 : 12, fontWeight: range === stockMileage ? '900' : '600' }}>{range}</Text>
                     </AnimatedPressable>)}
                   </View>
                 </View>
@@ -209,21 +214,23 @@ export function VehiclesPage() {
                     </AnimatedPressable>)}
                   </View>
                 </View>
+                </View>}
+                {compact && !mobileFiltersExpanded && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: 12 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo' : 'veículos'}</Text><Text style={{ color: '#666', fontSize: 11 }}>Toque em Filtros para refinar</Text></View>}
               </View>
             )}
-            {vehicles.length > 0 ? shownVehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: compact ? 'column' : 'row' }]}>
+            {vehicles.length > 0 ? shownVehicles.length > 0 ? <View style={[styles.stockGrid, { flexDirection: 'row', gap: compact ? 8 : 18 }]}>
               {shownVehicles.map((vehicle) => {
                 const id = String(vehicle.id);
                 const favorite = isFavorite(id);
-                return <View key={id} style={[styles.publicVehicleCard, { width: compact ? '100%' : '31%' }]}>
+                return <View key={id} style={[styles.publicVehicleCard, compact ? { width: '48%', minWidth: 0, maxWidth: '48%', borderRadius: 13 } : { width: '31%' }]}>
                   <View style={{ position: 'relative' }}>
-                    {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={styles.publicVehicleImage} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={33} color="#777" /><Text style={{ color: '#666', fontWeight: '700' }}>Foto sob consulta</Text></View>}
-                    <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: 12, right: 12, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
-                      <Feather name="heart" size={19} color={favorite ? '#C3313A' : '#333'} />
+                    {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={[styles.publicVehicleImage, compact && { height: 112 }]} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, compact && { height: 112 }, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={compact ? 22 : 33} color="#777" /><Text style={{ color: '#666', fontWeight: '700', fontSize: compact ? 10 : 14 }}>Foto sob consulta</Text></View>}
+                    <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: compact ? 7 : 12, right: compact ? 7 : 12, width: compact ? 30 : 42, height: compact ? 30 : 42, borderRadius: compact ? 15 : 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
+                      <Feather name="heart" size={compact ? 15 : 19} color={favorite ? '#C3313A' : '#333'} />
                     </AnimatedPressable>
                   </View>
-                  <AnimatedPressable onPress={() => goToSite('/veiculos/' + encodeURIComponent(id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={styles.publicVehicleBody}>
-                    <Text style={styles.publicVehicleBrand}>{vehicle.brand}</Text><Text style={styles.publicVehicleModel}>{vehicle.model}</Text><Text style={styles.publicVehicleMeta}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={styles.publicVehiclePrice}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={styles.publicVehicleDescription}>{vehicle.description}</Text> : null}<View style={{ marginTop: 12, backgroundColor: YELLOW, padding: 13, borderRadius: 10, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800' }}>Ver detalhes e fotos</Text></View>
+                  <AnimatedPressable onPress={() => goToSite('/veiculos/' + encodeURIComponent(id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleBody, compact && { padding: 10 }]}>
+                    <Text style={[styles.publicVehicleBrand, compact && { fontSize: 9, letterSpacing: .7 }]} numberOfLines={1}>{vehicle.brand}</Text><Text style={[styles.publicVehicleModel, compact && { fontSize: 14, lineHeight: 18 }]} numberOfLines={1}>{vehicle.model}</Text><Text style={[styles.publicVehicleMeta, compact && { fontSize: 10, marginTop: 5 }]} numberOfLines={1}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={[styles.publicVehiclePrice, compact && { fontSize: 15, marginTop: 7 }]} numberOfLines={1}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={[styles.publicVehicleDescription, compact && { fontSize: 10, lineHeight: 14, marginTop: 5 }]} numberOfLines={compact ? 2 : undefined}>{vehicle.description}</Text> : null}<View style={{ marginTop: compact ? 8 : 12, backgroundColor: YELLOW, padding: compact ? 8 : 13, borderRadius: 9, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: compact ? 10 : 14 }}>Ver detalhes</Text></View>
                   </AnimatedPressable>
                 </View>;
               })}
@@ -308,7 +315,7 @@ export function VehiclesPage() {
                     <Image source={{ uri: car.uri }} resizeMode="cover" style={{ width: '100%', height: compact ? Math.round((width - 40) * .55) : 260 }} accessibilityLabel={`Foto de ${car.name} da Lustosão em Test Drive`}/>
                     <View style={{ paddingHorizontal: 18, paddingVertical: 15 }}>
                       <Text style={{ color: WHITE, fontSize: 20, fontWeight: '800' }}>{car.name}</Text>
-                      <Text style={{ color: YELLOW, fontSize: 12, fontWeight: '700', marginTop: 5 }}>{car.subtitle}</Text>
+                      <Text style={{ color: YELLOW, fontSize: compact ? 11 : 12, fontWeight: '700', marginTop: 5 }}>{car.subtitle}</Text>
                     </View>
                   </View>
                 ))}
