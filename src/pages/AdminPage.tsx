@@ -21,7 +21,6 @@ const ADMIN_SESSION_KEY = 'lustosao-admin-session';
 const LEGACY_SESSION_KEY = 'lustosao-admin-token';
 const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
 type AdminSession = { token: string | null; expiresAt: number | null; username?: string };
-type WebmotorsProfile = 'revenda' | 'particular' | '';
 
 function readAdminSession(): AdminSession {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return { token: null, expiresAt: null };
@@ -96,7 +95,6 @@ export function AdminPage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [webmotorsEmail, setWebmotorsEmail] = useState('');
-  const [webmotorsProfile, setWebmotorsProfile] = useState<WebmotorsProfile>('');
   const [publishDestination, setPublishDestination] = useState<'site' | 'both'>('site');
   const [showIntegrationModal, setShowIntegrationModal] = useState(false);
   const [showPublishChoice, setShowPublishChoice] = useState(false);
@@ -134,7 +132,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
-      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile('');
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj('');
       setNotice('Sua sessão expirou. Entre novamente.');
       return;
     }
@@ -143,7 +141,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
-      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile('');
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj('');
       setNotice('Sua sessão expirou. Entre novamente.');
     }, remaining);
     return () => window.clearTimeout(timeout);
@@ -155,7 +153,7 @@ export function AdminPage() {
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
       window.localStorage.removeItem('lustosao-webmotors-setup');
     }
-    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setWebmotorsProfile(''); setNotice('Sessão encerrada.');
+    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setWebmotorsEmail(''); setWebmotorsCnpj(''); setNotice('Sessão encerrada.');
   }
   async function login() {
     setBusy(true); setError(''); setNotice('');
@@ -168,7 +166,7 @@ export function AdminPage() {
     finally { setBusy(false); }
   }
   async function connectWebmotors() {
-    if (!token || webmotorsProfile !== 'revenda') return;
+    if (!token) return;
     setWebmotorsBusy(true); setError('');
     try {
       const result = await request('webmotors_authenticate', { cnpj: webmotorsCnpj, email: webmotorsEmail, password: webmotorsPassword }, token);
@@ -204,7 +202,7 @@ export function AdminPage() {
   async function choosePublishDestination(destination: 'site' | 'both') {
     setPublishDestination(destination); setError('');
     if (destination === 'site') { setShowPublishChoice(false); await save('site'); return; }
-    if (!webmotorsHash || webmotorsProfile !== 'revenda') {
+    if (!webmotorsHash) {
       setShowPublishChoice(false); setReturnToPublish(true); setShowIntegrationModal(true); return;
     }
     const wm = form.webmotors_data || {};
@@ -221,7 +219,7 @@ export function AdminPage() {
   async function save(destination: 'site' | 'both' = publishDestination) {
     if (!token) return;
     if (destination === 'both') {
-      if (webmotorsProfile !== 'revenda' || !webmotorsHash) { setError('Conecte uma conta Webmotors de revendedor antes de publicar nos dois sites.'); return; }
+      if (!webmotorsHash) { setError('Conecte sua conta Webmotors antes de publicar nos dois sites.'); return; }
       const wm = form.webmotors_data || {};
       const needed: (keyof WMVehicleData)[] = ['modality', 'brand_code', 'model_code', 'version_code', 'transmission', 'doors', 'color', 'fuel'];
       if (needed.some((key) => !wm[key])) { setError('Complete os dados técnicos da Webmotors para este veículo.'); return; }
@@ -327,8 +325,7 @@ export function AdminPage() {
       <View style={styles.modalBackdrop}><View style={styles.modalPanel}>
         <View style={styles.modalHeader}><View><WebmotorsLogo/><Text style={styles.modalCopy}>Integração da conta</Text></View><AnimatedPressable accessibilityRole="button" accessibilityLabel="Fechar integração" onPress={() => { setShowIntegrationModal(false); setReturnToPublish(false); }} style={styles.modalClose}><Feather name="x" size={20} color="#DDD"/></AnimatedPressable></View>
         {webmotorsHash ? <><View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D69A"/><Text style={styles.connectionText}>Conta conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsModels([]); setWebmotorsVersions([]); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View><Text style={styles.helper}>A conta está pronta. Ao publicar um veículo, escolha “Site + Webmotors”.</Text></> : <>
-          <Text style={styles.label}>Perfil da conta</Text><View style={styles.choiceRow}><AnimatedPressable onPress={() => setWebmotorsProfile('revenda')} style={[styles.choice, webmotorsProfile === 'revenda' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'revenda' && styles.choiceTextSelected]}>Loja / revenda</Text></AnimatedPressable><AnimatedPressable onPress={() => setWebmotorsProfile('particular')} style={[styles.choice, webmotorsProfile === 'particular' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'particular' && styles.choiceTextSelected]}>Particular</Text></AnimatedPressable></View>
-          {webmotorsProfile === 'particular' ? <Text style={styles.helper}>A publicação de estoque pela integração oficial exige uma conta de loja ou revenda.</Text> : webmotorsProfile === 'revenda' ? <><Text style={styles.modalCopy}>Informe os dados da conta para conectar.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail Webmotors" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ do revendedor" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar</Text>}</AnimatedPressable></> : <Text style={styles.helper}>Conecte somente se quiser anunciar também na Webmotors. A publicação no site funciona sem esta integração.</Text>}
+          <Text style={styles.modalCopy}>Conecte a conta Lustosão para anunciar no site e na Webmotors.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da conta" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ da conta" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><Text style={styles.helper}>A Webmotors exige e-mail, CNPJ e senha para conectar. A senha é usada somente na autenticação.</Text><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar</Text>}</AnimatedPressable>
         </>}
         {!!error && <Text style={styles.error}>{error}</Text>}
       </View></View>
