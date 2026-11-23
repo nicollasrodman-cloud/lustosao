@@ -12,13 +12,25 @@ const PHOTO_SLOTS = [
   { key: 'interna', title: 'Interior', hint: 'Painel e bancos', icon: 'camera' },
 ] as const;
 type PhotoSlot = typeof PHOTO_SLOTS[number]['key'];
-type Vehicle = { id?: string; brand: string; model: string; year: string; mileage: string; price: string; vehicle_type: string; description: string; image_url: string; image_urls?: string[]; image_slots?: Partial<Record<PhotoSlot, string>>; active: boolean };
-const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', price: '', vehicle_type: 'Carro', description: '', image_url: '', image_urls: [], image_slots: {}, active: true });
+type WMOption = { value: string; label: string; type?: string };
+type WMVehicleData = { modality?: string; ad_type?: string; brand_code?: string; model_code?: string; version_code?: string; transmission?: string; transmission_label?: string; doors?: string; color?: string; color_label?: string; fuel?: string; fuel_label?: string; manufacture_year?: string; model_year?: string; ad_id?: string; status?: string; published_at?: string };
+type Vehicle = { id?: string; brand: string; model: string; year: string; mileage: string; price: string; vehicle_type: string; description: string; image_url: string; image_urls?: string[]; image_slots?: Partial<Record<PhotoSlot, string>>; webmotors_data?: WMVehicleData; active: boolean };
+const blank = (): Vehicle => ({ brand: '', model: '', year: '', mileage: '', price: '', vehicle_type: 'Carro', description: '', image_url: '', image_urls: [], image_slots: {}, webmotors_data: {}, active: true });
 const baseHeaders = { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY };
 const ADMIN_SESSION_KEY = 'lustosao-admin-session';
 const LEGACY_SESSION_KEY = 'lustosao-admin-token';
 const ADMIN_SESSION_DURATION = 3 * 60 * 60 * 1000;
 type AdminSession = { token: string | null; expiresAt: number | null; username?: string };
+type WebmotorsProfile = 'revenda' | 'particular' | '';
+const WEBMOTORS_SETUP_KEY = 'lustosao-webmotors-setup';
+
+function readWebmotorsSetup(): { email: string; profile: WebmotorsProfile } {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return { email: '', profile: '' };
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(WEBMOTORS_SETUP_KEY) || '{}');
+    return { email: typeof stored.email === 'string' ? stored.email : '', profile: stored.profile === 'particular' || stored.profile === 'revenda' ? stored.profile : '' };
+  } catch { return { email: '', profile: '' }; }
+}
 
 function readAdminSession(): AdminSession {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return { token: null, expiresAt: null };
@@ -57,6 +69,12 @@ function fileToBase64(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+function CatalogSelect({ label, value, options, onChange }: { label: string; value?: string; options: WMOption[]; onChange: (value: string) => void }) {
+  const select = React.createElement('select', { value: value || '', onChange: (event: any) => onChange(event.currentTarget.value), style: { width: '100%', minHeight: 44, backgroundColor: '#101010', border: '1px solid #343434', borderRadius: 10, color: value ? '#FFF' : '#999', padding: '0 12px', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 14 } },
+    React.createElement('option', { value: '' }, `Selecione ${label.toLowerCase()}`),
+    ...options.map((option) => React.createElement('option', { key: option.value, value: option.value }, option.label)));
+  return <View style={styles.field}><Text style={styles.label}>{label}</Text>{select}</View>;
+}
 const money = (raw: string) => Number(raw.replace(/[^\d,]/g, '').replace(',', '.'));
 
 export function AdminPage() {
@@ -82,6 +100,18 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [webmotorsEmail, setWebmotorsEmail] = useState(() => readWebmotorsSetup().email);
+  const [webmotorsProfile, setWebmotorsProfile] = useState<WebmotorsProfile>(() => readWebmotorsSetup().profile);
+  const [webmotorsSetupDone, setWebmotorsSetupDone] = useState(() => !!readWebmotorsSetup().email);
+  const [publishDestination, setPublishDestination] = useState<'site' | 'both'>('site');
+  const [webmotorsCnpj, setWebmotorsCnpj] = useState('');
+  const [webmotorsPassword, setWebmotorsPassword] = useState('');
+  const [webmotorsHash, setWebmotorsHash] = useState('');
+  const [webmotorsBusy, setWebmotorsBusy] = useState(false);
+  const [webmotorsCatalogs, setWebmotorsCatalogs] = useState<Record<string, WMOption[]>>({});
+  const [webmotorsModels, setWebmotorsModels] = useState<WMOption[]>([]);
+  const [webmotorsVersions, setWebmotorsVersions] = useState<WMOption[]>([]);
+  const [webmotorsNotice, setWebmotorsNotice] = useState('');
 
   const loadVehicles = async (auth: string) => {
     try { const result = await request('admin_list', {}, auth); setVehicles(result.vehicles || []); }
@@ -96,6 +126,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword('');
       setNotice('Sua sessão expirou. Entre novamente.');
       return;
     }
@@ -104,6 +135,7 @@ export function AdminPage() {
       setSession({ token: null, expiresAt: null });
       setVehicles([]);
       setForm(blank());
+      setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword('');
       setNotice('Sua sessão expirou. Entre novamente.');
     }, remaining);
     return () => window.clearTimeout(timeout);
@@ -114,7 +146,7 @@ export function AdminPage() {
       window.localStorage.removeItem(ADMIN_SESSION_KEY);
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
     }
-    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setNotice('Sessão encerrada.');
+    setSession({ token: null, expiresAt: null }); setVehicles([]); setForm(blank()); setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsPassword(''); setNotice('Sessão encerrada.');
   }
   async function login() {
     setBusy(true); setError(''); setNotice('');
@@ -126,9 +158,57 @@ export function AdminPage() {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
+  async function connectWebmotors() {
+    if (!token || webmotorsProfile !== 'revenda') return;
+    setWebmotorsBusy(true); setError(''); setWebmotorsNotice('');
+    try {
+      const result = await request('webmotors_authenticate', { cnpj: webmotorsCnpj, email: webmotorsEmail, password: webmotorsPassword }, token);
+      setWebmotorsHash(String(result.hash));
+      setWebmotorsCatalogs(result.catalogs || {});
+      setWebmotorsPassword('');
+      setWebmotorsNotice('Conta Webmotors conectada. Escolha os dados técnicos do veículo e o destino do anúncio.');
+    } catch (e) { setWebmotorsHash(''); setWebmotorsCatalogs({}); setError((e as Error).message); }
+    finally { setWebmotorsBusy(false); }
+  }
+  async function loadWebmotorsModels(brandCode: string) {
+    setWebmotorsModels([]); setWebmotorsVersions([]);
+    if (!brandCode || !webmotorsHash || !token) return;
+    try { const result = await request('webmotors_models', { hash: webmotorsHash, brand_code: brandCode }, token); setWebmotorsModels(result.options || []); }
+    catch (e) { setError((e as Error).message); }
+  }
+  async function loadWebmotorsVersions(modelCode: string) {
+    setWebmotorsVersions([]);
+    if (!modelCode || !webmotorsHash || !token) return;
+    try { const result = await request('webmotors_versions', { hash: webmotorsHash, model_code: modelCode }, token); setWebmotorsVersions(result.options || []); }
+    catch (e) { setError((e as Error).message); }
+  }
+  function updateWebmotorsData(key: keyof WMVehicleData, value: string, label?: string) {
+    const labelKey = key === 'transmission' ? 'transmission_label' : key === 'color' ? 'color_label' : undefined;
+    setForm(old => ({ ...old, webmotors_data: { ...(old.webmotors_data || {}), [key]: value, ...(labelKey ? { [labelKey]: label || '' } : {}) } }));
+  }
+  function continueToAdminLogin() {
+    const email = webmotorsEmail.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Informe um e-mail válido da conta Webmotors.');
+      return;
+    }
+    if (!webmotorsProfile) { setError('Selecione se a conta Webmotors é de loja/revenda ou particular.'); return; }
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.localStorage.setItem(WEBMOTORS_SETUP_KEY, JSON.stringify({ email, profile: webmotorsProfile }));
+    }
+    setError('');
+    setWebmotorsSetupDone(true);
+  }
   async function save() {
     if (!token) return;
+    if (publishDestination === 'both') {
+      if (webmotorsProfile !== 'revenda' || !webmotorsHash) { setError('Conecte uma conta Webmotors de revendedor antes de publicar nos dois sites.'); return; }
+      const wm = form.webmotors_data || {};
+      const needed: (keyof WMVehicleData)[] = ['modality', 'brand_code', 'model_code', 'version_code', 'transmission', 'doors', 'color', 'fuel'];
+      if (needed.some((key) => !wm[key])) { setError('Complete os dados técnicos da Webmotors para este veículo.'); return; }
+    }
     setBusy(true); setError(''); setNotice('');
+    let savedOnLustosao = false;
     try {
       const slots: Partial<Record<PhotoSlot, string>> = { ...(form.image_slots || {}) };
       const replaced = PHOTO_SLOTS.map(({ key }) => slotFiles[key] ? slots[key] : undefined).filter(Boolean);
@@ -151,9 +231,22 @@ export function AdminPage() {
       const uniqueGallery = Array.from(new Set([slots.frente, ...gallery].filter((uri): uri is string => !!uri)));
       const imageUrl = uniqueGallery[0] || '';
       const result = await request('save_vehicle', { vehicle: { ...form, price: money(form.price), image_url: imageUrl, image_urls: uniqueGallery, image_slots: slots } }, token);
+      savedOnLustosao = true;
       setVehicles((old) => [result.vehicle, ...old.filter((item) => item.id !== result.vehicle.id)]);
-      setForm(blank()); setSelectedFiles([]); setSlotFiles({}); setNotice('Veículo salvo e publicado no estoque.');
-    } catch (e) { setError((e as Error).message); }
+      if (publishDestination === 'both') {
+        setForm({ ...result.vehicle, price: String(result.vehicle.price), image_url: imageUrl, image_urls: uniqueGallery, image_slots: slots });
+        const published = await request('publish_webmotors', { hash: webmotorsHash, vehicle: { ...result.vehicle, image_url: imageUrl, image_urls: uniqueGallery, image_slots: slots } }, token);
+        const updated = { ...result.vehicle, webmotors_data: published.webmotors_data };
+        setVehicles((old) => old.map((item) => item.id === updated.id ? updated : item));
+        setForm(blank()); setSelectedFiles([]); setSlotFiles({});
+        setNotice(`Veículo anunciado no site Lustosão e na Webmotors${published.photo_errors?.length ? '. Confira as fotos da Webmotors.' : '.'}`);
+      } else {
+        setForm(blank()); setSelectedFiles([]); setSlotFiles({}); setNotice('Veículo salvo e publicado no estoque Lustosão.');
+      }
+    } catch (e) {
+      setError(savedOnLustosao ? `O veículo foi salvo no site Lustosão, mas a Webmotors não confirmou o anúncio: ${(e as Error).message}` : (e as Error).message);
+      if (savedOnLustosao && publishDestination === 'both') setNotice('O anúncio está no site Lustosão. Corrija a mensagem acima e envie novamente para a Webmotors.');
+    }
     finally { setBusy(false); }
   }
   async function remove(id?: string) {
@@ -169,12 +262,26 @@ export function AdminPage() {
 
   return <View style={styles.page}>
     <View style={styles.top}><Text style={styles.brand}>LUSTOSÃO <Text style={{ color: '#FFC107' }}>GESTÃO</Text></Text></View>
-    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name="lock" size={24} color="#FFC107"/></View><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Entre para cadastrar e atualizar os veículos da loja.</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</View></View>
+    {!token ? <View style={styles.loginWrap}><View style={styles.panel}><View style={styles.icon}><Feather name={webmotorsSetupDone ? 'lock' : 'user'} size={24} color="#FFC107"/></View>{!webmotorsSetupDone ? <><Text style={styles.title}>Conta Webmotors</Text><Text style={styles.sub}>Antes de entrar no painel, informe o e-mail e o perfil usados na Webmotors.</Text><Text style={styles.label}>E-mail da conta Webmotors</Text><TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="voce@exemplo.com" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Perfil da conta</Text><View style={styles.choiceRow}><AnimatedPressable onPress={() => setWebmotorsProfile('revenda')} style={[styles.choice, webmotorsProfile === 'revenda' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'revenda' && styles.choiceTextSelected]}>Loja / revenda</Text></AnimatedPressable><AnimatedPressable onPress={() => setWebmotorsProfile('particular')} style={[styles.choice, webmotorsProfile === 'particular' && styles.choiceSelected]}><Text style={[styles.choiceText, webmotorsProfile === 'particular' && styles.choiceTextSelected]}>Particular</Text></AnimatedPressable></View><Text style={styles.helper}>A integração de estoque oficial da Webmotors é destinada a contas de revendedor.</Text><AnimatedPressable disabled={!webmotorsEmail.trim() || !webmotorsProfile} onPress={continueToAdminLogin} style={[styles.primary, (!webmotorsEmail.trim() || !webmotorsProfile) && { opacity: .6 }]}><Text style={styles.primaryText}>Continuar</Text></AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}</> : <><Text style={styles.title}>Acesso da gestão</Text><Text style={styles.sub}>Conta Webmotors: {webmotorsEmail} · {webmotorsProfile === 'revenda' ? 'Loja / revenda' : 'Particular'}</Text><Text style={styles.label}>Usuário</Text><TextInput autoCapitalize="none" autoCorrect={false} value={username} onChangeText={setUsername} placeholder="Seu usuário" placeholderTextColor="#888" style={styles.input}/><Text style={styles.label}>Senha</Text><View style={styles.passwordRow}><TextInput secureTextEntry={!showPassword} value={password} onChangeText={setPassword} onSubmitEditing={login} placeholder="Sua senha" placeholderTextColor="#888" style={[styles.input, styles.passwordInput]}/><AnimatedPressable onPress={() => setShowPassword((visible) => !visible)} style={styles.passwordToggle} accessibilityRole="button" accessibilityLabel={showPassword ? 'Ocultar senha' : 'Mostrar senha'}><Feather name={showPassword ? 'eye-off' : 'eye'} size={19} color="#FFC107"/></AnimatedPressable></View><AnimatedPressable disabled={busy || !username || !password} onPress={login} style={[styles.primary, (busy || !username || !password) && { opacity: .6 }]}>{busy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Entrar</Text>}</AnimatedPressable><AnimatedPressable onPress={() => { setWebmotorsSetupDone(false); setError(''); }} style={{ padding: 12, alignItems: 'center' }}><Text style={styles.choiceText}>Alterar dados da Webmotors</Text></AnimatedPressable>{!!error && <Text style={styles.error}>{error}</Text>}{!!notice && <Text style={styles.notice}>{notice}</Text>}</>}</View></View>
     : <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.heading}><View><Text style={styles.eyebrow}>PAINEL DA LOJA</Text><Text style={[styles.title, { color: "#FFC107" }]}>Bem-vinda, {displayName}!</Text><Text style={[styles.sub, { marginTop: 4, marginBottom: 0 }]}>Boas-vindas à gestão da Lustosão. Gerencie os veículos e suas fotos abaixo.</Text><Text style={[styles.formTitle, { marginTop: 20, marginBottom: 0 }]}>Estoque de veículos</Text></View><AnimatedPressable onPress={logout} style={styles.logout}><Feather name="log-out" size={16} color="#FFC107"/><Text style={styles.backText}>Sair</Text></AnimatedPressable></View>
+      <View style={styles.formPanel}><Text style={styles.formTitle}>Integração Webmotors</Text><Text style={[styles.sub, { marginTop: -8, marginBottom: 16 }]}>Conecte a conta de revendedor uma vez nesta sessão. A senha é usada apenas para autenticar e não é salva no painel.</Text>{webmotorsProfile === 'particular' ? <Text style={styles.helper}>O perfil informado é particular. O serviço oficial de estoque exige uma conta de revendedor.</Text> : webmotorsHash ? <View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D59A"/><Text style={styles.connectionText}>Conta conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setPublishDestination('site'); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View> : <><View style={styles.fields}><View style={styles.field}><Text style={styles.label}>CNPJ do revendedor</Text><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="00.000.000/0000-00" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>E-mail Webmotors</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail informado acima" placeholderTextColor="#888" style={styles.input}/></View><View style={styles.field}><Text style={styles.label}>Senha Webmotors</Text><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Usada apenas para conectar" placeholderTextColor="#888" style={styles.input}/></View></View><AnimatedPressable disabled={webmotorsBusy || !webmotorsCnpj || !webmotorsEmail || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { alignSelf: 'flex-start', opacity: webmotorsBusy || !webmotorsCnpj || !webmotorsEmail || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar Webmotors</Text>}</AnimatedPressable></>}{!!webmotorsNotice && <Text style={styles.notice}>{webmotorsNotice}</Text>}{!!error && <Text style={styles.error}>{error}</Text>}</View>
       <View style={styles.formPanel}><Text style={styles.formTitle}>{form.id ? 'Editar veículo' : 'Cadastrar veículo'}</Text><View style={styles.fields}>
         {([['brand','Marca'],['model','Modelo'],['year','Ano'],['mileage','Quilometragem'],['price','Preço (R$)'],['vehicle_type','Tipo']] as const).map(([key,label])=><View key={key} style={styles.field}><Text style={styles.label}>{label}</Text>{key === 'mileage' ? <View style={styles.mileageInputWrap}><Feather name="activity" size={16} color="#FFC107"/><TextInput keyboardType="numeric" value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder="Ex.: 45.000 km" placeholderTextColor="#888" style={[styles.input,styles.mileageInput]}/></View> : <TextInput value={form[key]} onChangeText={(value)=>setForm({...form,[key]:value})} placeholder={label} placeholderTextColor="#888" style={styles.input}/>}</View>)}
       </View><Text style={styles.label}>Descrição e detalhes confirmados</Text><TextInput value={form.description} onChangeText={(description)=>setForm({...form,description})} placeholder="Inclua opcionais, estado de conservação, câmbio e combustível, se confirmados. Esses detalhes também podem ser encontrados pela busca do estoque." placeholderTextColor="#888" multiline style={[styles.input,styles.multiline]}/>
+      <Text style={[styles.label, { marginTop: 3 }]}>Onde anunciar este veículo?</Text><View style={[styles.choiceRow, { marginBottom: 9 }]}><AnimatedPressable onPress={() => setPublishDestination('site')} style={[styles.choice, publishDestination === 'site' && styles.choiceSelected]}><Text style={[styles.choiceText, publishDestination === 'site' && styles.choiceTextSelected]}>Somente no site Lustosão</Text></AnimatedPressable><AnimatedPressable disabled={webmotorsProfile !== 'revenda' || !webmotorsHash} onPress={() => setPublishDestination('both')} style={[styles.choice, publishDestination === 'both' && styles.choiceSelected, (webmotorsProfile !== 'revenda' || !webmotorsHash) && { opacity: .45 }]}><Text style={[styles.choiceText, publishDestination === 'both' && styles.choiceTextSelected]}>Site + Webmotors</Text></AnimatedPressable></View><Text style={styles.helper}>{publishDestination === 'both' ? 'Selecione os dados técnicos nos catálogos oficiais da Webmotors. O anúncio e as fotos serão enviados após salvar.' : webmotorsProfile === 'particular' ? 'O perfil particular não habilita o envio de estoque pela integração oficial.' : !webmotorsHash ? 'Conecte uma conta de revendedor acima para habilitar o envio à Webmotors.' : 'A conta de revendedor está conectada e pronta para publicar.'}</Text>
+      {publishDestination === 'both' && <View style={[styles.fields, { marginTop: 8, marginBottom: 20 }]}>
+        <CatalogSelect label="Modalidade de anúncio" value={form.webmotors_data?.modality} options={webmotorsCatalogs.modalities || []} onChange={(value) => { const option = (webmotorsCatalogs.modalities || []).find(item => item.value === value); updateWebmotorsData('modality', value); updateWebmotorsData('ad_type', option?.type || 'Carro'); }}/>
+        <CatalogSelect label="Marca Webmotors" value={form.webmotors_data?.brand_code} options={webmotorsCatalogs.brands || []} onChange={(value) => { updateWebmotorsData('brand_code', value); updateWebmotorsData('model_code', ''); updateWebmotorsData('version_code', ''); void loadWebmotorsModels(value); }}/>
+        <CatalogSelect label="Modelo Webmotors" value={form.webmotors_data?.model_code} options={webmotorsModels} onChange={(value) => { updateWebmotorsData('model_code', value); updateWebmotorsData('version_code', ''); void loadWebmotorsVersions(value); }}/>
+        <CatalogSelect label="Versão Webmotors" value={form.webmotors_data?.version_code} options={webmotorsVersions} onChange={(value) => updateWebmotorsData('version_code', value)}/>
+        <CatalogSelect label="Câmbio" value={form.webmotors_data?.transmission} options={webmotorsCatalogs.transmissions || []} onChange={(value) => updateWebmotorsData('transmission', value, (webmotorsCatalogs.transmissions || []).find(item => item.value === value)?.label)}/>
+        <CatalogSelect label="Número de portas" value={form.webmotors_data?.doors} options={webmotorsCatalogs.doors || []} onChange={(value) => updateWebmotorsData('doors', value)}/>
+        <CatalogSelect label="Cor" value={form.webmotors_data?.color} options={webmotorsCatalogs.colors || []} onChange={(value) => updateWebmotorsData('color', value, (webmotorsCatalogs.colors || []).find(item => item.value === value)?.label)}/>
+        <CatalogSelect label="Combustível" value={form.webmotors_data?.fuel} options={webmotorsCatalogs.fuels || []} onChange={(value) => updateWebmotorsData('fuel', value, (webmotorsCatalogs.fuels || []).find(item => item.value === value)?.label)}/>
+        <View style={styles.field}><Text style={styles.label}>Ano de fabricação</Text><TextInput keyboardType="numeric" value={form.webmotors_data?.manufacture_year || ''} onChangeText={(value) => updateWebmotorsData('manufacture_year', value)} placeholder="Ex.: 2022" placeholderTextColor="#888" style={styles.input}/></View>
+        <View style={styles.field}><Text style={styles.label}>Ano do modelo</Text><TextInput keyboardType="numeric" value={form.webmotors_data?.model_year || ''} onChangeText={(value) => updateWebmotorsData('model_year', value)} placeholder="Ex.: 2023" placeholderTextColor="#888" style={styles.input}/></View>
+      </View>}
       <Text style={[styles.formTitle, { marginBottom: 7 }]}>Fotos por parte do veículo</Text>
       <Text style={[styles.sub, { marginTop: 0, marginBottom: 16 }]}>As cinco categorias são opcionais: preencha apenas as fotos que tiver. A prévia aparece antes de publicar. Se houver foto da frente, ela será usada como capa.</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
@@ -214,5 +321,5 @@ export function AdminPage() {
   </View>;
 }
 
-const styles=StyleSheet.create({page:{flex:1,minHeight:'100vh' as any,backgroundColor:'#0A0A0A'},top:{height:70,paddingHorizontal:20,flexDirection:'row',alignItems:'center',justifyContent:'center',borderBottomWidth:1,borderBottomColor:'#242424'},back:{flexDirection:'row',alignItems:'center',gap:8},backText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:13},brand:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:16,fontStyle:'italic'},loginWrap:{flex:1,alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:440,backgroundColor:'#171717',padding:28,borderRadius:18,borderWidth:1,borderColor:'#292929'},icon:{width:48,height:48,borderRadius:24,backgroundColor:'#28220E',alignItems:'center',justifyContent:'center',marginBottom:18},title:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:28},sub:{color:'#A7A7A7',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,lineHeight:21,marginTop:8,marginBottom:24},label:{color:'#D4D4D4',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:12,marginBottom:7},input:{backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,color:'#FFF',paddingHorizontal:13,paddingVertical:12,fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,marginBottom:16},passwordRow:{flexDirection:'row',alignItems:'center',backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingRight:10,marginBottom:16},passwordInput:{flex:1,marginBottom:0,borderWidth:0,backgroundColor:'transparent'},passwordToggle:{width:42,height:44,alignItems:'center',justifyContent:'center'},mileageInputWrap:{minHeight:46,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingLeft:13,paddingRight:10,marginBottom:16},mileageInput:{flex:1,marginBottom:0,paddingHorizontal:0,borderWidth:0,backgroundColor:'transparent'},primary:{backgroundColor:'#FFC107',borderRadius:10,minHeight:46,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},primaryText:{color:'#111',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:14},error:{color:'#FF9D9D',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},notice:{color:'#9CE0AE',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},content:{width:'100%',maxWidth:1000,alignSelf:'center',padding:20,paddingBottom:60},heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20},eyebrow:{color:'#FFC107',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:10,letterSpacing:1.4,marginBottom:5},logout:{flexDirection:'row',alignItems:'center',gap:8,padding:10},formPanel:{backgroundColor:'#171717',padding:22,borderRadius:16,borderWidth:1,borderColor:'#292929',marginBottom:28},formTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:21,marginBottom:17},fields:{flexDirection:'row',flexWrap:'wrap',gap:12},field:{width:'31%',minWidth:180},multiline:{minHeight:90,textAlignVertical:'top'},photoPicker:{minHeight:48,borderWidth:1,borderColor:'#5A4A19',borderStyle:'dashed',borderRadius:10,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,marginBottom:14},photoPickerText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13},preview:{width:200,height:130,borderRadius:10,marginBottom:16},actions:{flexDirection:'row',justifyContent:'flex-end',gap:10},secondary:{minHeight:46,paddingHorizontal:15,justifyContent:'center'},empty:{color:'#AAA',padding:20},vehicleRow:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#171717',borderWidth:1,borderColor:'#292929',borderRadius:13,padding:12,marginBottom:10},thumb:{width:90,height:64,borderRadius:8,backgroundColor:'#222'},vehicleTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:15},vehicleMeta:{color:'#AAA',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:12,marginTop:4},iconButton:{padding:10}});
+const styles=StyleSheet.create({page:{flex:1,minHeight:'100vh' as any,backgroundColor:'#0A0A0A'},top:{height:70,paddingHorizontal:20,flexDirection:'row',alignItems:'center',justifyContent:'center',borderBottomWidth:1,borderBottomColor:'#242424'},back:{flexDirection:'row',alignItems:'center',gap:8},backText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:13},brand:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:16,fontStyle:'italic'},loginWrap:{flex:1,alignItems:'center',justifyContent:'center',padding:20},panel:{width:'100%',maxWidth:440,backgroundColor:'#171717',padding:28,borderRadius:18,borderWidth:1,borderColor:'#292929'},icon:{width:48,height:48,borderRadius:24,backgroundColor:'#28220E',alignItems:'center',justifyContent:'center',marginBottom:18},title:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:28},sub:{color:'#A7A7A7',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,lineHeight:21,marginTop:8,marginBottom:24},label:{color:'#D4D4D4',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:12,marginBottom:7},helper:{color:'#A7A7A7',fontFamily:'Satoshi, Arial, sans-serif',fontSize:12,lineHeight:18,marginBottom:14},choiceRow:{flexDirection:'row',flexWrap:'wrap',gap:9,marginBottom:16},choice:{minHeight:42,borderWidth:1,borderColor:'#484848',borderRadius:10,paddingHorizontal:13,justifyContent:'center',alignItems:'center'},choiceSelected:{borderColor:'#FFC107',backgroundColor:'#2A2410'},choiceText:{color:'#CCC',fontFamily:'Satoshi, Arial, sans-serif',fontWeight:'700',fontSize:13},choiceTextSelected:{color:'#FFC107'},connectionRow:{flexDirection:'row',alignItems:'center',gap:9,minHeight:42},connectionText:{flex:1,color:'#D7D7D7',fontSize:14},linkText:{color:'#FFC107',fontSize:13,fontWeight:'700'},input:{backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,color:'#FFF',paddingHorizontal:13,paddingVertical:12,fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:14,marginBottom:16},passwordRow:{flexDirection:'row',alignItems:'center',backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingRight:10,marginBottom:16},passwordInput:{flex:1,marginBottom:0,borderWidth:0,backgroundColor:'transparent'},passwordToggle:{width:42,height:44,alignItems:'center',justifyContent:'center'},mileageInputWrap:{minHeight:46,flexDirection:'row',alignItems:'center',gap:10,backgroundColor:'#101010',borderWidth:1,borderColor:'#343434',borderRadius:10,paddingLeft:13,paddingRight:10,marginBottom:16},mileageInput:{flex:1,marginBottom:0,paddingHorizontal:0,borderWidth:0,backgroundColor:'transparent'},primary:{backgroundColor:'#FFC107',borderRadius:10,minHeight:46,paddingHorizontal:18,alignItems:'center',justifyContent:'center'},primaryText:{color:'#111',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:14},error:{color:'#FF9D9D',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},notice:{color:'#9CE0AE',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13,marginTop:13},content:{width:'100%',maxWidth:1000,alignSelf:'center',padding:20,paddingBottom:60},heading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:20},eyebrow:{color:'#FFC107',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:10,letterSpacing:1.4,marginBottom:5},logout:{flexDirection:'row',alignItems:'center',gap:8,padding:10},formPanel:{backgroundColor:'#171717',padding:22,borderRadius:16,borderWidth:1,borderColor:'#292929',marginBottom:28},formTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900',fontSize:21,marginBottom:17},fields:{flexDirection:'row',flexWrap:'wrap',gap:12},field:{width:'31%',minWidth:180},multiline:{minHeight:90,textAlignVertical:'top'},photoPicker:{minHeight:48,borderWidth:1,borderColor:'#5A4A19',borderStyle:'dashed',borderRadius:10,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:14,marginBottom:14},photoPickerText:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '500',fontSize:13},preview:{width:200,height:130,borderRadius:10,marginBottom:16},actions:{flexDirection:'row',justifyContent:'flex-end',gap:10},secondary:{minHeight:46,paddingHorizontal:15,justifyContent:'center'},empty:{color:'#AAA',padding:20},vehicleRow:{flexDirection:'row',alignItems:'center',gap:13,backgroundColor:'#171717',borderWidth:1,borderColor:'#292929',borderRadius:13,padding:12,marginBottom:10},thumb:{width:90,height:64,borderRadius:8,backgroundColor:'#222'},vehicleTitle:{color:'#FFF',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700',fontSize:15},vehicleMeta:{color:'#AAA',fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400',fontSize:12,marginTop:4},iconButton:{padding:10}});
 
