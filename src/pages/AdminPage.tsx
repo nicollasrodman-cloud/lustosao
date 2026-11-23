@@ -165,6 +165,14 @@ export function AdminPage() {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
+  function openWebmotorsAccountLogin() {
+    const url = 'https://www.webmotors.com.br/login';
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    void import('react-native').then(({ Linking }) => Linking.openURL(url));
+  }
   async function connectWebmotors() {
     if (!token) return;
     setWebmotorsBusy(true); setError('');
@@ -325,7 +333,7 @@ export function AdminPage() {
       <View style={styles.modalBackdrop}><View style={styles.modalPanel}>
         <View style={styles.modalHeader}><View><WebmotorsLogo/><Text style={styles.modalCopy}>Integração da conta</Text></View><AnimatedPressable accessibilityRole="button" accessibilityLabel="Fechar integração" onPress={() => { setShowIntegrationModal(false); setReturnToPublish(false); }} style={styles.modalClose}><Feather name="x" size={20} color="#DDD"/></AnimatedPressable></View>
         {webmotorsHash ? <><View style={styles.connectionRow}><Feather name="check-circle" size={18} color="#86D69A"/><Text style={styles.connectionText}>Conta conectada · {webmotorsEmail}</Text><AnimatedPressable onPress={() => { setWebmotorsHash(''); setWebmotorsCatalogs({}); setWebmotorsModels([]); setWebmotorsVersions([]); }}><Text style={styles.linkText}>Desconectar</Text></AnimatedPressable></View><Text style={styles.helper}>A conta está pronta. Ao publicar um veículo, escolha “Site + Webmotors”.</Text></> : <>
-          <Text style={styles.modalCopy}>Conecte a conta Lustosão para anunciar no site e na Webmotors.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da conta" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ da conta" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><Text style={styles.helper}>A Webmotors exige e-mail, CNPJ e senha para conectar. A senha é usada somente na autenticação.</Text><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar</Text>}</AnimatedPressable>
+          <Text style={styles.modalCopy}>Conecte a conta Lustosão para anunciar no site e na Webmotors.</Text><TextInput autoCapitalize="none" keyboardType="email-address" value={webmotorsEmail} onChangeText={setWebmotorsEmail} placeholder="E-mail da conta" placeholderTextColor="#888" style={styles.input}/><TextInput keyboardType="numeric" value={webmotorsCnpj} onChangeText={setWebmotorsCnpj} placeholder="CNPJ da conta" placeholderTextColor="#888" style={styles.input}/><TextInput secureTextEntry value={webmotorsPassword} onChangeText={setWebmotorsPassword} placeholder="Senha Webmotors" placeholderTextColor="#888" style={styles.input}/><Text style={styles.helper}>A Webmotors exige e-mail, CNPJ e senha para conectar. A senha é usada somente na autenticação.</Text><AnimatedPressable disabled={webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword} onPress={connectWebmotors} style={[styles.primary, { opacity: webmotorsBusy || !webmotorsEmail || !webmotorsCnpj || !webmotorsPassword ? .6 : 1 }]}>{webmotorsBusy ? <ActivityIndicator color="#111"/> : <Text style={styles.primaryText}>Conectar por API</Text>}</AnimatedPressable><Text style={[styles.helper, { textAlign: 'center', marginTop: 12 }]}>Quer testar o acesso à conta sem CNPJ?</Text><AnimatedPressable accessibilityRole="button" onPress={openWebmotorsAccountLogin} style={styles.secondary}><Text style={styles.backText}>Entrar na Webmotors com e-mail e celular</Text></AnimatedPressable><Text style={styles.helper}>Abrimos o login oficial em outra aba. A Webmotors pode pedir senha e código enviado ao celular. Esse teste não conecta a API de anúncios.</Text>
         </>}
         {!!error && <Text style={styles.error}>{error}</Text>}
       </View></View>
