@@ -131,7 +131,7 @@ export function VehiclesPage() {
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
-          <BackButton onPress={() => setTimeout(() => goToSite('/'), 130)} accessibilityLabel="Voltar à página inicial" />
+          <BackButton small onPress={() => setTimeout(() => goToSite('/'), 130)} accessibilityLabel="Voltar à página inicial" />
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
         </View>
       </View>
@@ -507,7 +507,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
   return <View style={{ flex: 1, backgroundColor: '#0A0A0A', minHeight: '100vh' as any }}>
     <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
       <View style={{ backgroundColor: '#101010', borderBottomWidth: 1, borderBottomColor: '#303030', paddingHorizontal: compact ? 18 : 38, paddingVertical: 19, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-        <BackButton onPress={() => goToSite('/veiculos')} accessibilityLabel="Voltar ao estoque de veículos" />
+        <BackButton small onPress={() => goToSite('/veiculos')} accessibilityLabel="Voltar ao estoque de veículos" />
         <Text style={{ color: YELLOW, fontWeight: '900', fontSize: compact ? 15 : 20 }}>LUSTOSÃO VEÍCULOS</Text>
       </View>
       {loading ? <Text style={{ color: white, padding: 32, textAlign: 'center' }}>Carregando detalhes do veículo...</Text> : !vehicle ? <View style={{ padding: 35, alignItems: 'center', gap: 16 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Veículo não disponível</Text><Text style={{ color: '#BBB', textAlign: 'center' }}>Este anúncio pode ter sido removido ou desativado.</Text><GlassButton onPress={() => goToSite('/veiculos')} textStyle={styles.buttonText}>Ver estoque</GlassButton></View> :
