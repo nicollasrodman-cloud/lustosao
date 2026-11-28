@@ -97,6 +97,16 @@ export function VehiclesPage() {
     else HERO_IMAGES.forEach((uri) => { void Image.prefetch(uri); });
   }, []);
 
+  const openedStockAnchor = useRef(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || window.location.hash !== '#estoque' || positions.estoque === undefined || openedStockAnchor.current) return;
+    const frame = requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, positions.estoque - 72), animated: !reduceMotion });
+      openedStockAnchor.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [positions.estoque, reduceMotion]);
+
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
     const y = positions[id] ?? 0;

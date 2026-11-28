@@ -133,18 +133,8 @@ export function BusinessHome() {
   };
   const sidePadding = compact ? 16 : 32;
   const headerHeight = compact ? 64 : 84;
-  const mobilePortraitBudget = Math.max(150, (height - (width < 380 ? 405 : 380)) / 1.04);
-  const portraitWidth = compact ? Math.min(width - 40, 320, mobilePortraitBudget) : Math.min(400, Math.max(300, height * 0.40));
-  const portraitHeight = portraitWidth * 4 / 3;
   const cardSize = Math.floor((width - sidePadding * 2 - 16) / 3);
-  const overlap = Math.round(portraitHeight * 0.22);
-  // Fade only the photograph's outer background into the page; preserve the face and shirt.
-  const portraitBlend = Platform.OS === 'web' ? {
-    maskImage: 'linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 96%, transparent)',
-    maskComposite: 'intersect',
-    WebkitMaskImage: 'linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 96%, transparent)',
-    WebkitMaskComposite: 'source-in',
-  } as ViewStyle : undefined;
+  const motionHeight = Math.max(360, Math.min(760, height - headerHeight - (compact ? 195 : 120)));
 
   return (
     <View style={styles.page}>
@@ -162,33 +152,19 @@ export function BusinessHome() {
           onLayout={event => { scrollMetrics.current.viewportHeight = event.nativeEvent.layout.height; updateScrollProgress(); }}>
           <View style={[styles.hero, { minHeight: height - headerHeight }]}>
 
+            <View style={{ width: '100%', height: motionHeight, backgroundColor: '#000' }}>
+              {Platform.OS === 'web' ? React.createElement('iframe', {
+                src: '/motion/lustosao-v13.html',
+                title: 'Lustosão Veículos — seu próximo carro está aqui',
+                style: { display: 'block', width: '100%', height: '100%', border: 0, backgroundColor: '#000' },
+              }) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 24 }}>
+                <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" accessibilityLabel="Lustosão Veículos" style={{ width: '90%', maxWidth: 700, height: 180 }} />
+                <Text accessibilityRole="header" style={{ color: WHITE, fontSize: 28, fontWeight: '800', textAlign: 'center' }}>Seu próximo carro está aqui.</Text>
+                <AnimatedPressable onPress={() => navigate('/veiculos#estoque')} accessibilityRole="link" style={styles.cardAction}><Text style={styles.cardActionText}>Conheça nosso estoque</Text></AnimatedPressable>
+              </View>}
+            </View>
             <View style={[styles.content, { paddingHorizontal: sidePadding, paddingTop: compact ? 22 : 28 }]}>
-              <View style={styles.intro}>
-                <HomeReveal reduceMotion={reduceMotion} delay={80} rise style={styles.textReveal}><Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text></HomeReveal>
-                <HomeReveal reduceMotion={reduceMotion} delay={140} rise style={styles.textReveal}><Text accessibilityRole="header" style={[styles.title, { fontSize: compact ? 28 : Math.min(56, width * 0.055), lineHeight: compact ? 34 : Math.min(64, width * 0.063) }]}>O Lustosão.{ '\n' }Tudo mais perto de você.</Text></HomeReveal>
-                <HomeReveal reduceMotion={reduceMotion} delay={220} rise style={styles.textReveal}><Text style={[styles.description, compact && styles.descriptionCompact]}>Veículos, supermercado e transporte. Escolha onde entrar.</Text></HomeReveal>
-              </View>
-              <HomeReveal reduceMotion={reduceMotion} delay={220} pointerEvents="none" style={styles.portrait}>
-                <View style={[{ width: portraitWidth, height: portraitHeight }, portraitBlend]}>
-                  {Platform.OS === 'web' ? React.createElement('img', {
-                    src: '/images/lustosao-retrato-home-640.webp',
-                    srcSet: '/images/lustosao-retrato-home-640.webp 640w, /images/lustosao-retrato-home-960.webp 960w',
-                    sizes: `${Math.ceil(portraitWidth)}px`,
-                    width: 1086, height: 1448,
-                    alt: 'Representante da Lustosão Empresas em camisa polo preta, braços cruzados',
-                    fetchPriority: 'high', loading: 'eager', decoding: 'async',
-                    style: { display: 'block', width: portraitWidth, height: portraitHeight, objectFit: 'contain' },
-                    onError: (event: React.SyntheticEvent<HTMLImageElement>) => {
-                      const image = event.currentTarget;
-                      if (image.getAttribute('src') !== '/images/lustosao-retrato-home.png') {
-                        image.removeAttribute('srcset');
-                        image.src = '/images/lustosao-retrato-home.png';
-                      }
-                    },
-                  }) : <Image source={{ uri: '/images/lustosao-retrato-home.png' }} resizeMode="contain" accessibilityLabel="Representante da Lustosão Empresas em camisa polo preta, braços cruzados" style={{ width: portraitWidth, height: portraitHeight }} />}
-                </View>
-              </HomeReveal>
-              <View style={[styles.options, { marginTop: -overlap, gap: compact ? 8 : 16 }]}>
+              <View style={[styles.options, { marginTop: 0, gap: compact ? 8 : 16 }]}>
                 {companies.map((company, index) => (
                   <HomeReveal key={company.path} reduceMotion={reduceMotion} delay={340 + index * 90} style={compact ? { width: cardSize } : styles.desktopOption}>
                     <CompanyCard company={company} compact={compact} cardSize={cardSize} featured={index === 0} onVisit={navigate} />
