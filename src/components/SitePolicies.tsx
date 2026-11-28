@@ -97,7 +97,7 @@ export function SitePolicies() {
 }
 
 const styles = StyleSheet.create({
-  floating: { position: 'fixed', right: 14, bottom: 14, zIndex: 1000, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, backgroundColor: '#151515', borderWidth: 1, borderColor: '#444', boxShadow: '0 5px 18px rgba(0,0,0,.24)' } as any,
+  floating: { position: 'fixed', left: 14, bottom: 14, zIndex: 1000, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, backgroundColor: '#151515', borderWidth: 1, borderColor: '#444', boxShadow: '0 5px 18px rgba(0,0,0,.24)' } as any,
   floatingText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,.72)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   panel: { width: '100%', maxWidth: 620, maxHeight: '88%', backgroundColor: '#111', borderRadius: 22, borderWidth: 1, borderColor: '#353535', overflow: 'hidden', shadowColor: '#000', shadowOpacity: .35, shadowRadius: 28, shadowOffset: { width: 0, height: 16 } },

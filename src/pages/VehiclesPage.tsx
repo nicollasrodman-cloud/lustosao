@@ -4,7 +4,7 @@ import {
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { AutoCarousel } from '../components/AutoCarousel';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 import { BackButton } from '../components/BackButton';
@@ -56,6 +56,12 @@ export function VehiclesPage() {
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [headerSolid, setHeaderSolid] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [deliveryIndex, setDeliveryIndex] = useState(0);
+  useEffect(() => {
+    if (!compact || reduceMotion || lightbox !== null || DELIVERY_IMAGES.length < 2) return;
+    const timer = setInterval(() => setDeliveryIndex(index => (index + 1) % DELIVERY_IMAGES.length), 4500);
+    return () => clearInterval(timer);
+  }, [compact, reduceMotion, lightbox]);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -276,13 +282,13 @@ export function VehiclesPage() {
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
             </View>
             <View style={{ width: '100%', alignItems: 'center' }}>
-              {compact ? <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={galleryFrameWidth} testID="delivery-carousel" accessibilityLabel="Fotos das entregas. Deslize para ver mais." style={{ width: galleryFrameWidth, height: galleryHeight, flexGrow: 0 }}>
-                {DELIVERY_IMAGES.map((item, index) => (
-                  <AnimatedPressable key={index} onPress={() => setLightbox(index)} accessibilityRole="button" accessibilityLabel={`Ampliar entrega ${index + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, height: galleryHeight, borderRadius: 12, overflow: 'hidden', backgroundColor: '#151515' }}>
-                    <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: galleryHeight }} resizeMode="contain" accessibilityLabel={item.alt} />
+              {compact ? <View testID="delivery-carousel" accessibilityLabel="Fotos das entregas em apresentação automática" style={{ width: galleryFrameWidth, height: galleryHeight, borderRadius: 12, overflow: 'hidden', backgroundColor: '#151515' }}>
+                <Animated.View key={deliveryIndex} entering={reduceMotion ? undefined : FadeIn.duration(400)} style={{ width: galleryFrameWidth, height: galleryHeight }}>
+                  <AnimatedPressable onPress={() => setLightbox(deliveryIndex)} accessibilityRole="button" accessibilityLabel={`Ampliar entrega ${deliveryIndex + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, height: galleryHeight }}>
+                    <LazyImage source={{ uri: DELIVERY_IMAGES[deliveryIndex].uri }} style={{ width: galleryFrameWidth, height: galleryHeight }} resizeMode="cover" accessibilityLabel={DELIVERY_IMAGES[deliveryIndex].alt} />
                   </AnimatedPressable>
-                ))}
-              </ScrollView> : <AutoCarousel width={galleryFrameWidth} itemWidth={galleryFrameWidth} itemCount={DELIVERY_IMAGES.length} pixelsPerSecond={galleryFrameWidth / 8.5} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
+                </Animated.View>
+              </View> : <AutoCarousel width={galleryFrameWidth} itemWidth={galleryFrameWidth} itemCount={DELIVERY_IMAGES.length} pixelsPerSecond={galleryFrameWidth / 8.5} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
                 {deliveryLoop.map((item, index) => (
                   <AnimatedPressable key={`${index}-${item.uri}`} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel={`Ampliar entrega ${index % DELIVERY_IMAGES.length + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, height: galleryHeight, overflow: 'hidden', backgroundColor: '#242424' }}>
                     <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: galleryHeight }} resizeMode="cover" accessibilityLabel={item.alt} />
@@ -292,7 +298,7 @@ export function VehiclesPage() {
               </AutoCarousel>}
 
             </View>
-            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>{compact ? 'Deslize para ver as entregas. Toque para ampliar.' : 'Cada entrega marca o começo de uma nova jornada.'}</Text>
+            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>{compact ? 'Toque na foto para ampliar.' : 'Cada entrega marca o começo de uma nova jornada.'}</Text>
           </View>
         </View>
 
