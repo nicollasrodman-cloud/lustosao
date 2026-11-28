@@ -132,9 +132,9 @@ export function BusinessHome() {
     navigationTimer.current = setTimeout(() => visit(path), 180);
   };
   const sidePadding = compact ? 16 : 32;
-  const headerHeight = compact ? 64 : 84;
+  const headerHeight = compact ? 56 : 84;
   const cardSize = Math.floor((width - sidePadding * 2 - 16) / 3);
-  const motionHeight = Math.max(360, Math.min(760, height - headerHeight - (compact ? 195 : 120)));
+  const motionHeight = compact ? Math.max(260, Math.min(400, width * 0.85)) : Math.max(360, Math.min(760, height - headerHeight - 120));
 
   return (
     <View style={styles.page}>
@@ -150,7 +150,7 @@ export function BusinessHome() {
         <ScrollView ref={scrollRef} testID="home-scroll" style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator onScroll={handleScroll} scrollEventThrottle={16}
           onContentSizeChange={(_width, contentHeight) => { scrollMetrics.current.contentHeight = contentHeight; updateScrollProgress(); }}
           onLayout={event => { scrollMetrics.current.viewportHeight = event.nativeEvent.layout.height; updateScrollProgress(); }}>
-          <View style={[styles.hero, { minHeight: height - headerHeight }]}>
+          <View style={[styles.hero, { minHeight: compact ? 0 : height - headerHeight }]}>
 
             <View style={{ width: '100%', height: motionHeight, backgroundColor: '#000' }}>
               {Platform.OS === 'web' ? React.createElement('iframe', {
@@ -163,7 +163,7 @@ export function BusinessHome() {
                 <AnimatedPressable onPress={() => navigate('/veiculos#estoque')} accessibilityRole="link" style={styles.cardAction}><Text style={styles.cardActionText}>Conheça nosso estoque</Text></AnimatedPressable>
               </View>}
             </View>
-            <View style={[styles.content, { paddingHorizontal: sidePadding, paddingTop: compact ? 22 : 28 }]}>
+            <View style={[styles.content, { paddingHorizontal: sidePadding, paddingBottom: compact ? 24 : 36, paddingTop: compact ? 16 : 28 }]}>
               <View style={[styles.options, { marginTop: 0, gap: compact ? 8 : 16 }]}>
                 {companies.map((company, index) => (
                   <HomeReveal key={company.path} reduceMotion={reduceMotion} delay={340 + index * 90} style={compact ? { width: cardSize } : styles.desktopOption}>
@@ -185,7 +185,7 @@ export function BusinessHome() {
                 </AnimatedPressable>
               </HomeReveal>
             </View>
-            <View style={[styles.bottom, { paddingHorizontal: compact ? 16 : 32 }]}>
+            <View style={[styles.bottom, { paddingHorizontal: compact ? 16 : 32, paddingVertical: compact ? 24 : 36, marginTop: compact ? 0 : 'auto' }]}>
               <View style={styles.footerContent}>
                 <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
                 <View style={styles.footerLogos}>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   mobileOptionDescription: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 14, fontWeight: '500', lineHeight: 20, textAlign: 'center', marginTop: 8, minHeight: 40, paddingHorizontal: 2 },
   locationReveal: { width: '100%', maxWidth: 780 },
   locationCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 26, padding: 20, borderRadius: 18, backgroundColor: BLACK },
-  locationCardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: 16, marginTop: 20, padding: 16 },
+  locationCardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: 16, marginTop: 16, padding: 16 },
   locationMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
   locationIcon: { width: 44, height: 44, flexShrink: 0, borderRadius: 14, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
   locationCopy: { flex: 1, minWidth: 0, gap: 5 },
