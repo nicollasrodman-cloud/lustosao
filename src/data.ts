@@ -23,5 +23,6 @@ export const DELIVERY_IMAGES = [
 
 export const HERO_IMAGES = [
   '/images/lustosao-loja-1.jpg',
+  '/images/lustosao-fachada-nova.jpg',
 ];
 

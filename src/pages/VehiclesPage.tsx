@@ -4,7 +4,7 @@ import {
   StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { AutoCarousel } from '../components/AutoCarousel';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 import { BackButton } from '../components/BackButton';
@@ -40,6 +40,13 @@ export function VehiclesPage() {
   const galleryHeight = Math.round(galleryFrameWidth * 3 / 4);
   const reviewWidth = Math.max(260, width - 40);
   const reduceMotion = useReducedMotion();
+  const heroImageFade = useSharedValue(0);
+  const heroImageFadeStyle = useAnimatedStyle(() => ({ opacity: heroImageFade.value }));
+  useEffect(() => {
+    heroImageFade.value = reduceMotion
+      ? 0
+      : withRepeat(withTiming(1, { duration: 6500, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [heroImageFade, reduceMotion]);
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const reviewViewportWidth = compact ? reviewWidth : Math.min(width - 60, 1080);
   const reviewCardWidth = compact ? reviewWidth : (reviewViewportWidth - 32) / 3;
@@ -122,6 +129,9 @@ export function VehiclesPage() {
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <View style={[styles.hero, { minHeight: Math.max(height, 690) }]}>
             <Image source={{ uri: HERO_IMAGES[0] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" accessible={false} />
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject, heroImageFadeStyle]}>
+              <Image source={{ uri: HERO_IMAGES[1] }} style={StyleSheet.absoluteFillObject} resizeMode="cover" accessible={false} />
+            </Animated.View>
             <View style={styles.heroOverlay} />
             <View style={[styles.heroContent, { maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 132 : 148, alignItems: compact ? 'center' : 'flex-start' }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
