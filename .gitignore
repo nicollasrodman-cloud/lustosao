@@ -3,3 +3,7 @@ dist/
 .expo/
 .vercel/
 npm-debug.log
+
+# Environment files: never commit local secrets.
+.env*
+**/.env*
