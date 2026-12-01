@@ -20,7 +20,7 @@ export function StationsPage({ second }: { second: boolean }) {
         {second ? <Text style={{ fontWeight: '900', color: '#FFC107', fontStyle: 'italic', fontSize: compact ? 22 : 32 }}>Posto 2000</Text>
           : <Image source={{ uri: '/images/posto-letreiro.png' }} resizeMode="contain" accessibilityLabel={name} style={{ width: compact ? 115 : 160, height: compact ? 62 : 78 }} />}
       </View>
-      <Animated.View entering={second && !reduced ? FadeInDown.duration(560) : undefined}>
+      <Animated.View entering={!reduced ? FadeInDown.duration(560) : undefined}>
       <Image source={{ uri: second ? '/images/pista-2000.webp' : '/images/pista-lustosao.webp' }} resizeMode={second ? "contain" : "cover"}
         accessibilityLabel={second ? 'Cobertura amarela do Posto 2000 vista da rua' : 'Posto Lustosão e Mix Supermercado ao entardecer'}
         style={{ width: '100%', aspectRatio: second ? 4 / 3 : compact ? 0.95 : 2.15 }} />
