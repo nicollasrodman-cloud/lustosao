@@ -48,6 +48,7 @@ function CompanySign({ company, compact, onVisit }: {
     accessibilityHint={company.shortDescription} onPress={() => onVisit(company.path)}
     style={{ width: compact ? '50%' : '20%', minHeight: compact ? 96 : 132, padding: compact ? 16 : 26, alignItems: 'center', justifyContent: 'center' }}>
     {company.logo ? <Image source={{ uri: company.logo }} resizeMode="contain" style={{ width: '92%', maxWidth: 240, height: compact ? 60 : 84 }} /> : <Text style={{ color: YELLOW, fontSize: compact ? 23 : 27, fontWeight: '900', fontStyle: 'italic', textAlign: 'center' }}>Posto 2000</Text>}
+    {company.logo && <Text style={{ color: WHITE, fontWeight: '600', marginTop: 4 }}>{company.title}</Text>}
   </AnimatedPressable>;
 }
 
@@ -130,6 +131,12 @@ export function BusinessHome() {
           onLayout={event => { scrollMetrics.current.viewportHeight = event.nativeEvent.layout.height; updateScrollProgress(); }}>
           <View style={[styles.hero, { minHeight: compact ? 0 : height - headerHeight }]}>
 
+            <View nativeID="empresas" style={[styles.content, { paddingHorizontal: sidePadding, paddingVertical: 12 }]}>
+              <Text accessibilityRole="header" style={{ alignSelf: 'flex-start', color: WHITE, fontSize: 20, fontWeight: '700' }}>Empresas do grupo</Text>
+              <View style={styles.options}>
+                {companies.map(company => <CompanySign key={company.path} company={company} compact={compact} onVisit={navigate} />)}
+              </View>
+            </View>
             <View style={{ width: '100%', height: motionHeight, backgroundColor: '#000' }}>
               {Platform.OS === 'web' ? React.createElement('iframe', {
                 src: '/motion/lustosao-v13.html',
@@ -142,9 +149,6 @@ export function BusinessHome() {
               </View>}
             </View>
             <View style={[styles.content, { paddingHorizontal: sidePadding, paddingBottom: compact ? 24 : 36, paddingTop: compact ? 16 : 28 }]}>
-              <View style={styles.options}>
-                {companies.map(company => <CompanySign key={company.path} company={company} compact={compact} onVisit={navigate} />)}
-              </View>
               <HomeReveal reduceMotion={reduceMotion} delay={580} rise style={styles.locationReveal}>
                 <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact && styles.locationCardCompact]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
                   <View style={styles.locationMain}>
