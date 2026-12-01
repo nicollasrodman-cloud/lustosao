@@ -131,12 +131,6 @@ export function BusinessHome() {
           onLayout={event => { scrollMetrics.current.viewportHeight = event.nativeEvent.layout.height; updateScrollProgress(); }}>
           <View style={[styles.hero, { minHeight: compact ? 0 : height - headerHeight }]}>
 
-            <View nativeID="empresas" style={[styles.content, { paddingHorizontal: sidePadding, paddingVertical: 12 }]}>
-              <Text accessibilityRole="header" style={{ alignSelf: 'flex-start', color: WHITE, fontSize: 20, fontWeight: '700' }}>Empresas do grupo</Text>
-              <View style={styles.options}>
-                {companies.map(company => <CompanySign key={company.path} company={company} compact={compact} onVisit={navigate} />)}
-              </View>
-            </View>
             <View style={{ width: '100%', height: motionHeight, backgroundColor: '#000' }}>
               {Platform.OS === 'web' ? React.createElement('iframe', {
                 src: '/motion/lustosao-v13.html',
@@ -147,6 +141,12 @@ export function BusinessHome() {
                 <Text accessibilityRole="header" style={{ color: WHITE, fontSize: 28, fontWeight: '800', textAlign: 'center' }}>Seu próximo carro está aqui.</Text>
                 <AnimatedPressable onPress={() => navigate('/veiculos#estoque')} accessibilityRole="link" style={styles.cardAction}><Text style={styles.cardActionText}>Conheça nosso estoque</Text></AnimatedPressable>
               </View>}
+            </View>
+            <View nativeID="empresas" style={[styles.content, { paddingHorizontal: sidePadding, paddingVertical: 12 }]}>
+              <Text accessibilityRole="header" style={{ alignSelf: 'flex-start', color: WHITE, fontSize: 20, fontWeight: '700' }}>Empresas do grupo</Text>
+              <View style={styles.options}>
+                {companies.map(company => <CompanySign key={company.path} company={company} compact={compact} onVisit={navigate} />)}
+              </View>
             </View>
             <View style={[styles.content, { paddingHorizontal: sidePadding, paddingBottom: compact ? 24 : 36, paddingTop: compact ? 16 : 28 }]}>
               <HomeReveal reduceMotion={reduceMotion} delay={580} rise style={styles.locationReveal}>
