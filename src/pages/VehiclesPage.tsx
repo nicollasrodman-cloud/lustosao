@@ -474,6 +474,7 @@ type VehicleDetailRecord = {
 };
 export function VehicleDetailPage({ id }: { id: string }) {
   const { width, height } = useWindowDimensions();
+  const reducedMotion = useReducedMotion();
   const compact = width < 740;
   const [vehicles, setVehicles] = useState<VehicleDetailRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -502,10 +503,9 @@ export function VehicleDetailPage({ id }: { id: string }) {
         <Text style={{ color: YELLOW, fontWeight: '900', fontSize: compact ? 15 : 20 }}>LUSTOSÃO VEÍCULOS</Text>
       </View>
       {loading ? <Text style={{ color: white, padding: 32, textAlign: 'center' }}>Carregando detalhes do veículo...</Text> : !vehicle ? <View style={{ padding: 35, alignItems: 'center', gap: 16 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Veículo não disponível</Text><Text style={{ color: '#BBB', textAlign: 'center' }}>Este anúncio pode ter sido removido ou desativado.</Text><GlassButton onPress={() => goToSite('/veiculos')} textStyle={styles.buttonText}>Ver estoque</GlassButton></View> :
-      <View style={{ width: '100%', maxWidth: 1160, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
-        <Text style={{ color: YELLOW, fontWeight: '800', letterSpacing: 2, fontSize: 11 }}>DETALHES DO VEÍCULO</Text>
+      <Animated.View entering={reducedMotion ? undefined : FadeInDown.duration(360).withInitialValues({ opacity: 0, transform: [{ translateY: 10 }] })} style={{ width: '100%', maxWidth: 1380, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
-          <Text style={{ color: white, fontSize: compact ? 33 : 49, fontWeight: '900', flex: 1 }}>{headline}</Text>
+          <Text accessibilityRole="header" style={{ color: white, fontSize: compact ? 36 : 54, fontWeight: '900', flex: 1 }}>{headline}</Text>
           <AnimatedPressable onPress={() => toggleFavorite(String(vehicle?.id || id))} accessibilityRole="button" accessibilityLabel={isFavorite(String(vehicle?.id || id)) ? 'Remover dos favoritos' : 'Salvar nos favoritos'} accessibilityState={{ selected: isFavorite(String(vehicle?.id || id)) }} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: isFavorite(String(vehicle?.id || id)) ? '#C3313A' : '#555', backgroundColor: isFavorite(String(vehicle?.id || id)) ? '#251416' : '#151515' }}>
             <Feather name="heart" size={16} color={isFavorite(String(vehicle?.id || id)) ? '#F17A7F' : '#ddd'} /><Text style={{ color: white, fontWeight: '700', fontSize: 12 }}>{isFavorite(String(vehicle?.id || id)) ? 'Salvo' : 'Salvar'}</Text>
           </AnimatedPressable>
@@ -514,7 +514,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
         <View style={{ flexDirection: compact ? 'column' : 'row', gap: 26, marginTop: 28 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <AnimatedPressable onPress={() => { if (gallery.length) setZoom(true); }} accessibilityLabel="Ampliar foto do veículo" style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#222' }}>
-              {gallery.length ? <Image source={{ uri: gallery[selected] || vehicle.image_url }} style={{ width: '100%', height: compact ? Math.round(width * .61) : 460 }} resizeMode="cover" /> : <View style={{ height: compact ? Math.round(width * .61) : 460, justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
+              {gallery.length ? <Image source={{ uri: gallery[selected] || vehicle.image_url }} style={{ width: '100%', height: compact ? Math.round(width * .74) : Math.min(590, Math.round(width * .42)) }} resizeMode="cover" /> : <View style={{ height: compact ? Math.round(width * .74) : Math.min(590, Math.round(width * .42)), justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
               {gallery.length > 0 && <View style={{ position: 'absolute', bottom: 16, right: 16, backgroundColor: 'rgba(0,0,0,.8)', borderRadius: 8, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="maximize" size={15} color={white}/><Text style={{ color: white, fontSize: 12 }}>Ampliar · {selected + 1}/{gallery.length}</Text></View>}
             </AnimatedPressable>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 13 }}>
@@ -534,7 +534,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
         </View>
         {!!vehicle.description && <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: '#333', paddingTop: 25 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Sobre este veículo</Text><Text style={{ color: '#D2D2D2', lineHeight: 26, marginTop: 12 }}>{vehicle.description}</Text></View>}
         {related.length > 0 && <View style={{ marginTop: 44 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800', marginBottom: 20 }}>Outros veículos da marca</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 15 }}>{related.map(v => <AnimatedPressable key={v.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(v.id))} style={{ width: compact ? '100%' : '31%', backgroundColor: '#202020', borderRadius: 13, overflow: 'hidden' }}>{v.image_url ? <Image source={{ uri: v.image_url }} style={{ width: '100%', height: 170 }}/> : <View style={{ height: 170, justifyContent: 'center', alignItems: 'center' }}><Feather name="camera-off" size={28} color="#AAA"/></View>}<View style={{ padding: 15 }}><Text style={{ color: white, fontWeight: '800', fontSize: 17 }}>{v.brand} {v.model}</Text><Text style={{ color: YELLOW, fontWeight: '800', marginTop: 8 }}>R$ {Number(v.price).toLocaleString('pt-BR')}</Text></View></AnimatedPressable>)}</View></View>}
-      </View>}
+      </Animated.View>}
     </ScrollView>
     <Modal visible={zoom && !!vehicle} transparent animationType="fade" onRequestClose={() => setZoom(false)}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.96)', justifyContent: 'center', alignItems: 'center', padding: 15 }}>
