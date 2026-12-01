@@ -9,6 +9,7 @@ const VehiclesPage = lazy(() => import('./src/pages/VehiclesPage').then(module =
 const VehicleDetailPage = lazy(() => import('./src/pages/VehiclesPage').then(module => ({ default: module.VehicleDetailPage })));
 const SupermarketPage = lazy(() => import('./src/pages/SupermarketPage').then(module => ({ default: module.SupermarketPage })));
 const TransportadoraPage = lazy(() => import('./src/pages/TransportadoraPage').then(module => ({ default: module.TransportadoraPage })));
+const StationsPage = lazy(() => import('./src/pages/StationsPage').then(module => ({ default: module.StationsPage })));
 const AdminPage = lazy(() => import('./src/pages/AdminPage').then(module => ({ default: module.AdminPage })));
 
 function RouteLoading() {
@@ -36,6 +37,7 @@ export default function App() {
   else if (path === '/veiculos') page = <PageEntrance><VehiclesPage /></PageEntrance>;
   else if (path.startsWith('/veiculos/')) page = <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
   else if (path === '/supermercado') page = <PageEntrance><SupermarketPage /></PageEntrance>;
+  else if (path === '/postos' || path === '/postos/2000') page = <PageEntrance><StationsPage second={path === '/postos/2000'} /></PageEntrance>;
   else if (path === '/transportadora') page = <PageEntrance><TransportadoraPage /></PageEntrance>;
   else page = <BusinessHome />;
   return <><Suspense fallback={<RouteLoading />}>{page}</Suspense>{path !== '/admin' && <SitePolicies />}</>;

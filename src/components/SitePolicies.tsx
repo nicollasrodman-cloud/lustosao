@@ -1,3 +1,4 @@
+import { buttonShape } from './GlassButton';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -112,9 +113,9 @@ const styles = StyleSheet.create({
   body: { color: '#c9c9c9', fontSize: 13, lineHeight: 20 },
   source: { color: '#ffe36b', fontSize: 12, lineHeight: 19, textDecorationLine: 'underline', marginTop: 8 },
   actions: { paddingHorizontal: 18, paddingTop: 13, flexDirection: 'row', flexWrap: 'wrap', gap: 10, borderTopWidth: 1, borderTopColor: '#2b2b2b' },
-  secondaryButton: { flexGrow: 1, minHeight: 45, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 15, borderRadius: 12, borderWidth: 1, borderColor: '#666', backgroundColor: '#202020' },
+  secondaryButton: { ...buttonShape, flexGrow: 1, minHeight: 45, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 15, borderWidth: 1, borderColor: '#666', backgroundColor: '#202020' },
   secondaryText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  primaryButton: { flexGrow: 1, minHeight: 45, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 15, borderRadius: 12, backgroundColor: '#FFD200' },
+  primaryButton: { ...buttonShape, flexGrow: 1, minHeight: 45, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 15, backgroundColor: '#FFC107' },
   primaryText: { color: '#111', fontSize: 13, fontWeight: '800' },
   choiceHint: { color: '#888', fontSize: 11, lineHeight: 16, textAlign: 'center', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 13 },
 });

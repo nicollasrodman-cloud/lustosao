@@ -79,7 +79,7 @@ export function SupermarketPage() {
   return <View style={styles.page}>
     <View testID="market-fixed-header" style={[styles.header, { height: headerHeight, paddingHorizontal: compact ? 18 : 48 }]}>
       <View pointerEvents="none" style={styles.progressTrack}><Animated.View testID="market-scroll-progress" style={[styles.progressFill, progressStyle]} /></View>
-      <BackButton onPress={() => setTimeout(() => visit('/'), 130)} accessibilityLabel="Voltar à página inicial" />
+      <BackButton small={compact} onPress={() => visit('/')} accessibilityLabel="Voltar à página inicial" />
       <AnimatedPressable onPress={() => visit('/')} accessibilityRole="link" accessibilityLabel="Página inicial Lustosão" style={styles.centeredLogo}><Image source={{ uri: '/images/logo-mix-lustosao-branco.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Mix Lustosão Supermercado" /></AnimatedPressable>
       {!compact && <View style={styles.nav}><AnimatedPressable onPress={() => visit('/veiculos')} accessibilityRole="link"><Text style={styles.navText}>Veículos</Text></AnimatedPressable><AnimatedPressable onPress={() => visit('/')} accessibilityRole="link"><Text style={styles.navText}>Início</Text></AnimatedPressable></View>}
     </View>
@@ -87,8 +87,8 @@ export function SupermarketPage() {
     <ImageBackground source={{ uri: '/images/mercado-visao-geral.jpg' }} resizeMode="cover" style={[styles.hero, { minHeight: compact ? 610 : 680 }]} imageStyle={styles.heroPhoto}>
       <View style={styles.shade} />
       <Reveal style={[styles.heroContent, { paddingHorizontal: padding }]}>
-        <Text style={styles.eyebrow}>MIX LUSTOSÃO · MARABÁ</Text>
-        <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>Seu mercado,{ '\n' }sua parada.</Text>
+
+        <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact]}>Mix Lustosão</Text>
         <View style={styles.hoursBadge}><Feather name="clock" size={18} color={YELLOW} /><Text style={styles.hoursText}>Horário de atendimento · 6h30 às 21h</Text></View>
         <View style={styles.heroActions}>
           <GlassButton onPress={() => Linking.openURL(MAPS)} variant="primary">Como chegar</GlassButton>
@@ -98,7 +98,7 @@ export function SupermarketPage() {
     </ImageBackground>
 
     <View style={[styles.sections, { paddingHorizontal: padding }]}>
-      <Reveal><Text style={styles.sectionEyebrow}>O MIX LUSTOSÃO</Text><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>Um lugar para resolver o seu dia.</Text><Text style={styles.sectionIntro}>Conheça as áreas do supermercado e venha nos visitar em Marabá.</Text></Reveal>
+      <Reveal><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>Setores do mercado</Text><Text style={styles.sectionIntro}>Padaria, açougue, hortifruti e restaurante em Marabá.</Text></Reveal>
       <View style={[styles.grid, compact && styles.gridCompact]}>
         {departments.map(item => <Reveal key={item.title} style={[styles.card, compact && styles.cardCompact]}>
           <View style={styles.icon}><Feather name={item.icon} size={22} color={YELLOW} /></View><Text style={styles.cardTitle}>{item.title}</Text><Text style={styles.cardText}>{item.description}</Text>
@@ -107,7 +107,7 @@ export function SupermarketPage() {
     </View>
 
     <View style={[styles.photoSection, { paddingHorizontal: padding }]}>
-      <Reveal><Text style={styles.sectionEyebrow}>CONHEÇA O MIX LUSTOSÃO</Text><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>Cada área, do seu jeito.</Text></Reveal>
+      <Reveal><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>Por dentro do Mix</Text></Reveal>
       <View style={[styles.photoGrid, compact && styles.photoGridCompact]}>
         {photos.map(photo => <Reveal key={photo.uri} style={[styles.photoCard, compact && styles.photoCardCompact]}>
           <Image source={{ uri: photo.uri }} resizeMode="cover" style={[styles.galleryPhoto, { height: photoHeight }]} accessibilityLabel={photo.alt} />
@@ -119,14 +119,14 @@ export function SupermarketPage() {
     <View style={[styles.socialSection, { paddingHorizontal: padding }]}>
       <Reveal style={[styles.socialCard, compact && styles.socialCardCompact]}>
         <View style={styles.socialIcon}><Feather name="instagram" size={32} color={YELLOW} /></View>
-        <View style={styles.socialCopy}><Text style={styles.sectionEyebrow}>ACOMPANHE O MIX</Text><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>O mercado mais perto de você.</Text><Text style={styles.sectionIntro}>Novidades, momentos do mercado e um canal direto para conversar com a equipe.</Text><Text style={styles.socialHandle}>@supermercado_lustosao</Text><GlassButton onPress={() => Linking.openURL(INSTAGRAM)} variant="dark" accessibilityLabel="Abrir Instagram do Mix Lustosão">Acompanhar no Instagram</GlassButton></View>
+        <View style={styles.socialCopy}><Text accessibilityRole="header" style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>O Mix no Instagram</Text><Text style={styles.sectionIntro}>Novidades, momentos do mercado e um canal direto para conversar com a equipe.</Text><Text style={styles.socialHandle}>@supermercado_lustosao</Text><GlassButton onPress={() => Linking.openURL(INSTAGRAM)} variant="dark" accessibilityLabel="Abrir Instagram do Mix Lustosão">Acompanhar no Instagram</GlassButton></View>
       </Reveal>
     </View>
 
     <View style={[styles.visit, { paddingHorizontal: padding }]}>
       <Reveal style={[styles.visitLayout, compact && styles.visitLayoutCompact]}>
         <View style={styles.visitCopy}>
-          <Text style={styles.eyebrow}>ENCONTRE O MIX</Text><Text accessibilityRole="header" style={styles.visitTitle}>Sua próxima parada é aqui.</Text>
+          <Text accessibilityRole="header" style={styles.visitTitle}>Como encontrar o Mix</Text>
           <Text style={styles.visitText}>BR-230 Transamazônica, km 02 · KM2{ '\n' }Marabá – PA · após o aeroporto{ '\n' }CEP 68503-430</Text>
           <View style={styles.visitHours}><Feather name="clock" size={18} color={YELLOW} /><Text style={styles.footerText}>Atendimento das 6h30 às 21h</Text></View>
           <GlassButton onPress={() => Linking.openURL(MAPS)} variant="primary" accessibilityLabel="Como chegar ao Mix Lustosão pelo Posto Lustosão no Google Maps">Como chegar no Google Maps</GlassButton>
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   heroPhoto: { opacity: 0.82 }, shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,7,9,0.57)' },
   header: { flexShrink: 0, zIndex: 10, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: BLACK },
   progressTrack: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: '#1D1D1D', overflow: 'hidden' }, progressFill: { height: 3, backgroundColor: YELLOW },
-  centeredLogo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  centeredLogo: { alignItems: 'center', justifyContent: 'center' },
   backButton: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.32)' },
   backButtonCompact: { width: 44, height: 44, paddingHorizontal: 0 },
   backButtonText: { color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 14 },

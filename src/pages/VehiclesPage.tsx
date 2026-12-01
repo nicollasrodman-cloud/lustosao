@@ -1,3 +1,4 @@
+import { buttonShape } from '../components/GlassButton';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Image, ImageBackground, Linking, Modal, Platform, ScrollView, StatusBar,
@@ -36,8 +37,8 @@ export function VehiclesPage() {
   const { width, height } = useWindowDimensions();
   const compact = width < 760;
   const galleryContentWidth = compact ? Math.max(280, width - 40) : Math.min(width, maxWidth) - 76;
-  const galleryFrameWidth = Math.min(galleryContentWidth, 680);
-  const galleryHeight = compact ? galleryFrameWidth : Math.round(galleryFrameWidth * 3 / 4);
+  const galleryFrameWidth = Math.round(compact ? galleryContentWidth * 0.86 : galleryContentWidth * 0.46);
+  const galleryHeight = Math.round(galleryFrameWidth * 0.9);
   const reviewWidth = Math.max(260, width - 40);
   const reduceMotion = useReducedMotion();
   const heroImageFade = useSharedValue(0);
@@ -56,12 +57,6 @@ export function VehiclesPage() {
   const [positions, setPositions] = useState<Record<string, number>>({});
   const [headerSolid, setHeaderSolid] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [deliveryIndex, setDeliveryIndex] = useState(0);
-  useEffect(() => {
-    if (!compact || reduceMotion || lightbox !== null || DELIVERY_IMAGES.length < 2) return;
-    const timer = setInterval(() => setDeliveryIndex(index => (index + 1) % DELIVERY_IMAGES.length), 4500);
-    return () => clearInterval(timer);
-  }, [compact, reduceMotion, lightbox]);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -131,7 +126,7 @@ export function VehiclesPage() {
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, headerSolid ? styles.headerSolid : null, Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as any) : null]}>
         <View style={[styles.headerInner, { maxWidth, paddingHorizontal: compact ? 18 : 28, justifyContent: 'flex-start', gap: 18 }]}>
-          <BackButton small onPress={() => setTimeout(() => goToSite('/'), 130)} accessibilityLabel="Voltar à página inicial" />
+          <BackButton small onPress={() => goToSite('/')} accessibilityLabel="Voltar à página inicial" />
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
         </View>
       </View>
@@ -152,10 +147,10 @@ export function VehiclesPage() {
             <View style={[styles.heroContent, { paddingBottom: compact ? 28 : 42, maxWidth, paddingHorizontal: compact ? 22 : 34, paddingTop: compact ? 96 : 148, alignItems: compact ? 'center' : 'flex-start' }]}>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(180).springify()} style={styles.heroEyebrow}><Text style={styles.heroEyebrowText}>LUSTOSÃO VEÍCULOS · MARABÁ, PA</Text></Animated.View>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(280).springify()} style={[styles.heroTitle, { fontSize: compact ? 35 : 60, lineHeight: compact ? 43 : 68, maxWidth: compact ? 600 : 1060 }]}>
-                A MAIS COMPLETA DA <Text style={styles.yellowText}>REGIÃO</Text>
+                Lustosão Veículos
               </Animated.Text>
               <Animated.Text entering={reduceMotion ? undefined : FadeInDown.delay(400).springify()} style={[styles.heroLead, { fontSize: compact ? 15 : 18, maxWidth: 540, textAlign: compact ? 'center' : 'left' }]}>
-                Confiança, procedência e condições facilitadas para você dirigir a próxima conquista.
+                Carros e picapes em Marabá. Consulte o estoque ou fale com a loja.
               </Animated.Text>
               <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).springify()} style={[styles.heroActions, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'stretch' : 'center', width: compact ? '100%' : undefined }]}>
                 <GlassButton textStyle={styles.buttonText} onPress={() => goTo('estoque')} style={compact ? { width: '100%' } : null}>Ver estoque </GlassButton>
@@ -168,7 +163,7 @@ export function VehiclesPage() {
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(500)} style={[styles.sectionHeader, compact && styles.sectionHeaderCompact, compact ? { alignItems: 'center' } : null]}>
-              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>ESCOLHA O SEU PRÓXIMO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Estoque em <Text style={styles.yellowText}>destaque</Text></Text></View>
+              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.sectionTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Veículos em estoque</Text></View>
               <Text style={[styles.sectionIntro, { maxWidth: compact ? 360 : 370, textAlign: compact ? 'center' : 'left' }]}>A disponibilidade muda rápido. Consulte a equipe e receba fotos e informações dos veículos em estoque.</Text>
             </Animated.View>
             {vehicles.length > 0 && (
@@ -190,7 +185,7 @@ export function VehiclesPage() {
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>MARCA</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-                    {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: compact ? 10 : 14, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
+                    {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: compact ? 10 : 14, paddingVertical: compact ? 7 : 10, borderRadius: 8, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
                       <Text style={{ color: brand === stockBrand ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{brand}</Text>
                     </AnimatedPressable>)}
                   </View>
@@ -198,7 +193,7 @@ export function VehiclesPage() {
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>ANO</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-                    {stockYears.map(year => <AnimatedPressable key={year} accessibilityRole="button" accessibilityState={{ selected: year === stockYear }} onPress={() => setStockYear(year)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: year === stockYear ? BLACK : WHITE, borderWidth: 1, borderColor: year === stockYear ? BLACK : '#DDD' }}>
+                    {stockYears.map(year => <AnimatedPressable key={year} accessibilityRole="button" accessibilityState={{ selected: year === stockYear }} onPress={() => setStockYear(year)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 8, backgroundColor: year === stockYear ? BLACK : WHITE, borderWidth: 1, borderColor: year === stockYear ? BLACK : '#DDD' }}>
                       <Text style={{ color: year === stockYear ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{year}</Text>
                     </AnimatedPressable>)}
                   </View>
@@ -206,7 +201,7 @@ export function VehiclesPage() {
                 {stockTypes.length > 1 && <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>TIPO</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-                    {stockTypes.map(type => <AnimatedPressable key={type} accessibilityRole="button" accessibilityState={{ selected: type === stockType }} onPress={() => setStockType(type)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: type === stockType ? BLACK : WHITE, borderWidth: 1, borderColor: type === stockType ? BLACK : '#DDD' }}>
+                    {stockTypes.map(type => <AnimatedPressable key={type} accessibilityRole="button" accessibilityState={{ selected: type === stockType }} onPress={() => setStockType(type)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 8, backgroundColor: type === stockType ? BLACK : WHITE, borderWidth: 1, borderColor: type === stockType ? BLACK : '#DDD' }}>
                       <Text style={{ color: type === stockType ? WHITE : BLACK, fontSize: compact ? 11 : 12, fontWeight: '700' }}>{type}</Text>
                     </AnimatedPressable>)}
                   </View>
@@ -214,7 +209,7 @@ export function VehiclesPage() {
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>FAIXA DE PREÇO</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-                    {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
+                    {['Todos', 'Até R$ 50 mil', 'R$ 50–100 mil', 'Acima de R$ 100 mil'].map(price => <AnimatedPressable key={price} accessibilityRole="button" onPress={() => setStockPrice(price)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 8, backgroundColor: price === stockPrice ? YELLOW : WHITE, borderWidth: 1, borderColor: price === stockPrice ? YELLOW : '#DDD' }}>
                       <Text style={{ color: BLACK, fontSize: compact ? 11 : 12, fontWeight: price === stockPrice ? '900' : '600' }}>{price}</Text>
                     </AnimatedPressable>)}
                   </View>
@@ -222,7 +217,7 @@ export function VehiclesPage() {
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>QUILOMETRAGEM</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: compact ? 6 : 8 }}>
-                    {['Todos', 'Até 30 mil km', '30–60 mil km', '60–100 mil km', 'Acima de 100 mil km', 'Não informado'].map(range => <AnimatedPressable key={range} accessibilityRole="button" accessibilityState={{ selected: range === stockMileage }} onPress={() => setStockMileage(range)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 999, backgroundColor: range === stockMileage ? YELLOW : WHITE, borderWidth: 1, borderColor: range === stockMileage ? YELLOW : '#DDD' }}>
+                    {['Todos', 'Até 30 mil km', '30–60 mil km', '60–100 mil km', 'Acima de 100 mil km', 'Não informado'].map(range => <AnimatedPressable key={range} accessibilityRole="button" accessibilityState={{ selected: range === stockMileage }} onPress={() => setStockMileage(range)} style={{ paddingHorizontal: compact ? 10 : 12, paddingVertical: compact ? 7 : 10, borderRadius: 8, backgroundColor: range === stockMileage ? YELLOW : WHITE, borderWidth: 1, borderColor: range === stockMileage ? YELLOW : '#DDD' }}>
                       <Text style={{ color: BLACK, fontSize: compact ? 11 : 12, fontWeight: range === stockMileage ? '900' : '600' }}>{range}</Text>
                     </AnimatedPressable>)}
                   </View>
@@ -278,35 +273,33 @@ export function VehiclesPage() {
         <View onLayout={(e) => setPosition('entregas', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={[styles.sectionHeader, compact && styles.sectionHeaderCompact, compact ? { width: '100%', alignItems: 'center', justifyContent: 'center' } : null]}>
-              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>UM NOVO CAMINHO COMEÇA</Text><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Entregas que <Text style={styles.yellowText}>marcam</Text></Text></View>
-              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Cada entrega representa uma nova história. Veja alguns momentos de quem escolheu o Lustosão.</Text>
+              <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Entregas da loja</Text></View>
+              <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Clientes no dia da retirada do veículo.</Text>
             </View>
             <View style={{ width: '100%', alignItems: 'center' }}>
-              {compact ? <View testID="delivery-carousel" accessibilityLabel="Fotos das entregas em apresentação automática" style={{ width: galleryFrameWidth, height: galleryHeight, borderRadius: 12, overflow: 'hidden', backgroundColor: '#151515' }}>
-                <Animated.View key={deliveryIndex} entering={reduceMotion ? undefined : FadeIn.duration(400)} style={{ width: galleryFrameWidth, height: galleryHeight }}>
-                  <AnimatedPressable onPress={() => setLightbox(deliveryIndex)} accessibilityRole="button" accessibilityLabel={`Ampliar entrega ${deliveryIndex + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, height: galleryHeight }}>
-                    <LazyImage source={{ uri: DELIVERY_IMAGES[deliveryIndex].uri }} style={{ width: galleryFrameWidth, height: galleryHeight }} resizeMode="cover" accessibilityLabel={DELIVERY_IMAGES[deliveryIndex].alt} />
-                  </AnimatedPressable>
-                </Animated.View>
-              </View> : <AutoCarousel width={galleryFrameWidth} itemWidth={galleryFrameWidth} itemCount={DELIVERY_IMAGES.length} pixelsPerSecond={galleryFrameWidth / 8.5} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
-                {deliveryLoop.map((item, index) => (
-                  <AnimatedPressable key={`${index}-${item.uri}`} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityLabel={`Ampliar entrega ${index % DELIVERY_IMAGES.length + 1} de ${DELIVERY_IMAGES.length}`} style={{ width: galleryFrameWidth, height: galleryHeight, overflow: 'hidden', backgroundColor: '#242424' }}>
-                    <LazyImage source={{ uri: item.uri }} style={{ width: galleryFrameWidth, height: galleryHeight }} resizeMode="cover" accessibilityLabel={item.alt} />
-                    <View style={styles.galleryShade} /><View style={styles.galleryCaption}><Text style={styles.galleryCaptionMain}>Mais uma conquista entregue</Text><Text style={styles.galleryCaptionSub}>LUSTOSÃO VEÍCULOS · MARABÁ</Text></View>
-                  </AnimatedPressable>
-                ))}
-              </AutoCarousel>}
+              <View style={{ width: galleryContentWidth, borderRadius: 10, overflow: 'hidden' }}>
+                <AutoCarousel width={galleryContentWidth} itemWidth={galleryFrameWidth + 8} itemCount={DELIVERY_IMAGES.length}
+                  pixelsPerSecond={compact ? 17 : 23} reduceMotion={reduceMotion || lightbox !== null} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
+                  {deliveryLoop.map((item, index) => (
+                    <AnimatedPressable key={index} pressDepth={0} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityRole="button"
+                      accessibilityLabel={`Ampliar entrega ${index % DELIVERY_IMAGES.length + 1} de ${DELIVERY_IMAGES.length}`}
+                      style={{ width: galleryFrameWidth, height: galleryHeight, marginRight: 8, borderRadius: 8, overflow: 'hidden' }}>
+                      <Image source={{ uri: item.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel={item.alt} />
+                    </AnimatedPressable>
+                  ))}
+                </AutoCarousel>
+              </View>
 
             </View>
-            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>{compact ? 'Toque na foto para ampliar.' : 'Cada entrega marca o começo de uma nova jornada.'}</Text>
+            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>{compact ? 'Toque na foto para ampliar.' : 'Clique na foto para ampliar.'}</Text>
           </View>
         </View>
 
         <View onLayout={(e) => setPosition('sobre', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, styles.aboutLayout, { gap: compact ? 24 : 56, paddingHorizontal: compact ? 20 : 30, flexDirection: 'column', alignItems: 'center' }]}>
             <View style={[styles.aboutTextCol, { paddingVertical: compact ? 0 : 20, width: '100%', maxWidth: 780, alignItems: 'center' }]}>
-              <Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>SOBRE A LOJA</Text>
-              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 39 : 58, lineHeight: compact ? 47 : 66, textAlign: 'center' }]}>Mais do que carros.<Text style={styles.yellowText}> Novos começos.</Text></Text>
+
+              <Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 39 : 58, lineHeight: compact ? 47 : 66, textAlign: 'center' }]}>A loja em Marabá</Text>
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 620, marginTop: 18, textAlign: 'center' }]}>O Lustosão Veículos é uma revenda independente de Fiat, Toyota, Jeep e Ram. Ajudamos você a encontrar um carro que combina com a sua rotina e com os seus planos, com atendimento próximo e clareza do primeiro contato até a entrega.</Text>
               <View style={[styles.aboutPoints, { alignItems: 'center' }]}><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Atendimento transparente</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Avaliação do seu veículo</Text></View><View style={styles.aboutPoint}><Feather name="check-circle" size={17} color={YELLOW} /><Text style={styles.aboutPointText}>Opções de financiamento</Text></View></View>
               <GlassButton textStyle={styles.buttonText} variant="secondary" onPress={() => goTo('contato')} style={{ alignSelf: 'center', marginTop: 26 }}>Conheça a loja </GlassButton>
@@ -442,7 +435,7 @@ export function VehiclesPage() {
                 <AnimatedPressable onPress={() => Linking.openURL(BUSINESS.instagram)} style={styles.infoLine} accessibilityRole="link" accessibilityLabel="Abrir Instagram @lustosao_veiculos"><View style={styles.infoIcon}><Feather name="instagram" size={20} color={BLACK} /></View><View><Text style={styles.infoLabel}>INSTAGRAM</Text><Text style={styles.infoValue}>@lustosao_veiculos</Text></View></AnimatedPressable>
                 <View style={styles.infoLine}><View style={styles.infoIcon}><Feather name="map-pin" size={20} color={BLACK} /></View><View style={{ flex: 1 }}><Text style={styles.infoLabel}>ONDE ESTAMOS</Text><Text style={styles.infoValue}>{BUSINESS.address}</Text><Text style={styles.infoSmall}>BR-230 · Jardim Vitória</Text></View></View>
                 <AnimatedPressable onPress={() => Linking.openURL(POSTO_MAPS_URL)} style={styles.mapCard} accessibilityRole="link"><View style={styles.mapPattern} /><View style={styles.mapPin}><Feather name="map-pin" size={22} color={BLACK} /></View><View style={styles.mapPill}><Text style={styles.mapPillText}>ABRIR NO MAPA</Text></View></AnimatedPressable>
-                
+
                 <View style={[styles.infoLine, compact ? { alignItems: 'flex-start', paddingVertical: 10, minHeight: 104 } : null]}><View style={styles.infoIcon}><Feather name="clock" size={20} color={BLACK} /></View><View style={{ flex: 1, minWidth: 0, paddingBottom: 3 }}><Text style={[styles.infoLabel, compact ? { fontSize: 9, lineHeight: 14, letterSpacing: 1.0 } : null]}>HORÁRIO DE ATENDIMENTO</Text>{BUSINESS.hours.map((hour) => <Text key={hour} style={[styles.infoValue, compact ? { fontSize: 13, lineHeight: 21, flexShrink: 1 } : null]}>{hour}</Text>)}</View></View>
               </View>
             </View>
@@ -649,7 +642,7 @@ const styles = StyleSheet.create({
   publicVehicleMeta: { color: '#555', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 12, marginTop: 9 },
   publicVehiclePrice: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '900', fontSize: 23, marginTop: 12 },
   publicVehicleDescription: { color: '#555', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '400', fontSize: 13, lineHeight: 19, marginTop: 8 },
-  stockMore: { minHeight: 56, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: YELLOW, borderRadius: 12, alignSelf: 'center' },
+  stockMore: { ...buttonShape, minHeight: 56, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: YELLOW, alignSelf: 'center' },
   stockMoreText: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '700', fontSize: 13 },
   stockInquiryCard: { width: '100%', minHeight: 250, padding: 28, borderRadius: 22, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   stockInquiryIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },

@@ -19,6 +19,14 @@
     {
       "source": "/transportadora",
       "destination": "/"
+    },
+    {
+      "source": "/postos",
+      "destination": "/"
+    },
+    {
+      "source": "/postos/2000",
+      "destination": "/"
     }
   ]
 }

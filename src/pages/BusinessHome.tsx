@@ -1,3 +1,4 @@
+import { buttonShape } from '../components/GlassButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Linking, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -15,6 +16,7 @@ const socialProfiles = [
 const companies = [
   { title: 'Veículos', logo: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos', description: 'Carros selecionados e condições de financiamento para sua próxima conquista.', shortDescription: 'Carros e financiamento', action: 'Ver carros disponíveis' },
   { title: 'Supermercado', logo: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado', description: 'Mercado, padaria, açougue, hortifruti e restaurante.', shortDescription: 'Compras do dia a dia', action: 'Acessar o supermercado' },
+  { title: 'Postos', logo: '/images/posto-letreiro.png', path: '/postos', shortDescription: 'Posto Lustosão e Posto 2000' },
   { title: 'Transporte', logo: '/images/logo-lustosao-empresas.svg', path: '/transportadora', description: 'Transporte e soluções logísticas para empresas.', shortDescription: 'Transporte para empresas', action: 'Acessar a transportadora' },
 ];
 
@@ -37,36 +39,14 @@ function HomeReveal({ children, delay = 0, rise = false, reduceMotion, style, po
   return <Animated.View pointerEvents={pointerEvents} style={[style, revealStyle]}>{children}</Animated.View>;
 }
 
-function CompanyCard({ company, compact, cardSize, featured, onVisit }: {
-  company: typeof companies[number]; compact: boolean; cardSize: number; featured: boolean; onVisit: (path: string) => void;
+function CompanySign({ company, compact, onVisit }: {
+  company: typeof companies[number]; compact: boolean; onVisit: (path: string) => void;
 }) {
-  const [hovered, setHovered] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const active = hovered || pressed || focused;
-  return (
-    <AnimatedPressable
-      onPress={() => onVisit(company.path)}
-      onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)}
-      onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
-      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-      accessibilityRole="link" accessibilityLabel={`Acessar ${company.title}`} accessibilityHint={company.shortDescription}
-      style={compact ? styles.mobileOption : [styles.option, featured && styles.optionFeatured, active && styles.optionActive]}
-    >
-      {compact ? <>
-        <View style={[styles.mobileCard, { width: cardSize, height: cardSize }, featured && styles.optionFeatured, active && styles.optionActive]}>
-          <View style={styles.mobileLogoPanel}><Image source={{ uri: company.logo }} resizeMode="contain" style={styles.mobileLogo} accessibilityLabel={`Logo ${company.title}`} /></View>
-          <Text style={[styles.mobileCardTitle, { fontSize: cardSize < 100 ? 10 : 11 }]}>{company.title}</Text>
-        </View>
-        <Text style={styles.mobileOptionDescription}>{company.shortDescription}</Text>
-      </> : <>
-        <View style={styles.optionLogo}><Image source={{ uri: company.logo }} resizeMode="contain" style={styles.companyLogo} accessibilityLabel={`Logo ${company.title}`} /></View>
-        <Text style={styles.cardTitle}>{company.title}</Text>
-        <Text style={styles.optionDescription}>{company.description}</Text>
-        <View style={[styles.cardAction, active && styles.cardActionActive]}><Text style={styles.cardActionText}>{company.action}</Text></View>
-      </>}
-    </AnimatedPressable>
-  );
+  return <AnimatedPressable accessibilityRole="link" accessibilityLabel={`Acessar ${company.title}`}
+    accessibilityHint={company.shortDescription} onPress={() => onVisit(company.path)}
+    style={{ width: compact ? '50%' : '25%', minHeight: compact ? 96 : 132, padding: compact ? 16 : 26, alignItems: 'center', justifyContent: 'center' }}>
+    <Image source={{ uri: company.logo }} resizeMode="contain" style={{ width: '92%', maxWidth: 240, height: compact ? 60 : 84 }} />
+  </AnimatedPressable>;
 }
 
 function FooterSection({ title, icon, compact, width, children }: {
@@ -133,7 +113,7 @@ export function BusinessHome() {
   };
   const sidePadding = compact ? 16 : 32;
   const headerHeight = compact ? 56 : 84;
-  const cardSize = Math.floor((width - sidePadding * 2 - 16) / 3);
+
   const motionHeight = compact ? Math.max(260, Math.min(400, width * 0.85)) : Math.max(360, Math.min(760, height - headerHeight - 120));
 
   return (
@@ -142,10 +122,6 @@ export function BusinessHome() {
         <View testID="home-fixed-header" style={[styles.header, { paddingHorizontal: sidePadding, height: headerHeight }]}>
           <View pointerEvents="none" style={styles.scrollProgressTrack}><Animated.View testID="home-scroll-progress" style={[styles.scrollProgressFill, progressStyle]} /></View>
               <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && styles.logoCompact]} accessibilityLabel="Lustosão" />
-              {!compact && <View style={styles.headerLinks}>
-                <AnimatedPressable onPress={() => navigate('/veiculos')} accessibilityRole="link"><Text style={styles.headerLink}>Veículos</Text></AnimatedPressable>
-                <AnimatedPressable onPress={() => navigate('/supermercado')} accessibilityRole="link"><Text style={styles.headerLink}>Supermercado</Text></AnimatedPressable>
-              </View>}
         </View>
         <ScrollView ref={scrollRef} testID="home-scroll" style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator onScroll={handleScroll} scrollEventThrottle={16}
           onContentSizeChange={(_width, contentHeight) => { scrollMetrics.current.contentHeight = contentHeight; updateScrollProgress(); }}
@@ -164,12 +140,8 @@ export function BusinessHome() {
               </View>}
             </View>
             <View style={[styles.content, { paddingHorizontal: sidePadding, paddingBottom: compact ? 24 : 36, paddingTop: compact ? 16 : 28 }]}>
-              <View style={[styles.options, { marginTop: 0, gap: compact ? 8 : 16 }]}>
-                {companies.map((company, index) => (
-                  <HomeReveal key={company.path} reduceMotion={reduceMotion} delay={340 + index * 90} style={compact ? { width: cardSize } : styles.desktopOption}>
-                    <CompanyCard company={company} compact={compact} cardSize={cardSize} featured={index === 0} onVisit={navigate} />
-                  </HomeReveal>
-                ))}
+              <View style={styles.options}>
+                {companies.map(company => <CompanySign key={company.path} company={company} compact={compact} onVisit={navigate} />)}
               </View>
               <HomeReveal reduceMotion={reduceMotion} delay={580} rise style={styles.locationReveal}>
                 <AnimatedPressable onPress={() => Linking.openURL(MAPS)} style={[styles.locationCard, compact && styles.locationCardCompact]} accessibilityRole="link" accessibilityLabel="Como chegar. Abrir endereço no Maps">
@@ -188,9 +160,6 @@ export function BusinessHome() {
             <View style={[styles.bottom, { paddingHorizontal: compact ? 16 : 32, paddingVertical: compact ? 24 : 36, marginTop: compact ? 0 : 'auto' }]}>
               <View style={styles.footerContent}>
                 <Text style={styles.bottomText}>LUSTOSÃO · MARABÁ, PARÁ</Text>
-                <View style={styles.footerLogos}>
-                  {companies.map(company => <Image key={company.path} source={{ uri: company.logo }} resizeMode="contain" style={[styles.footerBrandLogo, compact && { width: Math.min(cardSize, 150), height: 48 }]} accessibilityLabel={`Logo ${company.title}`} />)}
-                </View>
                 <View style={[styles.footerColumns, compact && styles.footerColumnsCompact]}>
                   <View style={[styles.footerColumn, { width: compact ? '100%' : width < 1100 ? '45%' : '21%' }]}>
                     <Text accessibilityRole="header" style={styles.footerHeading}>NAVEGUE</Text>
@@ -231,7 +200,7 @@ export function BusinessHome() {
 const styles = StyleSheet.create({
   page: { flex: 1, minHeight: '100vh' as any, backgroundColor: YELLOW },
   scroll: { flex: 1 }, scrollContent: { flexGrow: 1 },
-  hero: { width: '100%', overflow: 'hidden', backgroundColor: YELLOW },
+  hero: { width: '100%', overflow: 'hidden', backgroundColor: '#161614' },
   header: { flexShrink: 0, zIndex: 10, width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: BLACK },
   scrollProgressTrack: { position: 'absolute', top: 0, left: 0, right: 0, height: 3, backgroundColor: '#1D1D1D', overflow: 'hidden' },
   scrollProgressFill: { height: 3, backgroundColor: YELLOW },
@@ -245,24 +214,11 @@ const styles = StyleSheet.create({
   description: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 16, lineHeight: 24, maxWidth: 600, marginTop: 12, textAlign: 'center' },
   descriptionCompact: { fontSize: 14, lineHeight: 21, maxWidth: 360 },
   portrait: { width: '100%', alignItems: 'center', marginTop: 18 },
-  options: { width: '100%', maxWidth: 1160, flexDirection: 'row', justifyContent: 'center', alignItems: 'stretch', zIndex: 2, backgroundColor: YELLOW },
+  options: { width: '100%', maxWidth: 1160, flexDirection: 'row', justifyContent: 'center', alignItems: 'stretch', flexWrap: 'wrap', borderBottomWidth: 1, borderBottomColor: '#494741' },
   desktopOption: { flex: 1, minWidth: 0 },
-  option: { flex: 1, minWidth: 0, padding: 20, borderRadius: 20, backgroundColor: WHITE, borderWidth: 1, borderColor: '#E6E6E6', alignItems: 'center' },
-  optionFeatured: { borderWidth: 2, borderColor: '#D99A00', shadowColor: BLACK, shadowOpacity: 0.13, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
-  optionActive: { borderColor: BLACK, backgroundColor: '#FFFDF1', shadowColor: BLACK, shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 7 } },
-  optionLogo: { width: '100%', height: 100, borderRadius: 12, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center' },
-  companyLogo: { width: '88%', maxWidth: 252, height: 84 },
-  cardTitle: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 20, fontWeight: '800', textAlign: 'center', marginTop: 16 },
-  optionDescription: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#444444', fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8, marginBottom: 18, flexGrow: 1 },
-  cardAction: { width: '100%', minHeight: 52, borderRadius: 26, backgroundColor: '#FFC107', paddingHorizontal: 14, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  cardAction: { ...buttonShape, width: '100%', minHeight: 52, backgroundColor: '#FFC107', paddingHorizontal: 14, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
   cardActionActive: { backgroundColor: '#F0B400' },
   cardActionText: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 14, fontWeight: '800', textAlign: 'center' },
-  mobileOption: { width: '100%', alignItems: 'center' },
-  mobileCard: { flexShrink: 0, borderRadius: 14, backgroundColor: WHITE, borderWidth: 1, borderColor: '#E6E6E6', padding: 6, alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
-  mobileLogoPanel: { width: '100%', flex: 1, borderRadius: 8, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center' },
-  mobileLogo: { width: '92%', height: '88%' },
-  mobileCardTitle: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontWeight: '800', textAlign: 'center', paddingTop: 7, paddingBottom: 2 },
-  mobileOptionDescription: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontSize: 14, fontWeight: '500', lineHeight: 20, textAlign: 'center', marginTop: 8, minHeight: 40, paddingHorizontal: 2 },
   locationReveal: { width: '100%', maxWidth: 780 },
   locationCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 26, padding: 20, borderRadius: 18, backgroundColor: BLACK },
   locationCardCompact: { flexDirection: 'column', alignItems: 'stretch', gap: 16, marginTop: 16, padding: 16 },
@@ -272,7 +228,7 @@ const styles = StyleSheet.create({
   locationEyebrow: { fontFamily: 'Satoshi, Arial, sans-serif', color: YELLOW, fontWeight: '800', fontSize: 10, letterSpacing: 1.5 },
   addressText: { fontFamily: 'Satoshi, Arial, sans-serif', color: WHITE, fontWeight: '500', fontSize: 14, lineHeight: 21 },
   addressDetail: { fontFamily: 'Satoshi, Arial, sans-serif', color: '#BBBBBB', fontSize: 12, lineHeight: 18 },
-  locationAction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: YELLOW },
+  locationAction: { ...buttonShape, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 18, backgroundColor: YELLOW },
   locationActionCompact: { width: '100%' },
   locationActionText: { fontFamily: 'Satoshi, Arial, sans-serif', color: BLACK, fontWeight: '800', fontSize: 13 },
   bottom: { width: '100%', marginTop: 'auto', paddingVertical: 36, alignItems: 'center', backgroundColor: BLACK },

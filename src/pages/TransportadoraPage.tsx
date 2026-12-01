@@ -26,9 +26,9 @@ export function TransportadoraPage() {
           <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && { width: 152 }]} accessibilityLabel="Lustosão Empresas" />
         </View>
         <View style={[styles.hero, { paddingHorizontal: compact ? 20 : 44, paddingVertical: compact ? 36 : 54 }]}>
-          <Text style={styles.eyebrow}>LUSTOSÃO EMPRESAS · MARABÁ, PA</Text>
-          <Text style={[styles.title, compact && styles.titleCompact]}>Transporte que{ '\n' }move negócios.</Text>
-          <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>Soluções logísticas com a confiança de quem está na estrada todos os dias.</Text>
+
+          <Text style={[styles.title, compact && styles.titleCompact]}>Transporte de cargas</Text>
+          <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>Caminhões e carretas da Lustosão Empresas em Marabá, Pará.</Text>
         </View>
         <Image
           source={{ uri: '/images/frota-lustosao.jpg' }}
@@ -38,14 +38,14 @@ export function TransportadoraPage() {
         />
         <Text style={[styles.fleetCaption, { paddingHorizontal: compact ? 20 : 44 }]}>Nossa frota em movimento.</Text>
         <View style={[styles.details, { paddingHorizontal: compact ? 20 : 44 }]}>
-          <View style={styles.detailHeading}><Text style={styles.detailEyebrow}>TRANSPORTE DE CARGAS</Text><Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>Estrutura pronta para{ '\n' }seguir com você.</Text></View>
+          <View style={styles.detailHeading}><Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>A operação</Text></View>
           <View style={[styles.detailGrid, compact && styles.detailGridCompact]}>
             <View style={styles.detailCard}><View style={styles.iconBox}><Feather name="truck" size={21} color={BLACK} /></View><Text style={styles.cardTitle}>Frota preparada</Text><Text style={styles.cardText}>Veículos e implementos para diferentes operações de transporte.</Text></View>
             <View style={styles.detailCard}><View style={styles.iconBox}><Feather name="map" size={21} color={BLACK} /></View><Text style={styles.cardTitle}>Atuação logística</Text><Text style={styles.cardText}>Atendimento para empresas que precisam de parceria confiável na estrada.</Text></View>
             <View style={styles.detailCard}><View style={styles.iconBox}><Feather name="message-circle" size={21} color={BLACK} /></View><Text style={styles.cardTitle}>Contato direto</Text><Text style={styles.cardText}>Converse com nossa equipe para apresentar sua demanda de transporte.</Text></View>
           </View>
         </View>
-        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><AnimatedPressable onPress={() => visit('/')}><Text style={styles.footerLink}>Voltar para Lustosão</Text></AnimatedPressable><Text style={styles.footerCredit}>Nicolas Rodmann</Text></View>
+        <View style={styles.footer}><Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.footerLogo} /><Text style={styles.footerText}>BR 230 Transamazônica, km 02 - KM2, Marabá - PA, 68503-430 · após o aeroporto</Text><BackButton small onPress={() => visit('/')} accessibilityLabel="Voltar para Lustosão" /><Text style={styles.footerCredit}>Nicolas Rodmann</Text></View>
       </ScrollView>
     </View>
   );
