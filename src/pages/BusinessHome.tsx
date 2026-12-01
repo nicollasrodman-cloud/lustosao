@@ -17,7 +17,8 @@ const socialProfiles = [
 const companies = [
   { title: 'Veículos', logo: '/images/logo-lustosao-veiculos-branca.png', path: '/veiculos', description: 'Carros selecionados e condições de financiamento para sua próxima conquista.', shortDescription: 'Carros e financiamento', action: 'Ver carros disponíveis' },
   { title: 'Supermercado', logo: '/images/logo-mix-lustosao-branco.svg', path: '/supermercado', description: 'Mercado, padaria, açougue, hortifruti e restaurante.', shortDescription: 'Compras do dia a dia', action: 'Acessar o supermercado' },
-  { title: 'Postos', logo: '/images/posto-letreiro.png', path: '/postos', shortDescription: 'Posto Lustosão e Posto 2000' },
+  { title: 'Posto Lustosão', logo: '/images/posto-letreiro.png', path: '/postos', shortDescription: 'Conheça o Posto Lustosão' },
+  { title: 'Posto 2000', logo: null, path: '/postos/2000', shortDescription: 'Conheça o Posto 2000' },
   { title: 'Transporte', logo: '/images/logo-lustosao-empresas.svg', path: '/transportadora', description: 'Transporte e soluções logísticas para empresas.', shortDescription: 'Transporte para empresas', action: 'Acessar a transportadora' },
 ];
 
@@ -45,8 +46,8 @@ function CompanySign({ company, compact, onVisit }: {
 }) {
   return <AnimatedPressable accessibilityRole="link" accessibilityLabel={`Acessar ${company.title}`}
     accessibilityHint={company.shortDescription} onPress={() => onVisit(company.path)}
-    style={{ width: compact ? '50%' : '25%', minHeight: compact ? 96 : 132, padding: compact ? 16 : 26, alignItems: 'center', justifyContent: 'center' }}>
-    <Image source={{ uri: company.logo }} resizeMode="contain" style={{ width: '92%', maxWidth: 240, height: compact ? 60 : 84 }} />
+    style={{ width: compact ? '50%' : '20%', minHeight: compact ? 96 : 132, padding: compact ? 16 : 26, alignItems: 'center', justifyContent: 'center' }}>
+    {company.logo ? <Image source={{ uri: company.logo }} resizeMode="contain" style={{ width: '92%', maxWidth: 240, height: compact ? 60 : 84 }} /> : <Text style={{ color: YELLOW, fontSize: compact ? 23 : 27, fontWeight: '900', fontStyle: 'italic', textAlign: 'center' }}>Posto 2000</Text>}
   </AnimatedPressable>;
 }
 
