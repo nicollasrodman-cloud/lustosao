@@ -14,7 +14,7 @@ export function StationsPage({ second }: { second: boolean }) {
   return <ScrollView style={{ flex: 1, backgroundColor: '#111110' }} contentContainerStyle={{ alignItems: 'center' }}>
     <View style={{ width: '100%', maxWidth: 1560 }}>
       <View style={{ paddingHorizontal: margin, height: compact ? 80 : 100, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <BackButton small={compact} onPress={() => go(second ? '/postos' : '/')} accessibilityLabel={second ? 'Voltar ao Posto Lustosão' : 'Voltar à página inicial'} />
+        <BackButton small={compact} onPress={() => go('/')} accessibilityLabel="Voltar à página inicial" />
         {second ? <Text style={{ fontWeight: '900', color: '#FFC107', fontStyle: 'italic', fontSize: compact ? 22 : 32 }}>Posto 2000</Text>
           : <Image source={{ uri: '/images/posto-letreiro.png' }} resizeMode="contain" accessibilityLabel={name} style={{ width: compact ? 115 : 160, height: compact ? 62 : 78 }} />}
       </View>
