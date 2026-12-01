@@ -1,6 +1,7 @@
 import { buttonShape } from './GlassButton';
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 
 const CONSENT_KEY = 'lustosao-site-preferences-v1';
@@ -37,11 +38,12 @@ const sections = [
   },
   {
     title: 'Política de Cookies',
-    text: 'Preferências locais: “lustosao-site-preferences-v1” lembra se você escolheu “essencial” ou “todos”; “lustosao-vehicle-favorites-v1” guarda, neste navegador, os IDs dos veículos que você marcou como favoritos. São itens no armazenamento local, não cookies tradicionais. As informações de conexão com a Webmotors ficam apenas durante a sessão administrativa e não são gravadas em cookies nem no armazenamento local. Mídia externa: o mapa incorporado do Google Maps pode usar cookies e tecnologias próprias do Google quando você permite seu carregamento. A opção “Somente essenciais” mantém o mapa incorporado bloqueado. Links externos para Google, Meta/Instagram ou WhatsApp só são acessados quando você clica neles; esses serviços podem aplicar as próprias tecnologias de armazenamento. Não há cookies próprios analíticos ou de publicidade configurados pelo site.',
+    text: 'Preferências locais: “lustosao-site-preferences-v1” lembra se você escolheu “essencial” ou “todos”; “lustosao-vehicle-favorites-v1” guarda, neste navegador, os IDs dos veículos que você marcou como favoritos. São itens no armazenamento local, não cookies tradicionais. As informações de conexão com a Webmotors ficam apenas durante a sessão administrativa e não são gravadas em cookies nem no armazenamento local. Mídia externa: o mapa incorporado do Google Maps pode usar cookies e tecnologias próprias do Google quando você permite seu carregamento. A opção “Recusar opcionais” mantém o mapa incorporado bloqueado. Links externos para Google, Meta/Instagram ou WhatsApp só são acessados quando você clica neles; esses serviços podem aplicar as próprias tecnologias de armazenamento. Não há cookies próprios analíticos ou de publicidade configurados pelo site.',
   },
 ];
 
 export function SitePolicies() {
+  const reducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const [hasChoice, setHasChoice] = useState(true);
   const [selected, setSelected] = useState<Choice>('essential');
@@ -70,7 +72,7 @@ export function SitePolicies() {
     {Platform.OS === 'web' && <Pressable accessibilityRole="button" accessibilityLabel="Abrir privacidade, termos e cookies" onPress={() => setVisible(true)} style={styles.floating}>
       <Feather name="shield" size={14} color="#fff" /><Text style={styles.floatingText}>Privacidade</Text>
     </Pressable>}
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => { if (hasChoice) setVisible(false); }}>
+    <Modal visible={visible} transparent animationType={reducedMotion ? "none" : "slide"} onRequestClose={() => { if (hasChoice) setVisible(false); }}>
       <View style={styles.backdrop}>
         <View accessibilityViewIsModal style={styles.panel}>
           <View style={styles.header}>
@@ -87,7 +89,7 @@ export function SitePolicies() {
             <Pressable onPress={() => Linking.openURL('https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm')} accessibilityRole="link"><Text style={styles.source}>Lei Geral de Proteção de Dados · Lei nº 13.709/2018</Text></Pressable>
           </ScrollView>
           <View style={styles.actions}>
-            <Pressable accessibilityRole="button" onPress={() => choose('essential')} style={styles.secondaryButton}><Text style={styles.secondaryText}>Somente essenciais</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => choose('essential')} style={styles.secondaryButton}><Text style={styles.secondaryText}>Recusar opcionais</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={() => choose('all')} style={styles.primaryButton}><Text style={styles.primaryText}>Aceitar todos</Text></Pressable>
           </View>
           <Text style={styles.choiceHint}>{selected === 'all' && hasChoice && !visible ? 'Mídia externa permitida. Você pode mudar a escolha aqui.' : 'Sua escolha pode ser alterada a qualquer momento em “Privacidade”.'}</Text>
@@ -100,7 +102,7 @@ export function SitePolicies() {
 const styles = StyleSheet.create({
   floating: { position: 'fixed', left: 14, bottom: 14, zIndex: 1000, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, backgroundColor: '#151515', borderWidth: 1, borderColor: '#444', boxShadow: '0 5px 18px rgba(0,0,0,.24)' } as any,
   floatingText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,.72)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,.72)', alignItems: 'center', justifyContent: 'flex-end', padding: 16 },
   panel: { width: '100%', maxWidth: 620, maxHeight: '88%', backgroundColor: '#111', borderRadius: 22, borderWidth: 1, borderColor: '#353535', overflow: 'hidden', shadowColor: '#000', shadowOpacity: .35, shadowRadius: 28, shadowOffset: { width: 0, height: 16 } },
   header: { paddingHorizontal: 22, paddingTop: 21, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#2b2b2b', flexDirection: 'row', alignItems: 'center', gap: 10 },
   headingRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
