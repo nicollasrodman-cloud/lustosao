@@ -29,6 +29,10 @@ export function StationsPage({ second }: { second: boolean }) {
         <Text accessibilityRole="header" style={{ color: '#fff', fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: compact ? 38 : 60 }}>{name}</Text>
         {!second && <><Text style={{ fontSize: 18, color: '#ddd', lineHeight: 28 }}>BR-230, km 02 · Marabá, PA{'\n'}Ao lado do Mix Lustosão, após o aeroporto.</Text>
           <GlassButton onPress={() => Linking.openURL(POSTO_MAPS_URL)}>Como chegar</GlassButton></>}
+        <View style={{ width: '100%', borderTopWidth: 1, borderTopColor: '#444', paddingTop: 20, gap: 8 }}>
+          <Text accessibilityRole="header" style={{ color: '#FFC107', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: compact ? 24 : 32, fontWeight: '700' }}>Óleos automotivos Ipiranga</Text>
+          <Text style={{ color: '#ddd', fontSize: 17, lineHeight: 26 }}>Vendemos óleos lubrificantes Ipiranga. Consulte a equipe sobre os tipos e as viscosidades disponíveis neste posto.</Text>
+        </View>
         <GlassButton variant="dark" onPress={() => go(second ? '/postos' : '/postos/2000')}>Conheça o {next}</GlassButton>
       </View>
       {!second && <View style={{ paddingHorizontal: margin, paddingVertical: 24, alignItems: 'flex-start', borderTopWidth: 1, borderTopColor: '#444' }}>
