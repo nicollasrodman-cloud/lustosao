@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, ScrollView, Text, View, useWindowDimensions, Linking } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { BackButton } from '../components/BackButton';
 import { GlassButton } from '../components/GlassButton';
 import { POSTO_MAPS_URL } from '../location';
@@ -26,6 +27,9 @@ export function StationsPage({ second }: { second: boolean }) {
           <GlassButton onPress={() => Linking.openURL(POSTO_MAPS_URL)}>Como chegar</GlassButton></>}
         <GlassButton variant="dark" onPress={() => go(second ? '/postos' : '/postos/2000')}>Conheça o {next}</GlassButton>
       </View>
+      {!second && <View style={{ paddingHorizontal: margin, paddingVertical: 24, alignItems: 'flex-start', borderTopWidth: 1, borderTopColor: '#444' }}>
+        <GlassButton variant="dark" accessibilityLabel="Instagram do Posto Lustosão" onPress={() => Linking.openURL('https://www.instagram.com/postolustosaomaraba/')}><Feather name="instagram" size={17} />  @postolustosaomaraba</GlassButton>
+      </View>}
     </View>
   </ScrollView>;
 }

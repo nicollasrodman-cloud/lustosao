@@ -10,6 +10,7 @@ const BLACK = '#0A0A0A';
 const YELLOW = '#FFD200';
 const WHITE = '#FFFFFF';
 const socialProfiles = [
+  { title: 'Posto Lustosão', handle: '@postolustosaomaraba', url: 'https://www.instagram.com/postolustosaomaraba/' },
   { title: 'Veículos', handle: '@lustosao_veiculos', url: 'https://www.instagram.com/lustosao_veiculos/' },
   { title: 'Supermercado', handle: '@supermercado_lustosao', url: 'https://www.instagram.com/supermercado_lustosao/' },
 ];

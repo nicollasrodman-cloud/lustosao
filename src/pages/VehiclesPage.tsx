@@ -55,8 +55,9 @@ export function VehiclesPage() {
   const deliveryLoop = [...DELIVERY_IMAGES, ...DELIVERY_IMAGES, ...DELIVERY_IMAGES];
   const reviewLoop = [...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS];
   const [positions, setPositions] = useState<Record<string, number>>({});
+  const scrollFraction = useSharedValue(0);
+  const progressStyle = useAnimatedStyle(() => ({ width: `${scrollFraction.value * 100}%` as `${number}%` }));
   const [headerSolid, setHeaderSolid] = useState(false);
-  const [lightbox, setLightbox] = useState<number | null>(null);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
   const [formSent, setFormSent] = useState(false);
   const [vehicles, setVehicles] = useState<any[]>([]);
@@ -129,12 +130,17 @@ export function VehiclesPage() {
           <BackButton small onPress={() => goToSite('/')} accessibilityLabel="Voltar à página inicial" />
           <View style={styles.logoFrame}><Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={[styles.headerLogo, compact ? styles.headerLogoCompact : null]} accessibilityLabel="Logo Lustosão Veículos" /></View>
         </View>
+        {!reduceMotion && <Animated.View pointerEvents="none" style={[{ position: 'absolute', bottom: 0, left: 0, height: 3, backgroundColor: YELLOW }, progressStyle]} />}
       </View>
 
       <ScrollView
         ref={scrollRef}
         scrollEventThrottle={16}
-        onScroll={(event) => setHeaderSolid(event.nativeEvent.contentOffset.y > 36)}
+        onScroll={({ nativeEvent }) => {
+          const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+          setHeaderSolid(contentOffset.y > 36);
+          scrollFraction.value = Math.min(1, Math.max(0, contentOffset.y / Math.max(1, contentSize.height - layoutMeasurement.height)));
+        }}
         showsVerticalScrollIndicator={false}
       >
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
@@ -277,21 +283,19 @@ export function VehiclesPage() {
               <Text style={[styles.sectionIntro, styles.darkIntro, { maxWidth: 350, textAlign: compact ? 'center' : 'left' }]}>Clientes no dia da retirada do veículo.</Text>
             </View>
             <View style={{ width: '100%', alignItems: 'center' }}>
-              <View style={{ width: galleryContentWidth, borderRadius: 10, overflow: 'hidden' }}>
+              <View pointerEvents="none" style={{ width: galleryContentWidth, borderRadius: 10, overflow: 'hidden' }}>
                 <AutoCarousel width={galleryContentWidth} itemWidth={galleryFrameWidth + 8} itemCount={DELIVERY_IMAGES.length}
-                  pixelsPerSecond={compact ? 17 : 23} reduceMotion={reduceMotion || lightbox !== null} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
+                  pixelsPerSecond={compact ? 17 : 23} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
                   {deliveryLoop.map((item, index) => (
-                    <AnimatedPressable key={index} pressDepth={0} onPress={() => setLightbox(index % DELIVERY_IMAGES.length)} accessibilityRole="button"
-                      accessibilityLabel={`Ampliar entrega ${index % DELIVERY_IMAGES.length + 1} de ${DELIVERY_IMAGES.length}`}
+                    <View key={index}
                       style={{ width: galleryFrameWidth, height: galleryHeight, marginRight: 8, borderRadius: 8, overflow: 'hidden' }}>
                       <Image source={{ uri: item.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel={item.alt} />
-                    </AnimatedPressable>
+                    </View>
                   ))}
                 </AutoCarousel>
               </View>
 
             </View>
-            <Text style={[styles.photoNotice, compact ? { textAlign: 'center' } : null]}>{compact ? 'Toque na foto para ampliar.' : 'Clique na foto para ampliar.'}</Text>
           </View>
         </View>
 
@@ -459,12 +463,6 @@ export function VehiclesPage() {
         <FontAwesome name="whatsapp" size={25} color={BLACK} />
       </AnimatedPressable>
 
-      <Modal visible={lightbox !== null} transparent animationType="fade" onRequestClose={() => setLightbox(null)}>
-        <AnimatedPressable style={styles.lightbox} onPress={() => setLightbox(null)} accessibilityLabel="Fechar galeria">
-          {lightbox !== null && <LazyImage source={{ uri: DELIVERY_IMAGES[lightbox].uri }} style={[styles.lightboxImage, { height: Math.min(height * 0.78, 760), width: Math.min(width * 0.92, 1100) }]} resizeMode="contain" accessibilityLabel={DELIVERY_IMAGES[lightbox].alt} />}
-          <AnimatedPressable style={styles.lightboxClose} onPress={() => setLightbox(null)} accessibilityLabel="Fechar"><Feather name="x" size={24} color={WHITE} /></AnimatedPressable>
-        </AnimatedPressable>
-      </Modal>
     </View>
   );
 }
