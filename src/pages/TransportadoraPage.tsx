@@ -7,7 +7,6 @@ import { Feather } from '@expo/vector-icons';
 const BLACK = '#0A0A0A';
 const YELLOW = '#FFC107';
 const WHITE = '#FFFFFF';
-const WHATSAPP = 'https://wa.me/5594991320060?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20as%20solu%C3%A7%C3%B5es%20da%20Lustos%C3%A3o%20Empresas.';
 
 function visit(path: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path);
@@ -23,23 +22,21 @@ export function TransportadoraPage() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
         <View style={[styles.header, { paddingHorizontal: compact ? 20 : 44 }]}>
-          <BackButton onPress={() => visit('/')} accessibilityLabel="Voltar à página inicial" />
-          <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={styles.logo} accessibilityLabel="Lustosão Empresas" />
-          <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.contactTop} accessibilityRole="link"><Text style={styles.contactTopText}>Fale com a equipe</Text></AnimatedPressable>
+          <BackButton small={compact} onPress={() => visit('/')} accessibilityLabel="Voltar à página inicial" />
+          <Image source={{ uri: '/images/logo-lustosao-empresas.svg' }} resizeMode="contain" style={[styles.logo, compact && { width: 152 }]} accessibilityLabel="Lustosão Empresas" />
         </View>
-        <View style={[styles.hero, { paddingHorizontal: compact ? 20 : 44, paddingTop: compact ? 58 : 92 }]}>
+        <View style={[styles.hero, { paddingHorizontal: compact ? 20 : 44, paddingVertical: compact ? 36 : 54 }]}>
           <Text style={styles.eyebrow}>LUSTOSÃO EMPRESAS · MARABÁ, PA</Text>
           <Text style={[styles.title, compact && styles.titleCompact]}>Transporte que{ '\n' }move negócios.</Text>
           <Text style={[styles.subtitle, compact && styles.subtitleCompact]}>Soluções logísticas com a confiança de quem está na estrada todos os dias.</Text>
-          <AnimatedPressable onPress={() => Linking.openURL(WHATSAPP)} style={styles.cta} accessibilityRole="link"><Text style={styles.ctaText}>Solicitar atendimento</Text><Feather name="arrow-up-right" size={18} color={BLACK} /></AnimatedPressable>
         </View>
-        <View style={[styles.fleetSection, { paddingHorizontal: compact ? 20 : 44 }]}>
-          <View style={styles.fleetHeading}>
-            <Text style={styles.fleetEyebrow}>LUSTOSÃO EMPRESAS</Text>
-            <Text style={[styles.fleetTitle, compact && styles.fleetTitleCompact]}>Nossa frota em movimento.</Text>
-          </View>
-          <Image source={{ uri: '/images/frota-lustosao.jpg' }} resizeMode="contain" style={[styles.fleetImage, { height: compact ? Math.round((width - 40) / 3.75) : 360 }]} accessibilityLabel="Frota de caminhões da Lustosão Empresas ao entardecer" />
-        </View>
+        <Image
+          source={{ uri: '/images/frota-lustosao.jpg' }}
+          resizeMode="cover"
+          style={[styles.fleetImage, { aspectRatio: compact ? 1.8 : 1800 / 599 }]}
+          accessibilityLabel="Frota de caminhões da Lustosão Empresas ao entardecer"
+        />
+        <Text style={[styles.fleetCaption, { paddingHorizontal: compact ? 20 : 44 }]}>Nossa frota em movimento.</Text>
         <View style={[styles.details, { paddingHorizontal: compact ? 20 : 44 }]}>
           <View style={styles.detailHeading}><Text style={styles.detailEyebrow}>TRANSPORTE DE CARGAS</Text><Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>Estrutura pronta para{ '\n' }seguir com você.</Text></View>
           <View style={[styles.detailGrid, compact && styles.detailGridCompact]}>
@@ -60,25 +57,15 @@ const styles = StyleSheet.create({
   page: { flex: 1, minHeight: '100vh' as any, backgroundColor: BLACK },
   scroll: { flexGrow: 1 },
   header: { minHeight: 82, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 140 },
-  backText: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 14, fontWeight: '600' },
   logo: { width: 190, height: 58 },
-  contactTop: { minWidth: 140, alignItems: 'flex-end' },
-  contactTopText: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 14, fontWeight: '700' },
-  hero: { width: '100%', alignItems: 'center', paddingBottom: 76 },
+  hero: { width: '100%', alignItems: 'center' },
   eyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 12, letterSpacing: 2.5 },
   title: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 66, lineHeight: 70, letterSpacing: -2, textAlign: 'center', marginTop: 18 },
   titleCompact: { fontSize: 42, lineHeight: 47, letterSpacing: -1.2 },
   subtitle: { color: 'rgba(255,255,255,0.72)', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 17, lineHeight: 27, textAlign: 'center', maxWidth: 620, marginTop: 14 },
   subtitleCompact: { fontSize: 15, lineHeight: 24, maxWidth: 420 },
-  cta: { minHeight: 56, minWidth: 230, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: YELLOW, borderRadius: 13, marginTop: 28 },
-  ctaText: { color: BLACK, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 15, fontWeight: '700' },
-  fleetSection: { width: '100%', paddingTop: 38, paddingBottom: 24, backgroundColor: BLACK },
-  fleetHeading: { maxWidth: 1200, width: '100%', alignSelf: 'center', marginBottom: 16 },
-  fleetEyebrow: { color: YELLOW, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 10, letterSpacing: 1.8 },
-  fleetTitle: { color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontWeight: '800', fontSize: 30, marginTop: 8 },
-  fleetTitleCompact: { fontSize: 24, lineHeight: 30 },
-  fleetImage: { width: '100%', maxWidth: 1200, alignSelf: 'center' },
+  fleetImage: { width: '100%', maxWidth: 1800, alignSelf: 'center' },
+  fleetCaption: { width: '100%', maxWidth: 1800, alignSelf: 'center', paddingVertical: 16, color: WHITE, fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 16, fontWeight: '600' },
   details: { width: '100%', paddingTop: 62, paddingBottom: 70, backgroundColor: '#F2F2F2' },
   detailHeading: { maxWidth: 1120, width: '100%', alignSelf: 'center' },
   detailEyebrow: { color: '#7A5B00', fontFamily: 'Satoshi, Arial, sans-serif', fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
