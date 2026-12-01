@@ -285,7 +285,7 @@ export function VehiclesPage() {
             <View style={{ width: '100%', alignItems: 'center' }}>
               <View pointerEvents="none" style={{ width: galleryContentWidth, borderRadius: 10, overflow: 'hidden' }}>
                 <AutoCarousel width={galleryContentWidth} itemWidth={galleryFrameWidth + 8} itemCount={DELIVERY_IMAGES.length}
-                  pixelsPerSecond={compact ? 17 : 23} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
+                  pixelsPerSecond={compact ? 20 : 27} reduceMotion={reduceMotion} testID="delivery-carousel" accessibilityLabel="Fotos das entregas">
                   {deliveryLoop.map((item, index) => (
                     <View key={index}
                       style={{ width: galleryFrameWidth, height: galleryHeight, marginRight: 8, borderRadius: 8, overflow: 'hidden' }}>
