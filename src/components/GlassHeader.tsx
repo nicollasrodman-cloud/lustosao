@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import { GlassView } from 'expo-glass-effect';
-import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { AnimatedPressable } from './AnimatedPressable';
 import { BackButton } from './BackButton';
 import { motion } from '../web/motion';
@@ -42,7 +42,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
   const open = useSharedValue(0);
   useEffect(() => {
     const target = menu === 'none' ? 0 : 1;
-    open.value = reduceMotion ? target : target ? withSpring(1, { damping: 16, stiffness: 240 }) : withTiming(0, { duration: 160 });
+    open.value = reduceMotion ? target : withTiming(target, { duration: target ? 220 : 160, easing: Easing.out(Easing.cubic) });
   }, [menu, open, reduceMotion]);
   useEffect(() => {
     if (Platform.OS !== 'web' || menu === 'none') return;
@@ -53,8 +53,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
 
   const panelStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, open.value),
-    // Grows out of the button that opened it (touch origin), with a little elastic overshoot.
-    transform: [{ translateY: (1 - open.value) * -10 }, { scale: 0.92 + 0.08 * open.value }],
+    transform: [{ translateY: (1 - open.value) * -8 }],
   }));
   const close = () => setMenu('none');
   const height = compact ? 66 : solid ? 70 : 84;
@@ -71,27 +70,27 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
         <View style={[styles.inner, { maxWidth, paddingHorizontal: compact ? 16 : 28 }]}>
           <View style={styles.left}>
             <BackButton small onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
-            <AnimatedPressable onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
+            <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
               <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={{ width: compact ? 118 : 150, height: compact ? 40 : 48 }} />
             </AnimatedPressable>
           </View>
           {!compact && <View style={styles.nav} accessibilityRole={'navigation' as any}>
             {navItems.filter((item) => item.id !== 'inicio').map((item) => (
-              <AnimatedPressable key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
+              <AnimatedPressable pressDepth={0} key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
                 style={styles.navLink} {...motion({ navlink: activeId === item.id ? 'active' : true })}>
                 <Text style={[styles.navText, activeId === item.id && styles.navTextActive]}>{item.label}</Text>
               </AnimatedPressable>
             ))}
-            <AnimatedPressable onPress={() => setMenu((value) => (value === 'group' ? 'none' : 'group'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'group' }} accessibilityLabel="Empresas do grupo" style={[styles.navLink, { flexDirection: 'row', alignItems: 'center', gap: 6 }]} {...motion({ navlink: true })}>
+            <AnimatedPressable pressDepth={0} onPress={() => setMenu((value) => (value === 'group' ? 'none' : 'group'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'group' }} accessibilityLabel="Empresas do grupo" style={[styles.navLink, { flexDirection: 'row', alignItems: 'center', gap: 6 }]} {...motion({ navlink: true })}>
               <Text style={styles.navText}>Grupo</Text>
               <Chevron open={open} active={menu === 'group'} />
             </AnimatedPressable>
           </View>}
           <View style={styles.right}>
-            {!compact && <AnimatedPressable onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar no WhatsApp" style={styles.cta} {...motion({ magnetic: true, ripple: 'dark' })}>
+            {!compact && <AnimatedPressable pressDepth={0} onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar no WhatsApp" style={styles.cta} {...motion({ hover: 'fade' })}>
               <FontAwesome name="whatsapp" size={17} color="#0A0A0A" /><Text style={styles.ctaText}>WhatsApp</Text>
             </AnimatedPressable>}
-            {compact && <AnimatedPressable onPress={() => setMenu((value) => (value === 'mobile' ? 'none' : 'mobile'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'mobile' }} accessibilityLabel={menu === 'mobile' ? 'Fechar menu' : 'Abrir menu'} style={styles.menuButton}>
+            {compact && <AnimatedPressable pressDepth={0} onPress={() => setMenu((value) => (value === 'mobile' ? 'none' : 'mobile'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'mobile' }} accessibilityLabel={menu === 'mobile' ? 'Fechar menu' : 'Abrir menu'} style={styles.menuButton} {...motion({ hover: 'fade' })}>
               <Feather name={menu === 'mobile' ? 'x' : 'menu'} size={22} color={WHITE} />
             </AnimatedPressable>}
           </View>
@@ -121,7 +120,7 @@ function MenuRow({ index, open, label, hint, icon, onPress, divider, active }: {
   });
   return (
     <Animated.View style={[style, divider ? { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.12)', paddingBottom: 6, marginBottom: 6 } : null]}>
-      <AnimatedPressable onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: active }} style={[styles.row, active && { backgroundColor: 'rgba(255,193,7,0.14)' }]} {...motion({ hover: 'tint', ripple: 'light' })}>
+      <AnimatedPressable pressDepth={0} onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: active }} style={[styles.row, active && { backgroundColor: 'rgba(255,193,7,0.14)' }]} {...motion({ hover: 'tint' })}>
         <View style={styles.rowIcon}><Feather name={icon} size={16} color={YELLOW} /></View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.rowLabel, active && { color: YELLOW }]}>{label}</Text>

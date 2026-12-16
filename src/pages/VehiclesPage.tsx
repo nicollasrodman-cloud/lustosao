@@ -62,7 +62,7 @@ export function VehiclesPage() {
   const reviewWidth = Math.max(260, width - 40);
   const reduceMotion = useReducedMotion();
   const wide = width >= 1080;
-  useEffect(() => installMotion(), []);
+  useEffect(() => installMotion({ cursor: false }), []);
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const reviewDeckWidth = compact ? Math.min(reviewWidth, 460) : 560;
   const deliveryLoop = [...DELIVERY_IMAGES, ...DELIVERY_IMAGES, ...DELIVERY_IMAGES];

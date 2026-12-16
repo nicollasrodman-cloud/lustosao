@@ -53,6 +53,9 @@ html.lm-ready [data-reveal][data-tilt].lm-tilting{transition:opacity .7s ${OUT},
 [data-shimmer]::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);animation:lm-shimmer 1.3s ease-in-out infinite}
 @keyframes lm-shimmer{to{transform:translateX(100%)}}
 
+[data-hover="fade"]{transition:opacity .18s ease,filter .18s ease}
+[data-hover="fade"]:hover{filter:brightness(1.08)}
+[data-hover="fade"]:active{opacity:.8}
 [data-hover="tint"]{transition:background-color .2s ease}
 [data-hover="tint"]:hover{background-color:rgba(255,193,7,.12)}
 

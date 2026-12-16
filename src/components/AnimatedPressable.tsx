@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable } from 'react-native';
 import type { PressableProps, PressableStateCallbackType } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 const MotionPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -25,11 +25,11 @@ export function AnimatedPressable({ style, onPressIn, onPressOut, pressDepth = 0
       style={combinedStyle}
       onPressIn={(event) => {
         onPressIn?.(event);
-        if (!reduceMotion) pressed.value = withSpring(1, { damping: 17, stiffness: 280 });
+        if (!reduceMotion) pressed.value = withTiming(1, { duration: 90, easing: Easing.out(Easing.quad) });
       }}
       onPressOut={(event) => {
         onPressOut?.(event);
-        if (!reduceMotion) pressed.value = withSpring(0, { damping: 15, stiffness: 250 });
+        if (!reduceMotion) pressed.value = withTiming(0, { duration: 140, easing: Easing.out(Easing.quad) });
       }}
     />
   );
