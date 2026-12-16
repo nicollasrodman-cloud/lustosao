@@ -29,11 +29,11 @@ const webGlass = (solid: boolean): ViewStyle => (Platform.OS === 'web' ? ({
 } as ViewStyle) : {});
 
 type Props = {
-  compact: boolean; solid: boolean; maxWidth: number; navItems: NavItem[];
+  compact: boolean; solid: boolean; maxWidth: number; navItems: NavItem[]; activeId?: string;
   onNavigate: (id: string) => void; onVisit: (path: string) => void; onWhatsApp: () => void;
 };
 
-export function GlassHeader({ compact, solid, maxWidth, navItems, onNavigate, onVisit, onWhatsApp }: Props) {
+export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNavigate, onVisit, onWhatsApp }: Props) {
   const reduceMotion = useReducedMotion();
   const { width, height: screenHeight } = useWindowDimensions();
   // Desktop dropdown sits under the "Grupo" trigger, just left of the WhatsApp button.
@@ -59,7 +59,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, onNavigate, on
   const close = () => setMenu('none');
   const height = compact ? 66 : solid ? 70 : 84;
   const entries = menu === 'mobile'
-    ? [...navItems.map((item) => ({ key: item.id, label: item.label, hint: '', icon: 'chevron-right' as const, run: () => onNavigate(item.id) })),
+    ? [...navItems.map((item) => ({ key: item.id, label: item.label, hint: '', icon: 'chevron-right' as const, run: () => onNavigate(item.id), active: activeId === item.id })),
        ...GROUP_LINKS.map((link) => ({ key: link.path, label: link.label, hint: link.hint, icon: link.icon, run: () => onVisit(link.path) }))]
     : GROUP_LINKS.map((link) => ({ key: link.path, label: link.label, hint: link.hint, icon: link.icon, run: () => onVisit(link.path) }));
 
@@ -77,8 +77,9 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, onNavigate, on
           </View>
           {!compact && <View style={styles.nav} accessibilityRole={'navigation' as any}>
             {navItems.filter((item) => item.id !== 'inicio').map((item) => (
-              <AnimatedPressable key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" style={styles.navLink} {...motion({ navlink: true })}>
-                <Text style={styles.navText}>{item.label}</Text>
+              <AnimatedPressable key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
+                style={styles.navLink} {...motion({ navlink: activeId === item.id ? 'active' : true })}>
+                <Text style={[styles.navText, activeId === item.id && styles.navTextActive]}>{item.label}</Text>
               </AnimatedPressable>
             ))}
             <AnimatedPressable onPress={() => setMenu((value) => (value === 'group' ? 'none' : 'group'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'group' }} accessibilityLabel="Empresas do grupo" style={[styles.navLink, { flexDirection: 'row', alignItems: 'center', gap: 6 }]} {...motion({ navlink: true })}>
@@ -98,7 +99,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, onNavigate, on
       </GlassView>
       <Animated.View pointerEvents={menu === 'none' ? 'none' : 'auto'} style={[styles.panel, compact ? [styles.panelMobile, { maxHeight: screenHeight - height - 24, overflow: Platform.OS === 'web' ? ('auto' as any) : 'hidden' }] : [styles.panelDesktop, { right: panelRight }], { top: height + 8, transformOrigin: 'top right' } as any, webGlass(true), panelStyle]}>
         {entries.map((entry, index) => (
-          <MenuRow key={entry.key} index={index} open={open} label={entry.label} hint={entry.hint} icon={entry.icon} onPress={() => { close(); entry.run(); }} divider={menu === 'mobile' && index === navItems.length - 1} />
+          <MenuRow key={entry.key} index={index} open={open} label={entry.label} hint={entry.hint} icon={entry.icon} active={'active' in entry && !!entry.active} onPress={() => { close(); entry.run(); }} divider={menu === 'mobile' && index === navItems.length - 1} />
         ))}
       </Animated.View>
     </View>
@@ -110,8 +111,8 @@ function Chevron({ open, active }: { open: SharedValue<number>; active: boolean 
   return <Animated.View style={style}><Feather name="chevron-down" size={16} color={YELLOW} /></Animated.View>;
 }
 
-function MenuRow({ index, open, label, hint, icon, onPress, divider }: {
-  index: number; open: SharedValue<number>; label: string; hint: string; icon: React.ComponentProps<typeof Feather>['name']; onPress: () => void; divider: boolean;
+function MenuRow({ index, open, label, hint, icon, onPress, divider, active }: {
+  active: boolean; index: number; open: SharedValue<number>; label: string; hint: string; icon: React.ComponentProps<typeof Feather>['name']; onPress: () => void; divider: boolean;
 }) {
   // Stagger: each row starts a little after the previous one.
   const style = useAnimatedStyle(() => {
@@ -120,10 +121,10 @@ function MenuRow({ index, open, label, hint, icon, onPress, divider }: {
   });
   return (
     <Animated.View style={[style, divider ? { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.12)', paddingBottom: 6, marginBottom: 6 } : null]}>
-      <AnimatedPressable onPress={onPress} accessibilityRole="link" style={styles.row} {...motion({ hover: 'tint', ripple: 'light' })}>
+      <AnimatedPressable onPress={onPress} accessibilityRole="link" accessibilityState={{ selected: active }} style={[styles.row, active && { backgroundColor: 'rgba(255,193,7,0.14)' }]} {...motion({ hover: 'tint', ripple: 'light' })}>
         <View style={styles.rowIcon}><Feather name={icon} size={16} color={YELLOW} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.rowLabel}>{label}</Text>
+          <Text style={[styles.rowLabel, active && { color: YELLOW }]}>{label}</Text>
           {!!hint && <Text style={styles.rowHint}>{hint}</Text>}
         </View>
       </AnimatedPressable>
@@ -140,6 +141,7 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   navLink: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
   navText: { color: 'rgba(255,255,255,0.88)', fontFamily: font, fontWeight: '600', fontSize: 14 },
+  navTextActive: { color: YELLOW },
   right: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cta: { minHeight: 46, paddingHorizontal: 18, borderRadius: 999, backgroundColor: YELLOW, flexDirection: 'row', alignItems: 'center', gap: 8 },
   ctaText: { color: '#0A0A0A', fontFamily: font, fontWeight: '800', fontSize: 14 },

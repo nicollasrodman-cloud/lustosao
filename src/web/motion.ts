@@ -26,9 +26,8 @@ html.lm-ready [data-reveal="left"]{translate:-40px 0}
 html.lm-ready [data-reveal="right"]{translate:40px 0}
 html.lm-ready [data-reveal].lm-in{opacity:1;translate:0 0;scale:1}
 
-[data-magnetic]{transition:translate .5s ${ELASTIC},scale .35s ${ELASTIC};will-change:translate}
-[data-magnetic].lm-pull{transition:translate .12s linear,scale .35s ${ELASTIC}}
-[data-magnetic]:active{scale:1.05 .92}
+[data-magnetic]{transition:translate .5s ${ELASTIC};will-change:translate}
+[data-magnetic].lm-pull{transition:translate .12s linear}
 
 [data-ripple]{overflow:hidden;isolation:isolate}
 .lm-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:-1;transform:translate(-50%,-50%) scale(0);animation:lm-ripple .6s ${OUT} forwards}
@@ -59,7 +58,7 @@ html.lm-ready [data-reveal][data-tilt].lm-tilting{transition:opacity .7s ${OUT},
 
 [data-navlink]{position:relative}
 [data-navlink]::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;background:#FFC107;transform:scaleX(0);transform-origin:right;transition:transform .35s ${OUT}}
-[data-navlink]:hover::after{transform:scaleX(1);transform-origin:left}
+[data-navlink]:hover::after,[data-navlink="active"]::after{transform:scaleX(1);transform-origin:left}
 
 .lm-cursor-dot,.lm-cursor-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483646;border-radius:50%;will-change:transform}
 .lm-cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#FFC107}

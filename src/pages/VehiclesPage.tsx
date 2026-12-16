@@ -27,6 +27,21 @@ const WHITE = '#FFFFFF';
 const maxWidth = 1160;
 
 const waLink = (message: string) => `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
+// Where the visitor was in the stock list when they opened a vehicle, so "Voltar" brings them back there.
+const RETURN_KEY = 'lustosao-veiculos-retorno';
+const saveReturnPoint = (y: number) => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+  try { window.sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y, at: Date.now() })); } catch {}
+};
+const takeReturnPoint = (): number | null => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(RETURN_KEY);
+    window.sessionStorage.removeItem(RETURN_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
+    return saved && Date.now() - saved.at < 30 * 60 * 1000 && Number.isFinite(saved.y) ? saved.y : null;
+  } catch { return null; }
+};
 const goToSite = (path: string) => { if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path); else Linking.openURL(path); };
 const navItems = [
   { label: 'Início', id: 'inicio' }, { label: 'Estoque', id: 'estoque' }, { label: 'Entregas', id: 'entregas' },
@@ -56,6 +71,8 @@ export function VehiclesPage() {
   const progressStyle = useAnimatedStyle(() => ({ width: `${scrollFraction.value * 100}%` as `${number}%` }));
   const [headerSolid, setHeaderSolid] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [activeSection, setActiveSection] = useState('inicio');
+  const viewportHeight = useRef(height);
   const scrollY = useRef(0);
   const [loadingStock, setLoadingStock] = useState(true);
   const [form, setForm] = useState({ name: '', phone: '', message: '' });
@@ -101,6 +118,21 @@ export function VehiclesPage() {
   }, []);
 
   const openedStockAnchor = useRef(false);
+  const restoredReturn = useRef(false);
+  useEffect(() => {
+    if (loadingStock || restoredReturn.current) return;
+    restoredReturn.current = true;
+    const y = takeReturnPoint();
+    if (y === null) return;
+    openedStockAnchor.current = true;
+    // Wait two frames so the stock grid has its final height before jumping back.
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false })));
+  }, [loadingStock]);
+  const openVehicle = (vehicleId: string) => {
+    saveReturnPoint(scrollY.current);
+    goToSite('/veiculos/' + encodeURIComponent(vehicleId));
+  };
+
   useEffect(() => {
     if (Platform.OS !== 'web' || window.location.hash !== '#estoque' || positions.estoque === undefined || openedStockAnchor.current) return;
     const frame = requestAnimationFrame(() => {
@@ -126,7 +158,7 @@ export function VehiclesPage() {
   return (
     <View style={styles.app}>
       <StatusBar barStyle="light-content" />
-      <GlassHeader compact={compact} solid={headerSolid} maxWidth={maxWidth} navItems={navItems} onNavigate={goTo} onVisit={goToSite}
+      <GlassHeader compact={compact} solid={headerSolid} maxWidth={maxWidth} navItems={navItems} activeId={activeSection} onNavigate={goTo} onVisit={goToSite}
         onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} />
       {!reduceMotion && <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, height: 3, backgroundColor: YELLOW, zIndex: 50 }, progressStyle]} />}
 
@@ -136,6 +168,13 @@ export function VehiclesPage() {
         onScroll={({ nativeEvent }) => {
           const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
           scrollY.current = contentOffset.y;
+          viewportHeight.current = layoutMeasurement.height;
+          // Scrollspy: the section crossing the upper third of the screen is the active one.
+          const probe = contentOffset.y + layoutMeasurement.height * 0.33;
+          let current = 'inicio';
+          navItems.forEach((item) => { const top = positions[item.id]; if (top !== undefined && top <= probe) current = item.id; });
+          if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 4) current = 'contato';
+          setActiveSection(current);
           setHeaderSolid(contentOffset.y > 36);
           setShowTop(contentOffset.y > 700);
           scrollFraction.value = Math.min(1, Math.max(0, contentOffset.y / Math.max(1, contentSize.height - layoutMeasurement.height)));
@@ -146,7 +185,7 @@ export function VehiclesPage() {
           <VehiclesHero compact={compact} wide={wide} maxWidth={maxWidth} images={HERO_IMAGES} vehicles={vehicles} loading={loadingStock} reduceMotion={reduceMotion}
             minHeight={compact ? Math.max(640, Math.min(height, 820)) : Math.max(height, 720)}
             onStock={() => goTo('estoque')} onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}
-            onOpenVehicle={(vehicleId) => goToSite('/veiculos/' + encodeURIComponent(vehicleId))} />
+            onOpenVehicle={openVehicle} />
         </View>
 
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
@@ -248,7 +287,7 @@ export function VehiclesPage() {
                       <Feather name="heart" size={compact ? 15 : 19} color={favorite ? '#C3313A' : '#333'} />
                     </AnimatedPressable>
                   </View>
-                  <AnimatedPressable onPress={() => goToSite('/veiculos/' + encodeURIComponent(id))} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleBody, compact && { padding: 10 }]}>
+                  <AnimatedPressable onPress={() => openVehicle(id)} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleBody, compact && { padding: 10 }]}>
                     <Text style={[styles.publicVehicleBrand, compact && { fontSize: 9, letterSpacing: .7 }]} numberOfLines={1}>{vehicle.brand}</Text><Text style={[styles.publicVehicleModel, compact && { fontSize: 14, lineHeight: 18 }]} numberOfLines={1}>{vehicle.model}</Text><Text style={[styles.publicVehicleMeta, compact && { fontSize: 10, marginTop: 5 }]} numberOfLines={1}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={[styles.publicVehiclePrice, compact && { fontSize: 15, marginTop: 7 }]} numberOfLines={1}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={[styles.publicVehicleDescription, compact && { fontSize: 10, lineHeight: 14, marginTop: 5 }]} numberOfLines={compact ? 2 : undefined}>{vehicle.description}</Text> : null}<View style={{ marginTop: compact ? 8 : 12, backgroundColor: YELLOW, padding: compact ? 8 : 13, borderRadius: 9, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: compact ? 10 : 14 }}>Ver detalhes</Text></View>
                   </AnimatedPressable>
                 </View>;

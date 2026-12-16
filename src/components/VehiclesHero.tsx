@@ -26,18 +26,15 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
   // Slow Ken Burns zoom + crossfade between the two store photos.
   const zoom = useSharedValue(1);
   const fade = useSharedValue(0);
-  const pulse = useSharedValue(0);
   const cue = useSharedValue(0);
   useEffect(() => {
     if (reduceMotion) return;
     zoom.value = withRepeat(withTiming(1.09, { duration: 16000, easing: Easing.inOut(Easing.sin) }), -1, true);
     fade.value = withRepeat(withDelay(2500, withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.ease) })), -1, true);
-    pulse.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.out(Easing.quad) }), -1, false);
     cue.value = withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.cubic) }), withTiming(0, { duration: 0 })), -1, false);
-  }, [cue, fade, pulse, reduceMotion, zoom]);
+  }, [cue, fade, reduceMotion, zoom]);
   const zoomStyle = useAnimatedStyle(() => ({ transform: [{ scale: zoom.value }] }));
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
-  const pulseStyle = useAnimatedStyle(() => ({ opacity: 1 - pulse.value, transform: [{ scale: 1 + pulse.value * 1.6 }] }));
   const cueStyle = useAnimatedStyle(() => ({ opacity: 1 - cue.value, transform: [{ translateY: cue.value * 12 }] }));
 
   const available = vehicles.filter((v) => !isDemo(v));
@@ -58,16 +55,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 
       <View style={[styles.grid, { maxWidth, paddingHorizontal: compact ? 20 : 34, paddingTop: compact ? 108 : 132, paddingBottom: compact ? 76 : 96, flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32 }]}>
         <View style={{ flex: wide ? 1 : undefined, maxWidth: 700, zIndex: 2 }}>
-          <Animated.View entering={enter(120)} style={styles.chip}>
-            <View style={styles.dotWrap}>
-              <Animated.View style={[styles.dotPulse, pulseStyle]} />
-              <View style={styles.dot} />
-            </View>
-            <Text style={styles.chipText}>{loading ? 'Carregando estoque…' : available.length ? `${available.length} ${available.length === 1 ? 'veículo disponível' : 'veículos disponíveis'} agora` : 'Estoque atualizado toda semana'}</Text>
-            <Text style={styles.chipCity}>· Marabá, PA</Text>
-          </Animated.View>
-
-          <Animated.Text entering={enter(220)} accessibilityRole="header" style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02, marginTop: compact ? 18 : 24 }]}>Encontre seu</Animated.Text>
+          <Animated.Text entering={enter(220)} accessibilityRole="header" style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02, marginTop: 0 }]}>Encontre seu</Animated.Text>
           <Animated.View entering={enter(300)}>
             <RotatingWord words={WORDS} style={[styles.title, styles.titleAccent, { fontSize: titleSize, lineHeight: titleSize * 1.08 }]} />
           </Animated.View>
@@ -137,12 +125,6 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 const styles = StyleSheet.create({
   hero: { width: '100%', overflow: 'hidden', backgroundColor: '#0D0D0D', justifyContent: 'center' },
   grid: { width: '100%', alignSelf: 'center', alignItems: 'center', justifyContent: 'space-between' },
-  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
-  dotWrap: { width: 10, height: 10, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3DDC84' },
-  dotPulse: { position: 'absolute', width: 8, height: 8, borderRadius: 4, backgroundColor: '#3DDC84' },
-  chipText: { color: WHITE, fontFamily: font, fontWeight: '700', fontSize: 13 },
-  chipCity: { color: 'rgba(255,255,255,0.6)', fontFamily: font, fontWeight: '500', fontSize: 13 },
   title: { color: WHITE, fontFamily: font, fontWeight: '900', letterSpacing: -1.6 },
   titleAccent: { color: YELLOW },
   lead: { color: 'rgba(255,255,255,0.8)', fontFamily: font, fontWeight: '400', maxWidth: 560, marginTop: 20 },
