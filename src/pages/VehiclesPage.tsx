@@ -17,6 +17,7 @@ import { POSTO_MAPS_URL } from '../location';
 import { useVehicleFavorites } from '../useVehicleFavorites';
 import { GlassHeader } from '../components/GlassHeader';
 import { VehiclesHero } from '../components/VehiclesHero';
+import { FeaturedStrip } from '../components/FeaturedStrip';
 import { ReviewsShowcase } from '../components/ReviewsShowcase';
 import { BackToTop } from '../components/BackToTop';
 import { installMotion, motion, smoothScrollTo } from '../web/motion';
@@ -43,6 +44,12 @@ const takeReturnPoint = (): number | null => {
   } catch { return null; }
 };
 const goToSite = (path: string) => { if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path); else Linking.openURL(path); };
+/** Vehicles chosen as highlights in the admin panel come first, in the chosen order. */
+function featuredFirst<T extends { featured?: boolean; featured_order?: number | null }>(list: T[]) {
+  const featured = list.filter(v => v.featured).sort((a, b) => (a.featured_order ?? 999) - (b.featured_order ?? 999));
+  return [...featured, ...list.filter(v => !v.featured)];
+}
+
 const navItems = [
   { label: 'Início', id: 'inicio' }, { label: 'Estoque', id: 'estoque' }, { label: 'Entregas', id: 'entregas' },
   { label: 'Sobre', id: 'sobre' }, { label: 'Avaliações', id: 'avaliacoes' }, { label: 'Contato', id: 'contato' },
@@ -106,7 +113,7 @@ export function VehiclesPage() {
   useEffect(() => {
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
       .then((response) => response.ok ? response.json() : { vehicles: [] })
-      .then((result) => setVehicles(result.vehicles || []))
+      .then((result) => setVehicles(featuredFirst(result.vehicles || [])))
       .catch(() => setVehicles([]))
       .finally(() => setLoadingStock(false));
   }, []);
@@ -187,6 +194,8 @@ export function VehiclesPage() {
             onStock={() => goTo('estoque')} onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}
             onOpenVehicle={openVehicle} />
         </View>
+
+        <FeaturedStrip items={vehicles.filter(v => v.featured)} compact={compact} maxWidth={maxWidth} onOpen={openVehicle} />
 
         <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
@@ -286,6 +295,7 @@ export function VehiclesPage() {
                     <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: compact ? 7 : 12, right: compact ? 7 : 12, width: compact ? 30 : 42, height: compact ? 30 : 42, borderRadius: compact ? 15 : 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
                       <Feather name="heart" size={compact ? 15 : 19} color={favorite ? '#C3313A' : '#333'} />
                     </AnimatedPressable>
+                    {vehicle.featured && <View style={{ position: 'absolute', top: compact ? 8 : 13, left: compact ? 8 : 13, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: YELLOW, paddingHorizontal: compact ? 7 : 10, paddingVertical: compact ? 3 : 5, borderRadius: 999 }}><Feather name="star" size={compact ? 9 : 11} color={BLACK} /><Text style={{ color: BLACK, fontWeight: '800', fontSize: compact ? 9 : 11 }}>Destaque</Text></View>}
                   </View>
                   <AnimatedPressable onPress={() => openVehicle(id)} accessibilityRole="link" accessibilityLabel={`Ver fotos e detalhes de ${vehicle.brand} ${vehicle.model}`} style={[styles.publicVehicleBody, compact && { padding: 10 }]}>
                     <Text style={[styles.publicVehicleBrand, compact && { fontSize: 9, letterSpacing: .7 }]} numberOfLines={1}>{vehicle.brand}</Text><Text style={[styles.publicVehicleModel, compact && { fontSize: 14, lineHeight: 18 }]} numberOfLines={1}>{vehicle.model}</Text><Text style={[styles.publicVehicleMeta, compact && { fontSize: 10, marginTop: 5 }]} numberOfLines={1}>{vehicle.year} · {vehicle.mileage || 'Consulte a quilometragem'}</Text><Text style={[styles.publicVehiclePrice, compact && { fontSize: 15, marginTop: 7 }]} numberOfLines={1}>{vehicle.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA') ? 'DEMONSTRAÇÃO · NÃO À VENDA' : `R$ ${Number(vehicle.price).toLocaleString('pt-BR')}`}</Text>{vehicle.description ? <Text style={[styles.publicVehicleDescription, compact && { fontSize: 10, lineHeight: 14, marginTop: 5 }]} numberOfLines={compact ? 2 : undefined}>{vehicle.description}</Text> : null}<View style={{ marginTop: compact ? 8 : 12, backgroundColor: YELLOW, padding: compact ? 8 : 13, borderRadius: 9, alignItems: 'center' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: compact ? 10 : 14 }}>Ver detalhes</Text></View>

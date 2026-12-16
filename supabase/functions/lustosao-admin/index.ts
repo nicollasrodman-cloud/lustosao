@@ -113,14 +113,18 @@ async function signToken(username: string) {
   const key = await crypto.subtle.importKey("raw", enc.encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return `${input}.${b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(input))))}`;
 }
-async function verifyToken(token: string) {
+// Returns the signed-in username, or null. The user must still exist and be active,
+// so deactivating someone in lustosao_admin_users ends their sessions right away.
+async function verifyToken(token: string): Promise<string | null> {
   const parts = token.split(".");
-  if (parts.length !== 3) return false;
+  if (parts.length !== 3) return null;
   const key = await crypto.subtle.importKey("raw", enc.encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
   const valid = await crypto.subtle.verify("HMAC", key, fromB64url(parts[2]), enc.encode(parts.slice(0,2).join(".")));
-  if (!valid) return false;
+  if (!valid) return null;
   const payload = JSON.parse(new TextDecoder().decode(fromB64url(parts[1])));
-  return payload.sub === "kawaniadmin" && payload.exp > Math.floor(Date.now() / 1000);
+  if (typeof payload.sub !== "string" || !(payload.exp > Math.floor(Date.now() / 1000))) return null;
+  const { data } = await supabase.from("lustosao_admin_users").select("username,active").eq("username", payload.sub).maybeSingle();
+  return data?.active ? payload.sub : null;
 }
 
 Deno.serve(async (req: Request) => {
@@ -153,7 +157,7 @@ Deno.serve(async (req: Request) => {
       return json({ token: await signToken(username), username }, 200, headers);
     }
     if (action === "public_vehicles") {
-      const { data, error } = await supabase.from("lustosao_vehicles").select("id,brand,model,year,mileage,price,vehicle_type,description,image_url,image_urls,image_slots").eq("active", true).order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("lustosao_vehicles").select("id,brand,model,year,mileage,price,vehicle_type,description,image_url,image_urls,image_slots,featured,featured_order").eq("active", true).order("created_at", { ascending: false });
       if (error) throw error;
       return json({ vehicles: data ?? [] }, 200, headers);
     }
@@ -263,6 +267,8 @@ Deno.serve(async (req: Request) => {
         image_slots: Object.fromEntries(["frente", "traseira", "lateral", "externa", "interna"].map((key) => [key, typeof v.image_slots?.[key] === "string" && /^https:\/\//.test(v.image_slots[key]) ? v.image_slots[key] : ""])),
         webmotors_data: { ...currentWebmotorsData, ...submittedWebmotorsData, ...(currentWebmotorsData.ad_id && !submittedWebmotorsData.ad_id ? { ad_id: currentWebmotorsData.ad_id } : {}) },
         active: v.active !== false,
+        featured: v.featured === true,
+        ...(v.featured === true ? {} : { featured_order: null }),
         updated_at: new Date().toISOString(),
       };
       if (!row.brand || !row.model || !row.year || !Number.isFinite(row.price) || row.price <= 0 ) return json({ error: "Preencha marca, modelo, ano e preço." }, 400, headers);
@@ -270,6 +276,21 @@ Deno.serve(async (req: Request) => {
       const result = v.id ? await query.update(row).eq("id", v.id).select().single() : await query.insert(row).select().single();
       if (result.error) throw result.error;
       return json({ vehicle: result.data }, 200, headers);
+    }
+    if (action === "set_featured") {
+      // Replaces the whole highlight list: the ids given, in order, are featured; all others are not.
+      const ids = Array.isArray(body.ids) ? body.ids.map((id: unknown) => String(id)).filter(Boolean).slice(0, 12) : null;
+      if (!ids) return json({ error: "Lista de destaques inválida." }, 400, headers);
+      const now = new Date().toISOString();
+      const { error: clearError } = await supabase.from("lustosao_vehicles").update({ featured: false, featured_order: null, updated_at: now }).eq("featured", true);
+      if (clearError) throw clearError;
+      for (const [index, id] of ids.entries()) {
+        const { error } = await supabase.from("lustosao_vehicles").update({ featured: true, featured_order: index, updated_at: now }).eq("id", id);
+        if (error) throw error;
+      }
+      const { data, error } = await supabase.from("lustosao_vehicles").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ vehicles: data ?? [] }, 200, headers);
     }
     if (action === "delete_vehicle") {
       const id = String(body.id ?? "").trim();

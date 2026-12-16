@@ -12,7 +12,7 @@ const WHITE = '#FFFFFF';
 const font = 'Satoshi, Arial, sans-serif';
 const WORDS = ['carro', 'SUV', 'Toyota', 'Jeep', 'Fiat', 'seminovo'];
 
-export type HeroVehicle = { id: string; brand: string; model: string; year: string; mileage?: string; price: number; image_url?: string; description?: string };
+export type HeroVehicle = { featured?: boolean; id: string; brand: string; model: string; year: string; mileage?: string; price: number; image_url?: string; description?: string };
 type Props = {
   compact: boolean; wide: boolean; minHeight: number; maxWidth: number; images: string[];
   vehicles: HeroVehicle[]; loading: boolean; reduceMotion: boolean;
@@ -38,7 +38,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
   const cueStyle = useAnimatedStyle(() => ({ opacity: 1 - cue.value, transform: [{ translateY: cue.value * 12 }] }));
 
   const available = vehicles.filter((v) => !isDemo(v));
-  const featured = available.find((v) => v.image_url) ?? available[0];
+  // The panel's highlight nº 1 (list arrives sorted with highlights first), else the first car with a photo.
+  const featured = available.find((v) => v.featured) ?? available.find((v) => v.image_url) ?? available[0];
   const enter = (delay: number) => (reduceMotion ? undefined : FadeInDown.delay(delay).duration(600).easing(Easing.out(Easing.cubic)));
   const titleSize = compact ? 44 : wide ? 82 : 66;
 
