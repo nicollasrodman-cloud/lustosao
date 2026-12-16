@@ -39,7 +39,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 
   const available = vehicles.filter((v) => !isDemo(v));
   const featured = available.find((v) => v.image_url) ?? available[0];
-  const enter = (delay: number) => (reduceMotion ? undefined : FadeInDown.delay(delay).springify().damping(14));
+  const enter = (delay: number) => (reduceMotion ? undefined : FadeInDown.delay(delay).duration(600).easing(Easing.out(Easing.cubic)));
   const titleSize = compact ? 44 : wide ? 82 : 66;
 
   return (
@@ -87,7 +87,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
           </Animated.View>
         </View>
 
-        {wide && <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).springify().damping(13)} style={{ width: 380, alignSelf: 'center', zIndex: 2 }}>
+        {wide && <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(600).easing(Easing.out(Easing.cubic))} style={{ width: 380, alignSelf: 'center', zIndex: 2 }}>
           <View style={[styles.featured, web({ backdropFilter: 'blur(18px) saturate(160%)', WebkitBackdropFilter: 'blur(18px) saturate(160%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -30px rgba(0,0,0,.8)' })]} {...motion({ tilt: true })}>
             <Text style={styles.featuredKicker}>{featured ? 'EM DESTAQUE NO ESTOQUE' : 'MARCAS COM QUE TRABALHAMOS'}</Text>
             {loading ? <View style={{ gap: 12, marginTop: 14 }}>

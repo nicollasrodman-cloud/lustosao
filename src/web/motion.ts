@@ -20,7 +20,7 @@ const ELASTIC = 'cubic-bezier(.34,1.56,.64,1)';
 const OUT = 'cubic-bezier(.22,1,.36,1)';
 
 const CSS = `
-html.lm-ready [data-reveal]{opacity:0;translate:0 32px;transition:opacity .7s ${OUT} var(--lm-d,0ms),translate .9s ${ELASTIC} var(--lm-d,0ms),scale .9s ${ELASTIC} var(--lm-d,0ms)}
+html.lm-ready [data-reveal]{opacity:0;translate:0 32px;transition:opacity .7s ${OUT} var(--lm-d,0ms),translate .8s ${OUT} var(--lm-d,0ms),scale .8s ${OUT} var(--lm-d,0ms)}
 html.lm-ready [data-reveal="scale"]{translate:0 0;scale:.92}
 html.lm-ready [data-reveal="left"]{translate:-40px 0}
 html.lm-ready [data-reveal="right"]{translate:40px 0}
@@ -40,8 +40,8 @@ html.lm-ready [data-reveal].lm-in{opacity:1;translate:0 0;scale:1}
 [data-tilt]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--lm-gx,50%) var(--lm-gy,50%),rgba(255,255,255,.35),transparent 55%);mix-blend-mode:soft-light}
 [data-tilt].lm-tilting::after{opacity:1}
 
-html.lm-ready [data-reveal][data-tilt]{transition:opacity .7s ${OUT} var(--lm-d,0ms),translate .9s ${ELASTIC} var(--lm-d,0ms),scale .9s ${ELASTIC} var(--lm-d,0ms),transform .6s ${ELASTIC},box-shadow .4s ${OUT}}
-html.lm-ready [data-reveal][data-tilt].lm-tilting{transition:opacity .7s ${OUT},translate .9s ${ELASTIC},scale .9s ${ELASTIC},transform .1s linear,box-shadow .4s ${OUT}}
+html.lm-ready [data-reveal][data-tilt]{transition:opacity .7s ${OUT} var(--lm-d,0ms),translate .8s ${OUT} var(--lm-d,0ms),scale .8s ${OUT} var(--lm-d,0ms),transform .6s ${ELASTIC},box-shadow .4s ${OUT}}
+html.lm-ready [data-reveal][data-tilt].lm-tilting{transition:opacity .7s ${OUT},translate .8s ${OUT},scale .8s ${OUT},transform .1s linear,box-shadow .4s ${OUT}}
 
 [data-spotlight]{position:relative}
 [data-spotlight]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:var(--lm-so,0);transition:opacity .5s;background:radial-gradient(520px circle at var(--lm-sx,50%) var(--lm-sy,50%),rgba(255,193,7,.16),transparent 60%)}
