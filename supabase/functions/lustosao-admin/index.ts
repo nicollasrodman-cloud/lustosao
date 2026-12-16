@@ -49,13 +49,52 @@ async function wmAuthenticate(cnpj: string, email: string, password: string) {
 }
 
 function cors(origin: string | null) {
-  const allowed = origin === siteOrigin || origin === "http://localhost:8081" || (!!origin && /^https:\/\/l(u|ust).*\.vercel\.app$/.test(origin));
+  // Only the official site, local dev and this project's own Vercel previews.
+  const allowed = origin === siteOrigin || origin === "http://localhost:8081" || (!!origin && /^https:\/\/lustosao-[a-z0-9]+-rodmann-projects\.vercel\.app$/.test(origin));
   return {
     "access-control-allow-origin": allowed ? origin! : siteOrigin,
     "access-control-allow-headers": "authorization, apikey, content-type",
     "access-control-allow-methods": "POST, OPTIONS",
     "vary": "Origin",
   };
+}
+
+// Brute-force protection: after MAX_FAILURES wrong passwords for the same user or IP
+// inside WINDOW_MS, logins from that key are refused for LOCK_MS.
+const MAX_FAILURES = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const LOCK_MS = 15 * 60 * 1000;
+type Attempt = { key: string; failures: number; window_start: string; locked_until: string | null };
+function clientIp(req: Request) {
+  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("cf-connecting-ip") || "unknown";
+}
+async function readAttempts(keys: string[]): Promise<Attempt[] | null> {
+  const { data, error } = await supabase.from("lustosao_login_attempts").select("key,failures,window_start,locked_until").in("key", keys);
+  if (error) { console.error("login attempts unavailable", error.message); return null; }
+  return (data ?? []) as Attempt[];
+}
+function lockedUntil(attempts: Attempt[]) {
+  const now = Date.now();
+  return attempts.map(a => a.locked_until ? Date.parse(a.locked_until) : 0).filter(t => t > now).sort((a, b) => b - a)[0] ?? 0;
+}
+async function recordFailure(keys: string[], existing: Attempt[]) {
+  const now = Date.now();
+  const rows = keys.map((key) => {
+    const old = existing.find(a => a.key === key);
+    const fresh = !old || now - Date.parse(old.window_start) > WINDOW_MS;
+    const failures = fresh ? 1 : old!.failures + 1;
+    return {
+      key, failures,
+      window_start: fresh ? new Date(now).toISOString() : old!.window_start,
+      locked_until: failures >= MAX_FAILURES ? new Date(now + LOCK_MS).toISOString() : (old?.locked_until ?? null),
+    };
+  });
+  const { error } = await supabase.from("lustosao_login_attempts").upsert(rows, { onConflict: "key" });
+  if (error) console.error("could not record login failure", error.message);
+}
+async function clearAttempts(keys: string[]) {
+  const { error } = await supabase.from("lustosao_login_attempts").delete().in("key", keys);
+  if (error) console.error("could not clear login attempts", error.message);
 }
 
 async function derive(password: string, salt: Uint8Array, iterations: number) {
@@ -92,13 +131,25 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = body.action;
     if (action === "login") {
-      const username = String(body.username ?? "").trim();
-      const password = String(body.password ?? "");
+      const username = String(body.username ?? "").trim().slice(0, 80);
+      const password = String(body.password ?? "").slice(0, 200);
+      const keys = [`user:${username.toLowerCase()}`, `ip:${clientIp(req)}`];
+      const attempts = await readAttempts(keys);
+      const lockEnd = attempts ? lockedUntil(attempts) : 0;
+      if (lockEnd) {
+        const minutes = Math.max(1, Math.ceil((lockEnd - Date.now()) / 60000));
+        return json({ error: `Muitas tentativas. Tente novamente em ${minutes} min.` }, 429, { ...headers, "retry-after": String(minutes * 60) });
+      }
+      const fail = async () => {
+        if (attempts) await recordFailure(keys, attempts);
+        return json({ error: "Usuário ou senha inválidos." }, 401, headers);
+      };
       const { data, error } = await supabase.from("lustosao_admin_users").select("username,password_hash,active").eq("username", username).maybeSingle();
-      if (error || !data?.active) return json({ error: "Usuário ou senha inválidos." }, 401, headers);
+      if (error || !data?.active) return await fail();
       const [salt, expected, iter] = data.password_hash.split(":");
       const actual = await derive(password, fromB64url(salt), Number(iter));
-      if (!same(actual, fromB64url(expected))) return json({ error: "Usuário ou senha inválidos." }, 401, headers);
+      if (!same(actual, fromB64url(expected))) return await fail();
+      if (attempts?.length) await clearAttempts(keys);
       return json({ token: await signToken(username), username }, 200, headers);
     }
     if (action === "public_vehicles") {
