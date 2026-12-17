@@ -270,6 +270,31 @@ export const ADMIN_CSS = `
 .lx-meter-track{width:120px;height:6px;border-radius:999px;background:var(--card-2);overflow:hidden;flex-shrink:0}
 .lx-meter-fill{height:100%;border-radius:999px;background:var(--accent);transform-origin:left center}
 .lx-meter span{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+/* Liquid glass on every button (same look as expo-glass-effect on the site header). */
+.lx{--g-bg:rgba(255,255,255,.06);--g-bg-h:rgba(255,255,255,.11);--g-edge:rgba(255,255,255,.16);--g-hi:rgba(255,255,255,.22);--g-lo:rgba(0,0,0,.28);--g-drop:0 8px 20px -10px rgba(0,0,0,.6)}
+.lx[data-theme=light]{--g-bg:rgba(255,255,255,.55);--g-bg-h:rgba(255,255,255,.8);--g-edge:rgba(255,255,255,.9);--g-hi:rgba(255,255,255,.95);--g-lo:rgba(0,0,0,.08);--g-drop:0 8px 20px -12px rgba(0,0,0,.25)}
+.lx-btn,.lx-chip,.lx-seg,.lx-search[data-open=true],.lx-search>button,.lx-daystrip button{-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%)}
+.lx-btn:not(.lx-btn-bar):not(.lx-hold),.lx-chip{background:var(--g-bg);border-color:var(--g-edge);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 -1px 0 var(--g-lo),var(--g-drop);transition:background .2s,box-shadow .2s,border-color .2s,transform .2s}
+.lx-btn:not(.lx-btn-bar):not(.lx-hold):hover:not(:disabled),.lx-chip:hover{background:var(--g-bg-h);border-color:var(--g-edge);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 -1px 0 var(--g-lo),0 10px 24px -10px rgba(0,0,0,.55)}
+.lx-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 52%);opacity:.9}
+.lx[data-theme=light] .lx-btn::before{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 55%)}
+.lx-btn-primary:not(.lx-btn-bar){background:rgba(255,193,7,.94)!important;border-color:rgba(255,226,140,.7)!important;color:var(--accent-ink)}
+.lx-btn-primary:not(.lx-btn-bar):hover:not(:disabled){background:rgba(255,208,64,.98)!important}
+.lx-btn-danger:not(.lx-btn-bar){background:rgba(240,82,82,.8)!important;border-color:rgba(255,160,160,.55)!important;color:#fff}
+.lx-btn-danger:not(.lx-btn-bar):hover:not(:disabled){background:rgba(240,82,82,.92)!important}
+.lx-btn-ghost:not(.lx-btn-bar){background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.lx[data-theme=light] .lx-btn-ghost:not(.lx-btn-bar){background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 4px 12px -8px rgba(0,0,0,.2)}
+.lx-hold{box-shadow:inset 0 1px 0 var(--g-hi),var(--g-drop)}
+.lx-chip[aria-pressed=true]{background:rgba(255,193,7,.22);border-color:rgba(255,193,7,.55);color:var(--text)}
+.lx-daystrip button:not([aria-pressed=true]){background:var(--g-bg);border-color:var(--g-edge);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 -1px 0 var(--g-lo)}
+.lx-daystrip button[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lx-seg{background:var(--g-bg);border-color:var(--g-edge);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 -1px 0 var(--g-lo)}
+.lx-seg-bg{background:var(--g-bg-h);border-color:var(--g-edge);box-shadow:inset 0 1px 0 var(--g-hi),0 4px 12px -6px rgba(0,0,0,.5)}
+.lx-search>button{background:var(--g-bg);box-shadow:inset 0 1px 0 var(--g-hi),inset 0 0 0 1px var(--g-edge)}
+.lx-search[data-open=true]>button{background:none;box-shadow:none}
+.lx-search[data-open=true]{background:var(--g-bg-h)}
+.lx-photo-bar .lx-btn:not(.lx-btn-bar){background:rgba(20,20,20,.45)!important;border-color:rgba(255,255,255,.22)!important;color:#fff}
+.lx-photo-bar .lx-btn::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%)!important}
 @keyframes lxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .lx-list>*,.lx-table tbody>tr,.lx-stagger>*{animation:lxIn .42s cubic-bezier(.2,.8,.2,1) backwards}
 .lx-list>:nth-child(2),.lx-table tbody>tr:nth-child(2),.lx-stagger>:nth-child(2){animation-delay:40ms}

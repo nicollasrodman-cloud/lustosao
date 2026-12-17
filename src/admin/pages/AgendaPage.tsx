@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CalendarDays, CalendarPlus, Car, Check, ChevronLeft, ChevronRight, Clock, Phone, Trash2, User, XCircle } from 'lucide-react';
 import { useStore } from '../AdminApp';
@@ -66,10 +66,12 @@ export default function AgendaPage() {
   }, [call, from, to, toast]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(t); }, []);
-  useEffect(() => { // Scrolls the grid to the start of the working day.
+  const placed = useRef(false);
+  useEffect(() => { // Opens the page at the start of the working day, once; changing week keeps the screen still.
+    if (placed.current) return;
     const el = document.querySelector('.lx-scroll'); const grid = document.getElementById('lx-cal-grid');
-    if (el && grid) el.scrollTo({ top: grid.offsetTop + (8 - START_H) * ROW - 24 });
-  }, [from]);
+    if (el && grid && grid.offsetParent) { placed.current = true; el.scrollTo({ top: grid.offsetTop + (8 - START_H) * ROW - 24, behavior: 'instant' as ScrollBehavior }); }
+  }, [events]);
 
   const shiftWeek = (n: number) => setAnchor((a) => { const d = new Date(a); d.setDate(d.getDate() + n * 7); return d; });
   const today = () => { setAnchor(new Date()); setDay((new Date().getDay() + 6) % 7); };
