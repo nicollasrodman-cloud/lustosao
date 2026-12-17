@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import { GlassView } from 'expo-glass-effect';
-import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { AnimatedPressable } from './AnimatedPressable';
 import { BackButton } from './BackButton';
 import { motion } from '../web/motion';
@@ -22,9 +22,9 @@ const GROUP_LINKS = [
 // Desktop "liquid glass": expo-glass-effect renders native glass on iOS; on the web it is a plain
 // view, so the same look is rebuilt with backdrop blur, saturation and a light inner edge.
 const webGlass = (solid: boolean): ViewStyle => (Platform.OS === 'web' ? ({
-  backdropFilter: `blur(${solid ? 22 : 14}px) saturate(${solid ? 180 : 150}%)`,
-  WebkitBackdropFilter: `blur(${solid ? 22 : 14}px) saturate(${solid ? 180 : 150}%)`,
-  boxShadow: solid ? 'inset 0 1px 0 rgba(255,255,255,.14), 0 12px 32px -12px rgba(0,0,0,.6)' : 'inset 0 1px 0 rgba(255,255,255,.10)',
+  backdropFilter: `blur(${solid ? 24 : 18}px) saturate(${solid ? 180 : 160}%)`,
+  WebkitBackdropFilter: `blur(${solid ? 24 : 18}px) saturate(${solid ? 180 : 160}%)`,
+  boxShadow: solid ? 'inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), 0 18px 40px -16px rgba(0,0,0,.7)' : 'inset 0 1px 0 rgba(255,255,255,.14), 0 10px 30px -14px rgba(0,0,0,.5)',
   transition: 'background-color .35s ease, box-shadow .35s ease, height .35s cubic-bezier(.22,1,.36,1)',
 } as ViewStyle) : {});
 
@@ -56,18 +56,32 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
     transform: [{ translateY: (1 - open.value) * -8 }],
   }));
   const close = () => setMenu('none');
-  const height = compact ? 66 : solid ? 70 : 84;
+  const height = compact ? 58 : 64;
+  const gapTop = compact ? 8 : 14;
+  // Sliding glass pill under the active section link.
+  const [links, setLinks] = useState<Record<string, { x: number; w: number }>>({});
+  const pillX = useSharedValue(0); const pillW = useSharedValue(0); const pillO = useSharedValue(0);
+  useEffect(() => {
+    const l = activeId ? links[activeId] : undefined;
+    if (!l) { pillO.value = withTiming(0, { duration: 180 }); return; }
+    const first = pillW.value === 0;
+    const spring = { damping: 18, stiffness: 190, mass: 0.7 };
+    pillX.value = first || reduceMotion ? l.x : withSpring(l.x, spring);
+    pillW.value = first || reduceMotion ? l.w : withSpring(l.w, spring);
+    pillO.value = withTiming(1, { duration: 200 });
+  }, [activeId, links, reduceMotion]);
+  const pillStyle = useAnimatedStyle(() => ({ opacity: pillO.value, width: pillW.value, transform: [{ translateX: pillX.value }] }));
   const entries = menu === 'mobile'
     // Phone menu: only this site's own sections, no links to the other group companies.
     ? navItems.map((item) => ({ key: item.id, label: item.label, hint: '', icon: 'chevron-right' as const, run: () => onNavigate(item.id), active: activeId === item.id }))
     : GROUP_LINKS.map((link) => ({ key: link.path, label: link.label, hint: link.hint, icon: link.icon, run: () => onVisit(link.path) }));
 
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
+    <View style={[styles.wrap, { paddingTop: gapTop, paddingHorizontal: compact ? 10 : 20 }]} pointerEvents="box-none">
       {menu !== 'none' && <Pressable accessibilityLabel="Fechar menu" onPress={close} style={[StyleSheet.absoluteFill, { height: 4000 }]} />}
       <GlassView glassEffectStyle="regular" colorScheme="dark" tintColor="rgba(10,10,10,0.4)"
-        style={[styles.bar, { height, backgroundColor: solid ? 'rgba(12,12,12,0.86)' : 'rgba(12,12,12,0.86)', borderBottomColor: solid ? 'rgba(255,255,255,0.12)' : 'transparent' }, webGlass(solid)]}>
-        <View style={[styles.inner, { maxWidth, paddingHorizontal: compact ? 16 : 28 }]}>
+        style={[styles.bar, { height, maxWidth: maxWidth - (compact ? 0 : 40), borderRadius: compact ? 20 : 999, backgroundColor: solid ? 'rgba(14,14,14,0.74)' : 'rgba(14,14,14,0.6)' }, webGlass(solid)]}>
+        <View style={[styles.inner, { paddingLeft: compact ? 12 : 22, paddingRight: compact ? 6 : 8 }]}>
           <View style={styles.left}>
             <BackButton small plain onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
             {!compact && <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
@@ -81,9 +95,10 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
             </AnimatedPressable>
           </View>}
           {!compact && <View style={styles.nav} accessibilityRole={'navigation' as any}>
-            {navItems.filter((item) => item.id !== 'inicio').map((item) => (
-              <AnimatedPressable pressDepth={0} key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
-                style={styles.navLink} {...motion({ navlink: activeId === item.id ? 'active' : true })}>
+            <Animated.View pointerEvents="none" style={[styles.pill, pillStyle]} />
+            {navItems.map((item) => (
+              <AnimatedPressable pressDepth={0} key={item.id} onLayout={(e) => { const { x, width: w } = e.nativeEvent.layout; setLinks((old) => (old[item.id]?.x === x && old[item.id]?.w === w ? old : { ...old, [item.id]: { x, w } })); }} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
+                style={styles.navLink} {...motion({ hover: 'fade' })}>
                 <Text style={[styles.navText, activeId === item.id && styles.navTextActive]}>{item.label}</Text>
               </AnimatedPressable>
             ))}
@@ -93,8 +108,8 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
             </AnimatedPressable>
           </View>}
           <View style={styles.right}>
-            {!compact && <AnimatedPressable pressDepth={0} onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar no WhatsApp" style={styles.cta} {...motion({ hover: 'fade' })}>
-              <FontAwesome name="whatsapp" size={17} color="#0A0A0A" /><Text style={styles.ctaText}>WhatsApp</Text>
+            {!compact && <AnimatedPressable pressDepth={0} onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar com um vendedor no WhatsApp" style={styles.cta} {...motion({ hover: 'fade' })}>
+              <FontAwesome name="whatsapp" size={17} color="#0A0A0A" /><Text style={styles.ctaText}>Falar com vendedor</Text>
             </AnimatedPressable>}
             {compact && <AnimatedPressable pressDepth={0} onPress={() => setMenu((value) => (value === 'mobile' ? 'none' : 'mobile'))} accessibilityRole="button" accessibilityState={{ expanded: menu === 'mobile' }} accessibilityLabel={menu === 'mobile' ? 'Fechar menu' : 'Abrir menu'} style={styles.menuButton} {...motion({ hover: 'fade' })}>
               <Feather name={menu === 'mobile' ? 'x' : 'menu'} size={22} color={WHITE} />
@@ -102,7 +117,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
           </View>
         </View>
       </GlassView>
-      <Animated.View pointerEvents={menu === 'none' ? 'none' : 'auto'} style={[styles.panel, compact ? [styles.panelMobile, { maxHeight: screenHeight - height - 24, overflow: Platform.OS === 'web' ? ('auto' as any) : 'hidden' }] : [styles.panelDesktop, { right: panelRight }], { top: height + 8, transformOrigin: 'top right' } as any, webGlass(true), panelStyle]}>
+      <Animated.View pointerEvents={menu === 'none' ? 'none' : 'auto'} style={[styles.panel, compact ? [styles.panelMobile, { maxHeight: screenHeight - height - 24, overflow: Platform.OS === 'web' ? ('auto' as any) : 'hidden' }] : [styles.panelDesktop, { right: panelRight }], { top: height + gapTop + 8, transformOrigin: 'top right' } as any, webGlass(true), panelStyle]}>
         {entries.map((entry, index) => (
           <MenuRow key={entry.key} index={index} open={open} label={entry.label} hint={entry.hint} icon={entry.icon} active={'active' in entry && !!entry.active} onPress={() => { close(); entry.run(); }} divider={false} />
         ))}
@@ -140,17 +155,18 @@ function MenuRow({ index, open, label, hint, icon, onPress, divider, active }: {
 const font = 'Satoshi, Arial, sans-serif';
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 40 },
-  bar: { width: '100%', borderBottomWidth: 1, justifyContent: 'center' },
+  bar: { width: '100%', alignSelf: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', justifyContent: 'center', overflow: 'hidden' },
   inner: { width: '100%', height: '100%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   left: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  nav: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  navLink: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: 2, position: 'relative' },
+  pill: { position: 'absolute', left: 0, top: 6, bottom: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', ...(Platform.OS === 'web' ? { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.22), 0 4px 14px -6px rgba(0,0,0,.6)', backdropFilter: 'blur(8px)' } : {}) } as any,
+  navLink: { minHeight: 44, paddingHorizontal: 15, justifyContent: 'center' },
   navText: { color: 'rgba(255,255,255,0.88)', fontFamily: font, fontWeight: '600', fontSize: 14 },
-  navTextActive: { color: YELLOW },
+  navTextActive: { color: WHITE },
   right: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cta: { minHeight: 46, paddingHorizontal: 18, borderRadius: 999, backgroundColor: YELLOW, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cta: { minHeight: 46, ...(Platform.OS === 'web' ? { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5), 0 8px 22px -8px rgba(255,193,7,.6)' } : {}), paddingHorizontal: 18, borderRadius: 999, backgroundColor: YELLOW, flexDirection: 'row', alignItems: 'center', gap: 8 },
   ctaText: { color: '#0A0A0A', fontFamily: font, fontWeight: '800', fontSize: 14 },
-  menuButton: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
+  menuButton: { width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   panel: { position: 'absolute', padding: 8, borderRadius: 18, backgroundColor: 'rgba(16,16,16,0.97)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   panelDesktop: { width: 300 },
   panelMobile: { left: 12, right: 12 },

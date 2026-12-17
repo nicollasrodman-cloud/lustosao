@@ -90,6 +90,7 @@ export function VehiclesPage() {
   const [headerSolid, setHeaderSolid] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [activeSection, setActiveSection] = useState('inicio');
+  const navLock = useRef(0);
   const viewportHeight = useRef(height);
   const scrollY = useRef(0);
   const [loadingStock, setLoadingStock] = useState(true);
@@ -179,7 +180,9 @@ export function VehiclesPage() {
 
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
-    const y = id === 'inicio' ? 0 : Math.max(0, (positions[id] ?? 0) - (compact ? 66 : 70));
+    setActiveSection(id);
+    navLock.current = Date.now() + 1100;
+    const y = id === 'inicio' ? 0 : Math.max(0, (positions[id] ?? 0) - (compact ? 74 : 86));
     smoothScrollTo(scrollRef.current, scrollY.current, y, reduceMotion);
   };
 
@@ -205,11 +208,12 @@ export function VehiclesPage() {
           scrollY.current = contentOffset.y;
           viewportHeight.current = layoutMeasurement.height;
           // Scrollspy: the section crossing the upper third of the screen is the active one.
-          const probe = contentOffset.y + layoutMeasurement.height * 0.33;
+          // Section that sits right under the floating header is the active one.
+          const probe = contentOffset.y + (compact ? 66 : 78) + 40;
           let current = 'inicio';
           navItems.forEach((item) => { const top = positions[item.id]; if (top !== undefined && top <= probe) current = item.id; });
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 4) current = 'contato';
-          setActiveSection(current);
+          if (Date.now() > navLock.current) setActiveSection(current);
           setHeaderSolid(contentOffset.y > 36);
           setShowTop(contentOffset.y > 700);
           scrollFraction.value = Math.min(1, Math.max(0, contentOffset.y / Math.max(1, contentSize.height - layoutMeasurement.height)));
