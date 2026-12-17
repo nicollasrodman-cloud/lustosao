@@ -295,6 +295,11 @@ export const ADMIN_CSS = `
 .lx-search[data-open=true]{background:var(--g-bg-h)}
 .lx-photo-bar .lx-btn:not(.lx-btn-bar){background:rgba(20,20,20,.45)!important;border-color:rgba(255,255,255,.22)!important;color:#fff}
 .lx-photo-bar .lx-btn::before{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%)!important}
+.lx-burger-lines{display:grid;gap:4px;width:18px}
+.lx-burger-lines i{display:block;height:2px;border-radius:2px;background:currentColor;transition:width .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1);transform-origin:left center}
+.lx-burger-lines i:nth-child(2){width:70%}
+.lx-burger[data-collapsed=true] .lx-burger-lines i:nth-child(2){width:100%}
+.lx-burger:hover .lx-burger-lines i:nth-child(2){width:100%}
 @keyframes lxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .lx-list>*,.lx-table tbody>tr,.lx-stagger>*{animation:lxIn .42s cubic-bezier(.2,.8,.2,1) backwards}
 .lx-list>:nth-child(2),.lx-table tbody>tr:nth-child(2),.lx-stagger>:nth-child(2){animation-delay:40ms}

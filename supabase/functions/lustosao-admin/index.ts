@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = body.action;
     if (action === "login") {
-      const username = String(body.username ?? "").trim().slice(0, 80);
+      const username = String(body.username ?? "").trim().toLowerCase().slice(0, 80);
       const password = String(body.password ?? "").slice(0, 200);
       const keys = [`user:${username.toLowerCase()}`, `ip:${clientIp(req)}`];
       const attempts = await readAttempts(keys);

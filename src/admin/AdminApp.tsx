@@ -1,8 +1,8 @@
 import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import {
-  CalendarDays, Car, CarFront, CheckCircle2, ChevronRight, ChevronsLeft, ChevronsRight, Clock, ExternalLink, Images, LayoutDashboard,
-  Lock, LogOut, Menu, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
+  CalendarDays, Car, CarFront, CheckCircle2, ChevronRight, Clock, ExternalLink, Images, LayoutDashboard,
+  Lock, LogOut, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
 } from 'lucide-react';
 import { ADMIN_CSS } from './styles';
 import { Activity, api, ApiError, clearSession, photosOf, readSession, saveSession, Session, setExpiredHandler, Vehicle, vehicleName, yearLabel } from './api';
@@ -184,6 +184,8 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
     removeLocal: (id) => setVehicles((list) => list.filter((x) => x.id !== id)),
   }), [session, vehicles, loading, activity, reload, reloadActivity, go, call, query]);
 
+  const toggleCollapsed = () => setCollapsed((c) => { localStorage.setItem('lx-collapsed', c ? '0' : '1'); return !c; });
+
   async function logout() {
     if (dirty.current && !window.confirm('Há alterações não salvas. Deseja sair mesmo assim?')) return;
     dirty.current = false;
@@ -201,12 +203,11 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   const title = { dashboard: 'Dashboard', estoque: 'Estoque de veículos', novo: 'Cadastrar veículo', editar: 'Editar veículo', galeria: 'Galeria de fotos', destaques: 'Veículos em destaque', agenda: 'Agenda semanal' }[route.name];
 
   return <StoreCtx.Provider value={store}>
-    <SideBar route={route} go={go} counts={counts} collapsed={collapsed} onLogout={logout}
-      onToggle={() => setCollapsed((c) => { localStorage.setItem('lx-collapsed', c ? '0' : '1'); return !c; })} />
+    <SideBar route={route} go={go} counts={counts} collapsed={collapsed} onLogout={logout} />
     <div className="lx-scrim" onClick={() => setMenuOpen(false)} />
     <main className="lx-main">
       <header className="lx-top">
-        <Button className="lx-only-m" variant="ghost" iconOnly onClick={() => setMenuOpen(true)} aria-label="Abrir menu"><Menu size={20} /></Button>
+        <MenuToggle collapsed={collapsed} onClick={() => (window.innerWidth <= 860 ? setMenuOpen(true) : toggleCollapsed())} />
         <nav className="lx-crumbs" aria-label="Você está em"><span className="lx-hide-m">Painel</span><ChevronRight size={14} className="lx-hide-m" /><b>{title}</b></nav>
         <div className="lx-top-actions">
           <TopSearch route={route} />
@@ -266,7 +267,7 @@ function PageSkeleton() {
 
 // ---- Sidebar ----------------------------------------------------------------
 type NavDef = { id: string; label: string; icon: React.ReactNode; route: Route; count?: number; match: (r: Route) => boolean };
-function SideBar({ route, go, counts, collapsed, onToggle, onLogout }: { route: Route; go: (r: Route) => void; counts: Record<string, number>; collapsed: boolean; onToggle: () => void; onLogout: () => void }) {
+function SideBar({ route, go, counts, collapsed, onLogout }: { route: Route; go: (r: Route) => void; counts: Record<string, number>; collapsed: boolean; onLogout: () => void }) {
   const stock: NavDef[] = [
     { id: 'todos', label: 'Todos os veículos', icon: <Car size={16} />, route: { name: 'estoque' }, count: counts.all, match: (r) => r.name === 'estoque' && !r.filter },
     { id: 'novo', label: 'Cadastrar veículo', icon: <PlusCircle size={16} />, route: { name: 'novo' }, match: (r) => r.name === 'novo' },
@@ -302,9 +303,6 @@ function SideBar({ route, go, counts, collapsed, onToggle, onLogout }: { route: 
     <div className="lx-side-foot">
       <motion.a whileTap={{ scale: 0.97 }} className="lx-item" href="/veiculos" target="_blank" rel="noopener" title={collapsed ? 'Visualizar website' : undefined}><ExternalLink size={18} /><span className="lx-hide-c">Visualizar website</span></motion.a>
       <motion.button whileTap={{ scale: 0.97 }} className="lx-item" onClick={onLogout} title={collapsed ? 'Sair da conta' : undefined}><LogOut size={18} /><span className="lx-hide-c">Sair da conta</span></motion.button>
-      <motion.button whileTap={{ scale: 0.97 }} className="lx-item lx-collapse-btn" onClick={onToggle} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}>
-        {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}<span className="lx-hide-c">Recolher menu</span>
-      </motion.button>
     </div>
   </aside>;
 }
@@ -370,4 +368,12 @@ function TopSearch({ route }: { route: Route }) {
       </motion.div>}
     </AnimatePresence>
   </div>;
+}
+
+/** Small three-line button: collapses or expands the side menu (opens it as a drawer on phones). */
+function MenuToggle({ collapsed, onClick }: { collapsed: boolean; onClick: () => void }) {
+  return <Button variant="ghost" iconOnly className="lx-burger" data-collapsed={collapsed} onClick={onClick}
+    aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} title={collapsed ? 'Expandir menu' : 'Recolher menu'}>
+    <span className="lx-burger-lines" aria-hidden><i /><i /><i /></span>
+  </Button>;
 }
