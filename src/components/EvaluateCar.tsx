@@ -9,7 +9,11 @@ import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 const QUESTIONS: { q: string; icon: React.ComponentProps<typeof Feather>['name']; options: string[] }[] = [
   { q: 'Quantos quilômetros o carro tem?', icon: 'activity', options: ['Até 50 mil km', '50 a 100 mil km', 'Mais de 100 mil km'] },
   { q: 'Como está a lataria e a pintura?', icon: 'droplet', options: ['Impecável', 'Pequenos detalhes', 'Precisa de reparos'] },
-  { q: 'As revisões estão em dia?', icon: 'tool', options: ['Todas feitas', 'Algumas feitas', 'Sem histórico'] },
+  { q: 'As revisões foram feitas na concessionária?', icon: 'tool', options: ['Todas na concessionária', 'Algumas', 'Nenhuma'] },
+  { q: 'O carro ainda está na garantia de fábrica?', icon: 'award', options: ['Sim, na garantia', 'Garantia já venceu', 'Não sei'] },
+  { q: 'Quantos donos o carro já teve?', icon: 'users', options: ['Único dono', 'Segundo dono', 'Três ou mais'] },
+  { q: 'Tem a chave reserva?', icon: 'key', options: ['Sim, tenho', 'Não tenho', 'Não sei'] },
+  { q: 'Tem o manual do proprietário?', icon: 'book-open', options: ['Sim, completo', 'Só uma parte', 'Não tenho'] },
   { q: 'O carro já teve batida?', icon: 'shield', options: ['Nunca', 'Batida leve', 'Batida forte'] },
   { q: 'Como estão pneus e mecânica?', icon: 'settings', options: ['Tudo em ordem', 'Pequenos ajustes', 'Precisa de manutenção'] },
   { q: 'E a documentação?', icon: 'file-text', options: ['Quitado e em dia', 'Ainda financiado', 'Tem pendências'] },

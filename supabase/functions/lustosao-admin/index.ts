@@ -152,9 +152,9 @@ Deno.serve(async (req: Request) => {
       // Public "Avalie seu carro" form. Photos go to a private bucket through one-time upload links.
       const clip = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
       const name = clip(body.name, 80), phone = clip(body.phone, 30).replace(/[^0-9()+ -]/g, ""), car = clip(body.car, 120);
-      const answers = Array.isArray(body.answers) ? body.answers.slice(0, 6).map((a: any) => ({ q: clip(a?.q, 120), a: clip(a?.a, 80) })) : [];
+      const answers = Array.isArray(body.answers) ? body.answers.slice(0, 12).map((a: any) => ({ q: clip(a?.q, 120), a: clip(a?.a, 80) })) : [];
       const photos = Math.max(0, Math.min(8, Math.floor(Number(body.photo_count) || 0)));
-      if (name.length < 2 || phone.replace(/\D/g, "").length < 10 || car.length < 2 || answers.length !== 6 || answers.some((a: any) => !a.q || !a.a)) {
+      if (name.length < 2 || phone.replace(/\D/g, "").length < 10 || car.length < 2 || answers.length < 6 || answers.some((a: any) => !a.q || !a.a)) {
         return json({ error: "Preencha nome, WhatsApp, o carro e todas as respostas." }, 400, headers);
       }
       const ipHash = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("lx-eval:" + clientIp(req))))).slice(0, 32);
