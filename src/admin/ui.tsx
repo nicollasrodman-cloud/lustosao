@@ -249,14 +249,17 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 // ---- Modal ------------------------------------------------------------------
 export function Modal({ open, onClose, title, children, footer, large }: { open: boolean; onClose: () => void; title: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; large?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Kept in a ref so typing in the form (which re-renders the parent) never moves the cursor back to the first field.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', onKey);
-    setTimeout(() => ref.current?.querySelector<HTMLElement>('input,select,textarea,button:not([data-close])')?.focus(), 60);
-    return () => { window.removeEventListener('keydown', onKey); prev?.focus?.(); };
-  }, [open, onClose]);
+    const t = setTimeout(() => { if (!ref.current?.contains(document.activeElement)) ref.current?.querySelector<HTMLElement>('input,select,textarea,button:not([data-close])')?.focus(); }, 60);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); prev?.focus?.(); };
+  }, [open]);
   return <AnimatePresence>
     {open && <motion.div className="lx-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <motion.div ref={ref} role="dialog" aria-modal="true" className={`lx-modal ${large ? 'lx-modal-lg' : ''}`}
