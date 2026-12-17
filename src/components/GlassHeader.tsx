@@ -58,8 +58,8 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
   const close = () => setMenu('none');
   const height = compact ? 66 : solid ? 70 : 84;
   const entries = menu === 'mobile'
-    ? [...navItems.map((item) => ({ key: item.id, label: item.label, hint: '', icon: 'chevron-right' as const, run: () => onNavigate(item.id), active: activeId === item.id })),
-       ...GROUP_LINKS.map((link) => ({ key: link.path, label: link.label, hint: link.hint, icon: link.icon, run: () => onVisit(link.path) }))]
+    // Phone menu: only this site's own sections, no links to the other group companies.
+    ? navItems.map((item) => ({ key: item.id, label: item.label, hint: '', icon: 'chevron-right' as const, run: () => onNavigate(item.id), active: activeId === item.id }))
     : GROUP_LINKS.map((link) => ({ key: link.path, label: link.label, hint: link.hint, icon: link.icon, run: () => onVisit(link.path) }));
 
   return (
@@ -98,7 +98,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
       </GlassView>
       <Animated.View pointerEvents={menu === 'none' ? 'none' : 'auto'} style={[styles.panel, compact ? [styles.panelMobile, { maxHeight: screenHeight - height - 24, overflow: Platform.OS === 'web' ? ('auto' as any) : 'hidden' }] : [styles.panelDesktop, { right: panelRight }], { top: height + 8, transformOrigin: 'top right' } as any, webGlass(true), panelStyle]}>
         {entries.map((entry, index) => (
-          <MenuRow key={entry.key} index={index} open={open} label={entry.label} hint={entry.hint} icon={entry.icon} active={'active' in entry && !!entry.active} onPress={() => { close(); entry.run(); }} divider={menu === 'mobile' && index === navItems.length - 1} />
+          <MenuRow key={entry.key} index={index} open={open} label={entry.label} hint={entry.hint} icon={entry.icon} active={'active' in entry && !!entry.active} onPress={() => { close(); entry.run(); }} divider={false} />
         ))}
       </Animated.View>
     </View>
