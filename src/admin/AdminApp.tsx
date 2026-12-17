@@ -1,8 +1,8 @@
 import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useAnimate, useMotionValue, useSpring } from 'motion/react';
 import {
   CalendarDays, Car, ClipboardCheck, CarFront, CheckCircle2, ChevronRight, Clock, ExternalLink, Images, LayoutDashboard,
-  Lock, LogOut, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
+  Eye, EyeOff, Lock, LogOut, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
 } from 'lucide-react';
 import { ADMIN_CSS } from './styles';
 import { Activity, api, ApiError, clearSession, photosOf, readSession, saveSession, Session, setExpiredHandler, Vehicle, vehicleName, yearLabel } from './api';
@@ -83,35 +83,68 @@ export default function AdminApp() {
 }
 
 // ---- Login ------------------------------------------------------------------
-function Login({ onLogin, theme, setTheme }: { onLogin: (s: Session) => void; theme: string; setTheme: (t: any) => void }) {
+function Login({ onLogin }: { onLogin: (s: Session) => void; theme: string; setTheme: (t: any) => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [scope, animate] = useAnimate();
+  const shake = () => { if (scope.current) animate(scope.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.35 }); };
+  const [hint, setHint] = useState(false);
   const [error, setError] = useState(sessionStorage.getItem('lx-expired') ? 'Sua sessão expirou. Entre novamente.' : '');
   useEffect(() => { sessionStorage.removeItem('lx-expired'); }, []);
+  // Doherty threshold: get the slow parts out of the way before the click, so entering feels instant.
+  useEffect(() => {
+    const warm = () => { import('./pages/Dashboard'); import('./pages/VehicleList'); };
+    const idle = (window as any).requestIdleCallback ? (window as any).requestIdleCallback(warm) : setTimeout(warm, 600);
+    // Wakes the server function up (cold start) while the person is still typing.
+    api('ping').catch(() => {});
+    return () => { (window as any).cancelIdleCallback?.(idle); clearTimeout(idle); };
+  }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!username.trim() || !password) { setError('Informe usuário e senha.'); return; }
+    if (!username.trim() || !password) { setError('Informe usuário e senha.'); shake(); return; }
     setBusy(true); setError('');
     try {
       const r = await api<{ token: string; username: string }>('login', { username: username.trim(), password });
-      onLogin(saveSession(r.token, r.username));
-    } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+      setDone(true);
+      setTimeout(() => onLogin(saveSession(r.token, r.username)), 260);
+    } catch (err) { setError((err as Error).message); shake(); setBusy(false); }
   }
   return <div className="lx-login">
-    <motion.form onSubmit={submit} className="lx-card lx-login-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} noValidate>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
-        <div className="lx-brand" style={{ padding: 0 }}><div className="lx-logo">L</div><div className="lx-brand-text">Lustosão<small>Veículos · Gestão</small></div></div>
-        <Button type="button" variant="ghost" iconOnly onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Alternar tema">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</Button>
+    <div className="lx-login-beam" aria-hidden />
+    <motion.form ref={scope} onSubmit={submit} className="lx-login-card" noValidate
+      initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease }}>
+      <div className="lx-login-mark"><span>L</span></div>
+      <h1 className="lx-login-title">Entrar no painel</h1>
+      <p className="lx-login-sub">Informe seus dados para acessar a gestão da loja.</p>
+      <label className="lx-login-field">
+        <span className="lx-sr">Usuário</span>
+        <input className="lx-login-input" placeholder="Usuário" autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
+      </label>
+      <label className="lx-login-field">
+        <span className="lx-sr">Senha</span>
+        <input className="lx-login-input" placeholder="Senha" type={show ? 'text' : 'password'} autoComplete="current-password" inputMode="numeric" value={password} onChange={(e) => setPassword(e.target.value)} style={{ paddingRight: 52 }} />
+        <button type="button" className="lx-login-eye" onClick={() => setShow((v) => !v)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'} aria-pressed={show}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+      </label>
+      <div className="lx-login-row">
+        <button type="button" className="lx-login-link" onClick={() => setHint((v) => !v)} aria-expanded={hint}>Esqueceu a senha?</button>
       </div>
-      <h1 className="lx-h1" style={{ fontSize: 24 }}>Entrar no painel</h1>
-      <p className="lx-lead" style={{ marginBottom: 24 }}>Acesso restrito à equipe da loja.</p>
-      <div style={{ display: 'grid', gap: 16 }}>
-        <Field label="Usuário"><div className="lx-input-icon"><User size={16} /><input className="lx-input" autoComplete="username" autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} /></div></Field>
-        <Field label="Senha"><div className="lx-input-icon"><Lock size={16} /><input className="lx-input" type="password" autoComplete="current-password" inputMode="text" value={password} onChange={(e) => setPassword(e.target.value)} /></div></Field>
-        {error && <div className="lx-error-text" role="alert" style={{ fontSize: 13 }}>{error}</div>}
-        <Button variant="primary" size="lg" type="submit" loading={busy}>Entrar</Button>
-      </div>
+      <AnimatePresence initial={false}>
+        {hint && <motion.p key="h" className="lx-login-note" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>Peça para o administrador da loja redefinir sua senha.</motion.p>}
+        {error && <motion.p key="e" className="lx-login-error" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>{error}</motion.p>}
+      </AnimatePresence>
+      <motion.button type="submit" className="lx-login-btn" disabled={busy} whileTap={{ scale: 0.97 }} aria-busy={busy}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={done ? 'ok' : busy ? 'busy' : 'idle'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            {done ? <><CheckCircle2 size={18} /> Entrando...</> : busy ? <><span className="lx-login-spin" /> Verificando...</> : 'Entrar'}
+          </motion.span>
+        </AnimatePresence>
+      </motion.button>
+      <div className="lx-login-or"><span>ou</span></div>
+      <a className="lx-login-alt" href="/veiculos"><ExternalLink size={16} /> Ver o site da loja</a>
+      <p className="lx-login-foot">Acesso restrito à equipe da Lustosão Veículos.</p>
     </motion.form>
   </div>;
 }

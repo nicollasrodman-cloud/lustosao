@@ -223,8 +223,39 @@ export const ADMIN_CSS = `
 .lx-ad-cta{margin-top:12px;background:#FFC107;border-radius:10px;padding:12px;text-align:center;font-weight:800}
 
 /* Login */
-.lx-login{flex:1;display:grid;place-items:center;padding:24px;overflow:auto}
-.lx-login-card{width:100%;max-width:400px;padding:32px}
+/* Login: dark glass card under a soft light beam. Big, stacked targets (Fitts) and instant feedback (Doherty). */
+.lx-login{flex:1;display:grid;place-items:center;padding:24px;overflow:auto;position:relative;background:#05050A;color:#fff;isolation:isolate}
+.lx-login-beam{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 50% 22%,rgba(255,193,7,.07),transparent 70%),linear-gradient(118deg,transparent 52%,rgba(255,255,255,.13) 62%,rgba(255,255,255,.04) 70%,transparent 80%);filter:blur(18px)}
+.lx-login-card{width:100%;max-width:372px;padding:34px 34px 28px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.9);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);display:flex;flex-direction:column}
+.lx-login-mark{align-self:center;width:44px;height:44px;border-radius:14px;background:#FFC107;color:#111;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 8px 24px -8px rgba(255,193,7,.6)}
+.lx-login-title{margin:16px 0 6px;text-align:center;font-size:22px;font-weight:800;letter-spacing:-.3px;color:#fff}
+.lx-login-sub{margin:0 0 26px;text-align:center;font-size:13.5px;color:rgba(255,255,255,.72)}
+.lx-login-field{position:relative;display:block;margin-bottom:14px;cursor:text}
+.lx-login-input{width:100%;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;padding:0 16px;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+.lx-login-input::placeholder{color:rgba(255,255,255,.45)}
+.lx-login-input:hover{background:rgba(255,255,255,.1)}
+.lx-login-input:focus,.lx-login-input:focus-visible{outline:none !important;border-color:rgba(255,193,7,.7);background:rgba(255,255,255,.11);box-shadow:0 0 0 4px rgba(255,193,7,.14)}
+.lx-login-eye{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.6);display:grid;place-items:center;cursor:pointer}
+.lx-login-eye:hover{color:#fff;background:rgba(255,255,255,.06)}
+.lx-login-row{display:flex;justify-content:flex-end;margin:-4px 0 14px}
+.lx-login-link{border:0;background:none;color:rgba(255,255,255,.62);font:inherit;font-size:13px;padding:8px 2px;cursor:pointer}
+.lx-login-link:hover{color:#fff}
+.lx-login-note,.lx-login-error{margin:0 0 14px;font-size:13px;overflow:hidden}
+.lx-login-note{color:rgba(255,255,255,.75)}
+.lx-login-error{color:#FF8A80}
+.lx-login-btn{height:52px;width:100%;border:0;border-radius:14px;background:#FFFCF8;color:#111;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,box-shadow .15s}
+.lx-login-btn:hover{background:#fff;box-shadow:0 10px 30px -12px rgba(255,255,255,.45)}
+.lx-login-btn:focus-visible{outline:3px solid rgba(255,193,7,.7);outline-offset:3px}
+.lx-login-btn[disabled]{cursor:progress}
+.lx-login-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.2);border-top-color:#111;animation:lxSpin .6s linear infinite}
+@keyframes lxSpin{to{transform:rotate(360deg)}}
+.lx-login-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:rgba(255,255,255,.5);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.lx-login-or:before,.lx-login-or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
+.lx-login-alt{height:52px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;text-decoration:none;transition:background .15s}
+.lx-login-alt:hover{background:rgba(255,255,255,.12);color:#fff}
+.lx-login-foot{margin:20px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5)}
+.lx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.lx-login{padding:16px;place-items:end center}.lx-login-card{padding:28px 22px 22px;border-radius:28px;margin-bottom:max(16px,env(safe-area-inset-bottom))}}
 
 /* Mobile */
 .lx-mobile-bar{display:none}

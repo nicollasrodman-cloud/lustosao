@@ -139,6 +139,7 @@ Deno.serve(async (req: Request) => {
       if (attempts?.length) await clearAttempts(keys);
       return json({ token: await signToken(username), username }, 200, headers);
     }
+    if (action === "ping") return json({ ok: true }, 200, headers);
     if (action === "public_vehicles") {
       // Only what the website needs: never plate, internal notes or anything about appointments.
       const { data, error } = await supabase.from("lustosao_vehicles")
