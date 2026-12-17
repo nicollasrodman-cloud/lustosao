@@ -69,7 +69,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
         style={[styles.bar, { height, backgroundColor: solid ? 'rgba(12,12,12,0.86)' : 'rgba(12,12,12,0.86)', borderBottomColor: solid ? 'rgba(255,255,255,0.12)' : 'transparent' }, webGlass(solid)]}>
         <View style={[styles.inner, { maxWidth, paddingHorizontal: compact ? 16 : 28 }]}>
           <View style={styles.left}>
-            <BackButton small onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
+            <BackButton small plain onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
             <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
               <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={{ width: compact ? 118 : 150, height: compact ? 40 : 48 }} />
             </AnimatedPressable>
