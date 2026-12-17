@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, BadgeCheck, CalendarDays, Car, CheckCircle2, Clock, History, ImageOff, PlusCircle, Star } from 'lucide-react';
 import { useStore } from '../AdminApp';
 import { Appointment, CATEGORY, money, photosOf, timeAgo, vehicleName, yearLabel } from '../api';
-import { Button, Empty, Skeleton, SkeletonRows, StatusBadge, ease } from '../ui';
+import { Button, CountUp, Empty, Skeleton, SkeletonRows, StatusBadge, ease } from '../ui';
 import { weekRange } from './AgendaPage';
 
 export default function Dashboard({ name }: { name: string }) {
@@ -35,7 +35,7 @@ export default function Dashboard({ name }: { name: string }) {
         <h1 className="lx-h1">{hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'}{name ? `, ${name}` : ''}</h1>
         <p className="lx-lead">Resumo do estoque e da agenda da loja, atualizado automaticamente.</p>
       </div>
-      <Button variant="primary" size="lg" icon={<PlusCircle size={18} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
+      <Button variant="primary" size="lg" magnetic icon={<PlusCircle size={18} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
     </div>
 
     <div className="lx-grid lx-kpis">
@@ -43,7 +43,7 @@ export default function Dashboard({ name }: { name: string }) {
         initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: i * 0.04, ease }} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
         <div className="lx-kpi-icon">{k.icon}</div>
         <div>
-          {loading || k.value === null ? <Skeleton w={56} h={32} /> : <div className="lx-kpi-value">{k.value}</div>}
+          {loading || k.value === null ? <Skeleton w={56} h={32} /> : <div className="lx-kpi-value"><CountUp value={Number(k.value)} /></div>}
           <div className="lx-kpi-label" style={{ marginTop: 8 }}>{k.label}</div>
         </div>
       </motion.button>)}

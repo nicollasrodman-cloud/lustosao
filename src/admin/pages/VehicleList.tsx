@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Car, Eye, EyeOff, Images, ImageOff, Pencil, PlusCircle, Search, SearchX, Star, Trash2 } from 'lucide-react';
+import { Car, ChevronDown, Eye, EyeOff, Images, ImageOff, Pencil, PlusCircle, Search, SearchX, Star, Trash2 } from 'lucide-react';
 import { useStore } from '../AdminApp';
 import { money, photosOf, STATUS_LABEL, Vehicle, VehicleStatus, vehicleName, yearLabel } from '../api';
-import { Button, Empty, Segmented, SkeletonRows, StatusBadge, useConfirm, useToast } from '../ui';
+import { Button, Empty, PopMenu, Segmented, SkeletonRows, StatusBadge, useConfirm, useToast } from '../ui';
 
 const FILTER_TO_STATUS: Record<string, VehicleStatus> = { disponiveis: 'disponivel', reservados: 'reservado', vendidos: 'vendido', rascunhos: 'rascunho' };
 const STATUS_TO_FILTER: Record<string, string | undefined> = { todos: undefined, disponivel: 'disponiveis', reservado: 'reservados', vendido: 'vendidos', rascunho: 'rascunhos' };
@@ -11,9 +11,8 @@ const norm = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[\u0300-\
 const PRICES = [{ v: '', l: 'Qualquer preço' }, { v: '0-50000', l: 'Até R$ 50 mil' }, { v: '50000-100000', l: 'R$ 50–100 mil' }, { v: '100000-200000', l: 'R$ 100–200 mil' }, { v: '200000-', l: 'Acima de R$ 200 mil' }];
 
 export default function VehicleList({ filter }: { filter?: string }) {
-  const { vehicles, loading, go } = useStore();
+  const { vehicles, loading, go, query: q, setQuery: setQ } = useStore();
   const status = (filter && FILTER_TO_STATUS[filter]) || 'todos';
-  const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
@@ -41,7 +40,7 @@ export default function VehicleList({ filter }: { filter?: string }) {
   return <>
     <div className="lx-head">
       <div><h1 className="lx-h1">{title}</h1><p className="lx-lead">{loading ? 'Carregando estoque…' : `${shown.length} de ${vehicles.length} veículos`}</p></div>
-      <Button variant="primary" size="lg" icon={<PlusCircle size={18} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
+      <Button variant="primary" size="lg" magnetic icon={<PlusCircle size={18} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
     </div>
 
     <div className="lx-card lx-card-pad" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 16, marginBottom: 16 }}>
@@ -102,10 +101,15 @@ function useVehicleActions(v: Vehicle) {
   return { busy, setState, remove };
 }
 
+const DOT: Record<VehicleStatus, string> = { disponivel: 'var(--ok)', reservado: 'var(--warn)', vendido: 'var(--info)', rascunho: 'var(--faint)' };
+/** Status badge that opens a small menu growing out of it. */
 function StatusSelect({ v, busy, onChange }: { v: Vehicle; busy: boolean; onChange: (s: VehicleStatus) => void }) {
-  return <select className="lx-select" style={{ minHeight: 32, width: 'auto', padding: '0 8px', fontSize: 13 }} value={v.status} disabled={busy} onChange={(e) => onChange(e.target.value as VehicleStatus)} aria-label={`Status de ${vehicleName(v)}`}>
-    {(['disponivel', 'reservado', 'vendido', 'rascunho'] as VehicleStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-  </select>;
+  return <PopMenu label={`Status de ${vehicleName(v)}`} className="lx-status-btn" disabled={busy}
+    trigger={<><StatusBadge status={v.status} /><ChevronDown size={14} /></>}
+    items={(['disponivel', 'reservado', 'vendido', 'rascunho'] as VehicleStatus[]).map((s) => ({
+      label: STATUS_LABEL[s], active: v.status === s, icon: <span style={{ width: 8, height: 8, borderRadius: 99, background: DOT[s], margin: '0 4px' }} />,
+      onSelect: () => { if (s !== v.status) onChange(s); },
+    }))} />;
 }
 
 function Thumb({ v }: { v: Vehicle }) {
@@ -147,9 +151,9 @@ function MobileRow({ v }: { v: Vehicle }) {
       <div className="lx-grow"><div className="lx-title">{vehicleName(v)}</div><div className="lx-sub-text">{yearLabel(v)} · {v.mileage || 'sem km'}</div><div style={{ marginTop: 4 }}><Price v={v} /></div></div>
     </button>
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', width: '100%', flexWrap: 'wrap' }}>
-      <StatusBadge status={v.status} />{!v.active && <span className="lx-badge lx-badge-hidden">Oculto</span>}{v.featured && <span className="lx-badge lx-badge-star">Destaque</span>}
+      <StatusSelect v={v} busy={busy === 'status'} onChange={(s) => setState({ status: s })} />
+      {!v.active && <span className="lx-badge lx-badge-hidden">Oculto</span>}{v.featured && <span className="lx-badge lx-badge-star">Destaque</span>}
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
-        <StatusSelect v={v} busy={busy === 'status'} onChange={(s) => setState({ status: s })} />
         <Button size="sm" iconOnly aria-label="Fotos" onClick={() => go({ name: 'galeria', id: v.id })}><Images size={16} /></Button>
         <Button size="sm" iconOnly aria-label={v.active ? 'Ocultar do site' : 'Publicar no site'} loading={busy === 'active'} onClick={() => setState({ active: !v.active })}>{v.active ? <EyeOff size={16} /> : <Eye size={16} />}</Button>
         <Button size="sm" iconOnly aria-label="Excluir" loading={busy === 'delete'} onClick={remove}><Trash2 size={16} color="var(--danger)" /></Button>

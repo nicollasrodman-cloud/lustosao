@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowLeft, Eye, FileText, Plus, Save, Send, Trash2, X } from 'lucide-react';
 import { useStore } from '../AdminApp';
 import { ApiError, money, STATUS_LABEL, Vehicle, VehicleStatus, vehicleName } from '../api';
@@ -56,6 +57,7 @@ export default function VehicleForm({ id }: { id?: string }) {
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [saving, setSaving] = useState<'' | 'draft' | 'publish' | 'save' | 'delete'>('');
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
   const [newOption, setNewOption] = useState('');
 
@@ -172,16 +174,16 @@ export default function VehicleForm({ id }: { id?: string }) {
       <section className="lx-card lx-card-pad">
         <h2 className="lx-h2" style={{ marginBottom: 8 }}>Fotografias</h2>
         <p className="lx-hint" style={{ marginTop: 0, marginBottom: 16 }}>Opcional. Envie quantas quiser, no seu tempo. Elas aparecem no site na ordem definida aqui.</p>
-        <PhotoManager key={existing?.id ?? 'new'} initial={form.image_urls} token={session.token} onChange={onPhotos} onBusy={setUploading} />
+        <PhotoManager key={existing?.id ?? 'new'} initial={form.image_urls} token={session.token} onChange={onPhotos} onBusy={setUploading} onProgress={setUploadProgress} />
       </section>
 
       <div className="lx-card" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', position: 'sticky', bottom: 16, zIndex: 5, boxShadow: 'var(--shadow)', padding: '12px 16px' }}>
-        {uploading && <span className="lx-muted" style={{ marginRight: 'auto', alignSelf: 'center' }}>Enviando fotos…</span>}
+        <Completeness form={form} />
         <Button type="button" onClick={() => go({ name: 'estoque' })} disabled={busy}>Cancelar</Button>
-        {(!existing || isDraft) && <Button type="button" icon={<Save size={16} />} loading={saving === 'draft'} disabled={busy || uploading} onClick={() => save('draft')}>Salvar rascunho</Button>}
+        {(!existing || isDraft) && <Button type="button" icon={<Save size={16} />} bar loading={saving === 'draft'} disabled={busy || uploading} onClick={() => save('draft')}>Salvar rascunho</Button>}
         {existing && !isDraft
-          ? <Button type="submit" variant="primary" icon={<Save size={16} />} loading={saving === 'save'} disabled={busy || uploading}>Salvar alterações</Button>
-          : <Button type="submit" variant="primary" icon={<Send size={16} />} loading={saving === 'publish'} disabled={busy || uploading}>Publicar no site</Button>}
+          ? <Button type="submit" variant="primary" magnetic icon={<Save size={16} />} bar loading={saving === 'save'} disabled={busy} progress={uploading ? uploadProgress : null} progressLabel={`Enviando fotos ${Math.round((uploadProgress ?? 0) * 100)}%`}>Salvar alterações</Button>
+          : <Button type="submit" variant="primary" magnetic icon={<Send size={16} />} bar loading={saving === 'publish'} disabled={busy} progress={uploading ? uploadProgress : null} progressLabel={`Enviando fotos ${Math.round((uploadProgress ?? 0) * 100)}%`}>Publicar no site</Button>}
       </div>
     </form>
 
@@ -190,6 +192,16 @@ export default function VehicleForm({ id }: { id?: string }) {
       <AdPreview form={form} />
     </Modal>
   </>;
+}
+
+/** Shows how complete the ad is; follows the form as it is filled. */
+function Completeness({ form }: { form: Form }) {
+  const checks = [form.brand, form.model, form.version, form.manufacture_year, form.model_year, form.mileage, form.color, form.fuel, form.transmission, form.price, form.description, form.options.length, form.image_urls.length];
+  const pct = checks.filter(Boolean).length / checks.length;
+  return <div className="lx-meter" title="Quanto mais completo, melhor o anúncio no site" aria-label={`Anúncio ${Math.round(pct * 100)}% completo`}>
+    <div className="lx-meter-track"><motion.div className="lx-meter-fill" initial={false} animate={{ scaleX: pct }} transition={{ type: 'spring', stiffness: 200, damping: 26 }} style={{ originX: 0 }} /></div>
+    <span><span className="lx-hide-m">Anúncio </span>{Math.round(pct * 100)}%<span className="lx-hide-m"> completo</span></span>
+  </div>;
 }
 
 export function AdPreview({ form }: { form: Pick<Form, 'brand' | 'model' | 'version' | 'manufacture_year' | 'model_year' | 'mileage' | 'price' | 'promo_price' | 'image_urls' | 'status' | 'description'> }) {

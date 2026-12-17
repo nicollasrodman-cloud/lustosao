@@ -133,7 +133,7 @@ export default function AgendaPage() {
         <Button iconOnly aria-label="Semana anterior" onClick={() => shiftWeek(-1)}><ChevronLeft size={18} /></Button>
         <Button onClick={today} disabled={isThisWeek && sameDay(days[day], new Date())}>Hoje</Button>
         <Button iconOnly aria-label="Próxima semana" onClick={() => shiftWeek(1)}><ChevronRight size={18} /></Button>
-        <Button variant="primary" icon={<CalendarPlus size={16} />} onClick={() => openNew(days[day] && window.innerWidth <= 860 ? days[day] : new Date())}>Novo compromisso</Button>
+        <Button variant="primary" magnetic icon={<CalendarPlus size={16} />} onClick={() => openNew(days[day] && window.innerWidth <= 860 ? days[day] : new Date())}>Novo compromisso</Button>
       </div>
     </div>
 
@@ -200,7 +200,7 @@ export default function AgendaPage() {
         {draft.id && draft.status !== 'concluido' && <Button icon={<Check size={16} />} loading={busy === 'concluido'} onClick={() => setStatus('concluido')}>Concluído</Button>}
         {draft.id && draft.status !== 'cancelado' && <Button icon={<XCircle size={16} />} loading={busy === 'cancelado'} onClick={() => setStatus('cancelado')}>Cancelar compromisso</Button>}
         {draft.id && draft.status !== 'agendado' && <Button loading={busy === 'agendado'} onClick={() => setStatus('agendado')}>Reabrir</Button>}
-        <Button variant="primary" loading={busy === 'save'} onClick={save}>{draft.id ? 'Salvar' : 'Agendar'}</Button>
+        <Button variant="primary" bar loading={busy === 'save'} onClick={save}>{draft.id ? 'Salvar' : 'Agendar'}</Button>
       </>}>
       {draft && <form onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate className="lx-form-grid" style={{ gridTemplateColumns: 'repeat(2,minmax(0,1fr))' }}>
         <Field label="Título" required error={errors.title} className="lx-span-4"><input className="lx-input" aria-invalid={!!errors.title} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Test-drive Corolla" maxLength={120} /></Field>

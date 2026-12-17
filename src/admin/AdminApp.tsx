@@ -1,12 +1,12 @@
-import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import {
   CalendarDays, Car, CarFront, CheckCircle2, ChevronRight, ChevronsLeft, ChevronsRight, Clock, ExternalLink, Images, LayoutDashboard,
-  Lock, LogOut, Menu, Moon, PlusCircle, Star, Sun, BadgeCheck, User,
+  Lock, LogOut, Menu, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
 } from 'lucide-react';
 import { ADMIN_CSS } from './styles';
-import { Activity, api, ApiError, clearSession, readSession, saveSession, Session, setExpiredHandler, Vehicle } from './api';
-import { Button, ease, Feedback, Field, Skeleton, spring, useToast } from './ui';
+import { Activity, api, ApiError, clearSession, photosOf, readSession, saveSession, Session, setExpiredHandler, Vehicle, vehicleName, yearLabel } from './api';
+import { Button, ease, Feedback, Field, PopMenu, Skeleton, spring, StatusBadge, useStretch, useToast } from './ui';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const VehicleList = lazy(() => import('./pages/VehicleList'));
@@ -49,6 +49,8 @@ type Store = {
   reload: () => Promise<void>; reloadActivity: () => void; upsert: (v: Vehicle) => void; setVehicles: (v: Vehicle[]) => void; removeLocal: (id: string) => void;
   go: (r: Route) => void; call: <T = any>(action: string, data?: Record<string, unknown>) => Promise<T>;
   dirty: React.MutableRefObject<boolean>;
+  /** Text of the stock search, shared by the top bar and the stock page. */
+  query: string; setQuery: (q: string) => void;
 };
 const StoreCtx = createContext<Store>(null as any);
 export const useStore = () => useContext(StoreCtx);
@@ -120,6 +122,21 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   const [loading, setLoading] = useState(true);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('lx-collapsed') === '1');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Reading progress of the current page; stays empty on pages that do not scroll.
+  const scrollProgress = useMotionValue(0);
+  const scrollBar = useSpring(scrollProgress, { stiffness: 260, damping: 40, restDelta: 0.001 });
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const update = () => { const max = el.scrollHeight - el.clientHeight; scrollProgress.set(max > 8 ? Math.min(1, el.scrollTop / max) : 0); };
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => { el.removeEventListener('scroll', update); ro.disconnect(); };
+  }, [scrollProgress]);
   const dirty = React.useRef(false);
 
   const expire = useCallback(() => { sessionStorage.setItem('lx-expired', '1'); onLogout(); }, [onLogout]);
@@ -162,10 +179,10 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   }, []);
 
   const store: Store = useMemo(() => ({
-    session, vehicles, loading, activity, reload, reloadActivity, go, call, dirty, setVehicles,
+    session, vehicles, loading, activity, reload, reloadActivity, go, call, dirty, setVehicles, query, setQuery,
     upsert: (v) => setVehicles((list) => (list.some((x) => x.id === v.id) ? list.map((x) => (x.id === v.id ? v : x)) : [v, ...list])),
     removeLocal: (id) => setVehicles((list) => list.filter((x) => x.id !== id)),
-  }), [session, vehicles, loading, activity, reload, reloadActivity, go, call]);
+  }), [session, vehicles, loading, activity, reload, reloadActivity, go, call, query]);
 
   async function logout() {
     if (dirty.current && !window.confirm('Há alterações não salvas. Deseja sair mesmo assim?')) return;
@@ -192,6 +209,7 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
         <Button className="lx-only-m" variant="ghost" iconOnly onClick={() => setMenuOpen(true)} aria-label="Abrir menu"><Menu size={20} /></Button>
         <nav className="lx-crumbs" aria-label="Você está em"><span className="lx-hide-m">Painel</span><ChevronRight size={14} className="lx-hide-m" /><b>{title}</b></nav>
         <div className="lx-top-actions">
+          <TopSearch route={route} />
           <Button variant="ghost" iconOnly onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={theme} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.18 }} style={{ display: 'grid' }}>
@@ -199,11 +217,19 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
               </motion.span>
             </AnimatePresence>
           </Button>
-          <Button variant="primary" className="lx-hide-m" icon={<PlusCircle size={16} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
-          <div className="lx-avatar" title={name} aria-label={`Conectado como ${name}`}>{name[0] ?? '?'}</div>
+          <Button variant="primary" magnetic className="lx-hide-m" icon={<PlusCircle size={16} />} onClick={() => go({ name: 'novo' })}>Cadastrar veículo</Button>
+          <PopMenu label={`Conta de ${name}`} className="lx-avatar-btn" trigger={<span className="lx-avatar">{name[0] ?? '?'}</span>}
+            header={<><div style={{ fontWeight: 800 }}>{name}</div><div className="lx-faint" style={{ fontSize: 12 }}>Administrador · sessão até {new Date(session.expiresAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></>}
+            items={[
+              { label: 'Cadastrar veículo', icon: <PlusCircle size={16} />, onSelect: () => go({ name: 'novo' }) },
+              { label: theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro', icon: theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />, onSelect: () => setTheme(theme === 'dark' ? 'light' : 'dark') },
+              { label: 'Visualizar website', icon: <ExternalLink size={16} />, onSelect: () => window.open('/veiculos', '_blank', 'noopener') },
+              { label: 'Sair da conta', icon: <LogOut size={16} />, danger: true, onSelect: logout },
+            ]} />
         </div>
       </header>
-      <div className="lx-scroll">
+      <motion.div className="lx-scrollbar" style={{ scaleX: scrollBar }} aria-hidden />
+      <div className="lx-scroll" ref={scrollRef}>
         <AnimatePresence mode="wait">
           <motion.div key={key} className="lx-page" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease }}>
             <Suspense fallback={<PageSkeleton />}>
@@ -249,10 +275,11 @@ function SideBar({ route, go, counts, collapsed, onToggle, onLogout }: { route: 
     { id: 'vend', label: 'Vendidos', icon: <BadgeCheck size={16} />, route: { name: 'estoque', filter: 'vendidos' }, count: counts.vendido, match: (r) => r.filter === 'vendidos' },
   ];
   const stockActive = ['estoque', 'novo', 'editar'].includes(route.name);
+  const navRef = useRef<HTMLElement>(null);
+  const indicator = useStretch(navRef, '[aria-current=page]', [route.name, route.filter, route.id, collapsed], 'y');
   const Item = ({ d, sub }: { d: NavDef; sub?: boolean }) => {
     const active = d.match(route);
     return <motion.button whileTap={{ scale: 0.97 }} transition={spring} className="lx-item" aria-current={active ? 'page' : undefined} onClick={() => go(d.route)} title={collapsed ? d.label : undefined}>
-      {active && <motion.span layoutId={sub ? 'nav-sub' : 'nav-main'} className="lx-item-bg" transition={spring} />}
       {d.icon}<span className="lx-hide-c">{d.label}</span>
       {d.count !== undefined && <span className="lx-count lx-hide-c">{d.count}</span>}
     </motion.button>;
@@ -262,7 +289,8 @@ function SideBar({ route, go, counts, collapsed, onToggle, onLogout }: { route: 
       <div className="lx-logo">L</div>
       <div className="lx-brand-text lx-hide-c">Lustosão<small>Veículos · Gestão</small></div>
     </div>
-    <nav className="lx-nav">
+    <nav className="lx-nav" ref={navRef}>
+      <motion.span className="lx-item-bg" style={indicator} aria-hidden />
       <div className="lx-nav-label">Menu</div>
       <Item d={{ id: 'dash', label: 'Dashboard', icon: <LayoutDashboard size={18} />, route: { name: 'dashboard' }, match: (r) => r.name === 'dashboard' }} />
       <Item d={{ id: 'stock', label: 'Estoque de veículos', icon: <CarFront size={18} />, route: { name: 'estoque' }, match: (r) => stockActive && collapsed }} />
@@ -279,4 +307,67 @@ function SideBar({ route, go, counts, collapsed, onToggle, onLogout }: { route: 
       </motion.button>
     </div>
   </aside>;
+}
+
+// ---- Search in the top bar --------------------------------------------------
+/** Search icon that opens smoothly into a field; shows matches and filters the stock page live. */
+function TopSearch({ route }: { route: Route }) {
+  const { vehicles, query, setQuery, go } = useStore();
+  const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(() => window.innerWidth > 860);
+  const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const onStock = route.name === 'estoque';
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName) || (e.target as HTMLElement)?.isContentEditable;
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setOpen(true); }
+    };
+    const onResize = () => setWide(window.innerWidth > 860);
+    window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    setTimeout(() => input.current?.focus(), 60);
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node) && !query) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open, query]);
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const matches = useMemo(() => {
+    const term = norm(query.trim());
+    if (!term) return [];
+    return vehicles.filter((v) => norm([v.brand, v.model, v.version, v.year, v.plate, v.color].join(' ')).includes(term)).slice(0, 6);
+  }, [vehicles, query]);
+  const close = () => { setOpen(false); setQuery(''); };
+  return <div ref={box} className="lx-search-wrap" data-open={open}><motion.div className="lx-search" data-open={open} role="search"
+    initial={false} animate={{ width: open ? (wide ? 320 : 'auto') : 40 }} transition={{ type: 'spring', stiffness: 420, damping: 36 }}>
+    <button type="button" onClick={() => (open ? input.current?.focus() : setOpen(true))} aria-label="Buscar veículo" title="Buscar (/)"><Search size={18} /></button>
+    <AnimatePresence initial={false}>
+      {open && <motion.input key="q" ref={input} type="search" placeholder="Buscar marca, modelo, placa…" value={query} aria-label="Buscar veículo"
+        initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ delay: 0.08, duration: 0.2 }}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') { close(); (e.target as HTMLElement).blur(); }
+          if (e.key === 'Enter' && query.trim()) { go({ name: 'estoque' }); setOpen(false); }
+        }} />}
+    </AnimatePresence>
+    {open && (query ? <button type="button" onClick={close} aria-label="Limpar busca"><X size={16} /></button> : wide && <kbd>Esc</kbd>)}
+    </motion.div>
+    <AnimatePresence>
+      {open && query.trim() && !onStock && <motion.div className="lx-search-results" role="listbox" aria-label="Resultados"
+        initial={{ opacity: 0, scaleY: 0.8, y: -6 }} animate={{ opacity: 1, scaleY: 1, y: 0 }} exit={{ opacity: 0, scaleY: 0.9, transition: { duration: 0.12 } }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}>
+        {matches.length === 0 ? <div className="lx-muted" style={{ padding: 12 }}>Nenhum veículo encontrado.</div>
+          : matches.map((v, i) => { const src = photosOf(v)[0]; return <motion.button key={v.id} type="button" role="option" className="lx-menu-item" style={{ minHeight: 52 }}
+            initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
+            onClick={() => { go({ name: 'editar', id: v.id }); close(); }}>
+            {src ? <img className="lx-thumb" src={src} alt="" /> : <span className="lx-thumb"><ImageOff size={14} /></span>}
+            <span className="lx-grow" style={{ minWidth: 0 }}><span className="lx-title" style={{ display: 'block' }}>{vehicleName(v)}</span><span className="lx-faint" style={{ fontSize: 12 }}>{yearLabel(v)}{v.plate ? ` · ${v.plate}` : ''}</span></span>
+            <StatusBadge status={v.status} />
+          </motion.button>; })}
+        {matches.length > 0 && <button type="button" className="lx-menu-item" style={{ color: 'var(--accent)' }} onClick={() => { go({ name: 'estoque' }); setOpen(false); }}>Ver todos no estoque <ChevronRight size={14} /></button>}
+      </motion.div>}
+    </AnimatePresence>
+  </div>;
 }

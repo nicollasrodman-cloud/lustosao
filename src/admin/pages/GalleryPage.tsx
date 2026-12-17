@@ -47,6 +47,7 @@ function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
   const toast = useToast();
   const [photos, setPhotos] = useState(() => photosOf(vehicle));
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const changed = photos.join('|') !== photosOf(vehicle).join('|');
   useEffect(() => { dirty.current = changed; }, [changed, dirty]);
@@ -69,11 +70,11 @@ function VehicleGallery({ vehicle }: { vehicle: Vehicle }) {
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <Button onClick={() => go({ name: 'editar', id: vehicle.id })}>Editar dados</Button>
-        <Button variant="primary" icon={<Save size={16} />} loading={saving} disabled={!changed || busy} onClick={save}>{busy ? 'Enviando…' : changed ? 'Salvar fotos' : 'Fotos salvas'}</Button>
+        <Button variant="primary" magnetic icon={<Save size={16} />} bar loading={saving} disabled={!changed} onClick={save} progress={busy ? progress : null} progressLabel={`Enviando ${Math.round((progress ?? 0) * 100)}%`}>{changed ? 'Salvar fotos' : 'Fotos salvas'}</Button>
       </div>
     </div>
     <section className="lx-card lx-card-pad">
-      <PhotoManager initial={photosOf(vehicle)} token={session.token} onChange={onChange} onBusy={setBusy} />
+      <PhotoManager initial={photosOf(vehicle)} token={session.token} onChange={onChange} onBusy={setBusy} onProgress={setProgress} />
     </section>
   </>;
 }

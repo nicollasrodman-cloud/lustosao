@@ -40,7 +40,7 @@ export default function FeaturedPage() {
   return <>
     <div className="lx-head">
       <div><h1 className="lx-h1">Veículos em destaque</h1><p className="lx-lead">Escolha e ordene os veículos que aparecem primeiro no site. O 1º ativo vai para o cartão grande do topo.</p></div>
-      <Button variant="primary" size="lg" icon={<UploadCloud size={18} />} loading={saving} disabled={!changed} onClick={publish}>{changed ? 'Publicar destaques' : 'Destaques publicados'}</Button>
+      <Button variant="primary" size="lg" magnetic bar icon={<UploadCloud size={18} />} loading={saving} disabled={!changed} onClick={publish}>{changed ? 'Publicar destaques' : 'Destaques publicados'}</Button>
     </div>
 
     <div className="lx-grid lx-two">

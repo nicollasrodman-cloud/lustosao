@@ -13,7 +13,7 @@ const newKey = () => `p${Date.now()}-${seq++}`;
  * Photo list for one vehicle. Reports the finished URLs in display order (the first is the main photo)
  * and whether uploads are still running, so the form can wait before saving.
  */
-export function PhotoManager({ initial, token, onChange, onBusy }: { initial: string[]; token: string; onChange: (urls: string[]) => void; onBusy?: (busy: boolean) => void }) {
+export function PhotoManager({ initial, token, onChange, onBusy, onProgress }: { initial: string[]; token: string; onChange: (urls: string[]) => void; onBusy?: (busy: boolean) => void; onProgress?: (p: number | null) => void }) {
   const toast = useToast();
   const [items, setItems] = useState<Item[]>(() => initial.map((url) => ({ key: newKey(), url })));
   const [over, setOver] = useState(false);
@@ -30,6 +30,10 @@ export function PhotoManager({ initial, token, onChange, onBusy }: { initial: st
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
   const busy = items.some((i) => i.preview && !i.error);
   useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
+  // Overall progress of the photos still being sent (optimizing counts as the first 10%).
+  const pending = items.filter((i) => i.preview && !i.error);
+  const overall = pending.length ? pending.reduce((sum, i) => sum + (i.stage === 'otimizando' ? 0.05 : 0.1 + (i.progress ?? 0) * 0.9), 0) / pending.length : null;
+  useEffect(() => { onProgress?.(overall); }, [overall, onProgress]);
   useEffect(() => () => items.forEach((i) => i.preview && URL.revokeObjectURL(i.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = (key: string, p: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...p } : i)));
