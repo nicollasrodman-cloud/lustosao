@@ -1,21 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import React from 'react';
+import { Image, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LazyImage } from './LazyImage';
 
-// The frame takes the photo's own shape, so the whole photo shows: nothing cut off, no side bars.
-// maxHeight keeps tall (portrait) photos from getting huge: the frame narrows instead of cropping.
-const ratios = new Map<string, number>();
+// Every vehicle photo sits in the same 4:3 frame, lying down or standing up.
+// Standing (portrait) photos are framed a bit below the middle, where the car usually is,
+// so mostly sky is trimmed and the car stays whole.
+const RATIO = 4 / 3;
 
 export function FitImage({ uri, style, accessibilityLabel, lazy, maxHeight }: { uri: string; style?: StyleProp<ViewStyle>; accessibilityLabel?: string; lazy?: boolean; maxHeight?: number }) {
-  const [ratio, setRatio] = useState<number>(() => ratios.get(uri) ?? 4 / 3);
-  useEffect(() => {
-    if (ratios.has(uri)) { setRatio(ratios.get(uri)!); return; }
-    let alive = true;
-    Image.getSize(uri, (w, h) => { if (!w || !h) return; ratios.set(uri, w / h); if (alive) setRatio(w / h); }, () => {});
-    return () => { alive = false; };
-  }, [uri]);
+  const frame = [{ width: '100%', aspectRatio: RATIO, overflow: 'hidden' } as ViewStyle, style, maxHeight ? { maxWidth: Math.round(maxHeight * RATIO), alignSelf: 'center' as const } : null];
+  if (Platform.OS === 'web') {
+    return <View style={frame}>
+      {React.createElement('img', { src: uri, alt: accessibilityLabel || '', loading: lazy ? 'lazy' : 'eager', decoding: 'async', draggable: false,
+        style: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 85%' } })}
+    </View>;
+  }
   const Img = lazy ? LazyImage : Image;
-  return <View style={[{ width: '100%', aspectRatio: ratio, overflow: 'hidden' }, style, maxHeight ? { maxWidth: Math.round(maxHeight * ratio), alignSelf: 'center' } : null]}>
-    <Img source={{ uri }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={accessibilityLabel} />
-  </View>;
+  return <View style={frame}><Img source={{ uri }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={accessibilityLabel} /></View>;
 }
