@@ -9,6 +9,9 @@ import { motion } from '../web/motion';
 const YELLOW = '#FFC107';
 const BLACK = '#0A0A0A';
 const WHITE = '#FFFFFF';
+const GOLD = '#E3C58B';
+const INK = '#17130A';
+const BRONZE = '#80550C';
 const font = 'Satoshi, Arial, sans-serif';
 const WORDS = ['carro', 'SUV', 'Toyota', 'Jeep', 'Fiat', 'seminovo'];
 
@@ -45,14 +48,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 
   return (
     <View style={[styles.hero, { minHeight }]} {...motion({ spotlight: true })}>
-      <Animated.View style={[StyleSheet.absoluteFill, zoomStyle]} pointerEvents="none">
-        <Image source={{ uri: images[0] }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
-        {images[1] && <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]}><Image source={{ uri: images[1] }} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} /></Animated.View>}
-      </Animated.View>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,8,8,0.55)' },
-        web({ backgroundColor: 'transparent', backgroundImage: compact
-          ? 'linear-gradient(180deg, rgba(8,8,8,.55) 0%, rgba(8,8,8,.62) 45%, rgba(8,8,8,.94) 100%)'
-          : 'linear-gradient(90deg, rgba(8,8,8,.94) 0%, rgba(8,8,8,.74) 42%, rgba(8,8,8,.28) 72%, rgba(8,8,8,.5) 100%), linear-gradient(180deg, transparent 70%, rgba(8,8,8,.9) 100%)' })]} />
+      {/* Golden-beige background with a very soft gradient. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GOLD }, web({ backgroundImage: 'linear-gradient(160deg, #EDD7A6 0%, #E3C58B 55%, #D8B475 100%)' })]} />
 
       <View style={[styles.grid, { maxWidth, paddingHorizontal: compact ? 20 : 34, paddingTop: compact ? 108 : 132, paddingBottom: compact ? 76 : 96, flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32 }]}>
         <View style={{ flex: wide ? 1 : undefined, maxWidth: 700, zIndex: 2 }}>
@@ -67,12 +64,12 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
           </Animated.Text>
 
           <Animated.View entering={enter(580)} style={[styles.actions, { flexDirection: compact ? 'column' : 'row' }]}>
-            <AnimatedPressable onPress={onStock} accessibilityRole="button" accessibilityLabel="Ver estoque" style={[styles.primary, compact && { width: '100%' }]} {...motion({ magnetic: true, ripple: 'dark' })}>
+            <AnimatedPressable onPress={onStock} accessibilityRole="button" accessibilityLabel="Ver estoque" style={[styles.primary, compact && { width: '100%' }]} {...motion({ magnetic: true, ripple: 'light' })}>
               <Text style={styles.primaryText}>Ver estoque</Text>
-              <View style={styles.primaryIcon}><Feather name="arrow-down-right" size={18} color={YELLOW} /></View>
+              <View style={styles.primaryIcon}><Feather name="arrow-down-right" size={18} color={BLACK} /></View>
             </AnimatedPressable>
             <AnimatedPressable onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar com um vendedor no WhatsApp" style={[styles.secondary, compact && { width: '100%' }, web({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' })]} {...motion({ magnetic: true, ripple: 'light' })}>
-              <FontAwesome name="whatsapp" size={19} color={WHITE} />
+              <FontAwesome name="whatsapp" size={19} color={INK} />
               <Text style={styles.secondaryText}>Falar com um vendedor</Text>
             </AnimatedPressable>
           </Animated.View>
@@ -83,7 +80,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               { icon: 'credit-card' as const, text: 'Financiamento' },
               { icon: 'refresh-cw' as const, text: 'Avaliamos seu usado' },
             ].map((item) => (
-              <View key={item.text} style={styles.trustItem}><Feather name={item.icon} size={15} color={YELLOW} /><Text style={styles.trustText}>{item.text}</Text></View>
+              <View key={item.text} style={styles.trustItem}><Feather name={item.icon} size={15} color={BRONZE} /><Text style={styles.trustText}>{item.text}</Text></View>
             ))}
           </Animated.View>
         </View>
@@ -120,20 +117,20 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 }
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', overflow: 'hidden', backgroundColor: '#0D0D0D', justifyContent: 'center' },
+  hero: { width: '100%', overflow: 'hidden', backgroundColor: GOLD, justifyContent: 'center' },
   grid: { width: '100%', alignSelf: 'center', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: WHITE, fontFamily: font, fontWeight: '900', letterSpacing: -1.6 },
-  titleAccent: { color: YELLOW },
-  lead: { color: 'rgba(255,255,255,0.8)', fontFamily: font, fontWeight: '400', maxWidth: 560, marginTop: 20 },
+  title: { color: INK, fontFamily: font, fontWeight: '900', letterSpacing: -1.6 },
+  titleAccent: { color: BRONZE },
+  lead: { color: 'rgba(23,19,10,0.78)', fontFamily: font, fontWeight: '400', maxWidth: 560, marginTop: 20 },
   actions: { gap: 12, marginTop: 30, alignItems: 'stretch' },
-  primary: { minHeight: 58, paddingLeft: 26, paddingRight: 8, borderRadius: 999, backgroundColor: YELLOW, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
-  primaryText: { color: BLACK, fontFamily: font, fontWeight: '800', fontSize: 16 },
-  primaryIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: BLACK, alignItems: 'center', justifyContent: 'center' },
-  secondary: { minHeight: 58, paddingHorizontal: 24, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  secondaryText: { color: WHITE, fontFamily: font, fontWeight: '700', fontSize: 16 },
+  primary: { minHeight: 58, paddingLeft: 26, paddingRight: 8, borderRadius: 999, backgroundColor: BLACK, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
+  primaryText: { color: WHITE, fontFamily: font, fontWeight: '800', fontSize: 16 },
+  primaryIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  secondary: { minHeight: 58, paddingHorizontal: 24, borderRadius: 999, backgroundColor: 'rgba(23,19,10,0.06)', borderWidth: 1, borderColor: 'rgba(23,19,10,0.28)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  secondaryText: { color: INK, fontFamily: font, fontWeight: '700', fontSize: 16 },
   trust: { gap: 18, marginTop: 30 },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  trustText: { color: 'rgba(255,255,255,0.82)', fontFamily: font, fontWeight: '600', fontSize: 13 },
+  trustText: { color: 'rgba(23,19,10,0.82)', fontFamily: font, fontWeight: '600', fontSize: 13 },
   featured: { borderRadius: 28, padding: 18, backgroundColor: 'rgba(22,22,22,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   featuredKicker: { color: YELLOW, fontFamily: font, fontWeight: '800', fontSize: 11, letterSpacing: 1.6 },
   featuredImageWrap: { height: 210, borderRadius: 18, overflow: 'hidden', backgroundColor: '#1D1D1D', marginTop: 14 },
