@@ -16,7 +16,6 @@ import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from '../data';
 import { POSTO_MAPS_URL } from '../location';
 import { useVehicleFavorites } from '../useVehicleFavorites';
 import { GlassHeader } from '../components/GlassHeader';
-import { IntroMotion } from '../components/IntroMotion';
 import { VehiclesHero } from '../components/VehiclesHero';
 import { FeaturedStrip } from '../components/FeaturedStrip';
 import { ReviewsShowcase } from '../components/ReviewsShowcase';
@@ -166,7 +165,6 @@ export function VehiclesPage() {
   return (
     <View style={styles.app}>
       <StatusBar barStyle="light-content" />
-      <IntroMotion />
       <GlassHeader compact={compact} solid={headerSolid} maxWidth={maxWidth} navItems={navItems} activeId={activeSection} onNavigate={goTo} onVisit={goToSite}
         onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} />
       {!reduceMotion && <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, height: 3, backgroundColor: YELLOW, zIndex: 50 }, progressStyle]} />}
@@ -192,7 +190,7 @@ export function VehiclesPage() {
       >
         <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <VehiclesHero compact={compact} wide={wide} maxWidth={maxWidth} images={HERO_IMAGES} vehicles={vehicles} loading={loadingStock} reduceMotion={reduceMotion}
-            minHeight={compact ? Math.max(640, Math.min(height, 820)) : Math.max(height, 720)}
+            minHeight={compact ? 0 : Math.max(height, 720)}
             onStock={() => goTo('estoque')} onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}
             onOpenVehicle={openVehicle} />
         </View>
@@ -220,6 +218,11 @@ export function VehiclesPage() {
                     <Text style={{ color: BLACK, fontWeight: '700', fontSize: compact ? 11 : 13 }}>{compact ? 'Limpar' : 'Limpar filtros'}</Text>
                   </AnimatedPressable>
                 </View>
+                {compact && !mobileFiltersExpanded && stockBrands.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 6 }}>
+                  {stockBrands.map(brand => <AnimatedPressable key={brand} accessibilityRole="button" accessibilityState={{ selected: brand === stockBrand }} onPress={() => setStockBrand(brand)} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 999, backgroundColor: brand === stockBrand ? BLACK : WHITE, borderWidth: 1, borderColor: brand === stockBrand ? BLACK : '#DDD' }}>
+                    <Text style={{ color: brand === stockBrand ? WHITE : BLACK, fontSize: 12, fontWeight: '700' }}>{brand}</Text>
+                  </AnimatedPressable>)}
+                </ScrollView>}
                 {(!compact || mobileFiltersExpanded) && <View style={{ gap: compact ? 10 : 14 }}>
                 <View style={{ gap: 7 }}>
                   <Text style={{ color: '#555', fontSize: 11, fontWeight: '800', letterSpacing: 1 }}>MARCA</Text>
@@ -275,7 +278,7 @@ export function VehiclesPage() {
                   </View>
                 </View>
                 </View>}
-                {compact && !mobileFiltersExpanded && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: 12 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo' : 'veículos'}</Text><Text style={{ color: '#666', fontSize: 11 }}>Toque em Filtros para refinar</Text></View>}
+                {compact && !mobileFiltersExpanded && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Text style={{ color: BLACK, fontWeight: '800', fontSize: 12 }}>{shownVehicles.length} {shownVehicles.length === 1 ? 'veículo' : 'veículos'}</Text><Text style={{ color: '#666', fontSize: 11 }}>Mais filtros em Filtros</Text></View>}
               </View>
             )}
             {loadingStock ? <View style={[styles.stockGrid, { flexDirection: 'row', gap: compact ? 8 : 18 }]} accessibilityLabel="Carregando estoque">
@@ -491,6 +494,9 @@ export function VehiclesPage() {
         </View>
       </ScrollView>
 
+      {compact && showTop && activeSection !== 'estoque' && <AnimatedPressable onPress={() => goTo('estoque')} accessibilityRole="button" accessibilityLabel="Ver veículos em estoque" style={{ position: 'absolute', zIndex: 30, bottom: 70, alignSelf: 'center', left: '50%', transform: [{ translateX: -78 }], width: 156, height: 46, borderRadius: 23, backgroundColor: BLACK, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 8px 24px rgba(0,0,0,.28)' } as any}>
+        <Feather name="search" size={16} color={YELLOW} /><Text style={{ color: WHITE, fontWeight: '800', fontSize: 14 }}>Ver estoque</Text>
+      </AnimatedPressable>}
       <BackToTop visible={showTop} onPress={() => smoothScrollTo(scrollRef.current, scrollY.current, 0, reduceMotion)} right={compact ? 16 : 26} bottom={(compact ? 16 : 26) + 70} />
       <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} accessibilityRole="button" accessibilityLabel="Falar pelo WhatsApp" style={[styles.floatingWhats, { right: compact ? 16 : 26, bottom: compact ? 16 : 26 }]} {...motion({ magnetic: true, ripple: 'dark' })}>
         <FontAwesome name="whatsapp" size={25} color={BLACK} />

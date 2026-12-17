@@ -7,10 +7,6 @@ import { Feather } from '@expo/vector-icons';
 const CONSENT_KEY = 'lustosao-site-preferences-v1';
 type Choice = 'essential' | 'all';
 
-function introPlaying() {
-  try { return window.location.pathname.startsWith('/veiculos') && (!sessionStorage.getItem('lx-intro-seen') || !!(window as any).__lxIntro); } catch { return false; }
-}
-
 export function hasExternalMediaConsent() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
   try { return window.localStorage.getItem(CONSENT_KEY) === 'all'; } catch { return false; }
@@ -61,9 +57,7 @@ export function SitePolicies() {
       setSelected(stored);
     } else {
       setHasChoice(false);
-      // Wait for the opening animation (IntroMotion) to finish before asking.
-      const t = setTimeout(() => setVisible(true), introPlaying() ? 2300 : 0);
-      return () => clearTimeout(t);
+      setVisible(true);
     }
   }, []);
 
