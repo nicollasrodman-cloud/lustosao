@@ -12,7 +12,7 @@ const WHITE = '#FFFFFF';
 const font = 'Satoshi, Arial, sans-serif';
 const WORDS = ['carro', 'SUV', 'Toyota', 'Jeep', 'Fiat', 'seminovo'];
 
-export type HeroVehicle = { featured?: boolean; id: string; brand: string; model: string; year: string; mileage?: string; price: number; image_url?: string; description?: string };
+export type HeroVehicle = { featured?: boolean; id: string; brand: string; model: string; year: string; mileage?: string; price: number; promo_price?: number | null; image_url?: string; description?: string };
 type Props = {
   compact: boolean; wide: boolean; minHeight: number; maxWidth: number; images: string[];
   vehicles: HeroVehicle[]; loading: boolean; reduceMotion: boolean;
@@ -103,7 +103,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <Text style={styles.featuredModel} numberOfLines={1}>{featured.model}</Text>
               <Text style={styles.featuredMeta}>{featured.year}{featured.mileage ? ` · ${featured.mileage}` : ''}</Text>
               <View style={styles.featuredFoot}>
-                <Text style={styles.featuredPrice}>R$ {Number(featured.price).toLocaleString('pt-BR')}</Text>
+                <Text style={styles.featuredPrice}>R$ {Number(featured.promo_price || featured.price).toLocaleString('pt-BR')}</Text>
                 <View style={styles.featuredGo}><Feather name="arrow-up-right" size={18} color={BLACK} /></View>
               </View>
             </AnimatedPressable> : <View style={styles.brandGrid}>

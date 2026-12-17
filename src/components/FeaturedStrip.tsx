@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { AnimatedPressable } from './AnimatedPressable';
 import { motion } from '../web/motion';
 
-type Item = { id: string | number; brand: string; model: string; year: string; mileage?: string; price: number | string; image_url?: string };
+type Item = { id: string | number; brand: string; model: string; year: string; mileage?: string; price: number | string; promo_price?: number | null; image_url?: string };
 
 const YELLOW = '#FFC107';
 const font = 'Satoshi, Arial, sans-serif';
@@ -37,7 +37,7 @@ export function FeaturedStrip({ items, compact, maxWidth, onOpen }: {
                   <Text style={styles.model} numberOfLines={1}>{v.model}</Text>
                   <Text style={styles.meta} numberOfLines={1}>{v.year}{v.mileage ? ` · ${v.mileage}` : ''}</Text>
                   <View style={styles.foot}>
-                    <Text style={styles.price}>R$ {Number(v.price).toLocaleString('pt-BR')}</Text>
+                    <Text style={styles.price}>R$ {Number(v.promo_price || v.price).toLocaleString('pt-BR')}</Text>
                     <View style={styles.go}><Feather name="arrow-up-right" size={17} color="#111" /></View>
                   </View>
                 </View>

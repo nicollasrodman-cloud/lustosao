@@ -33,12 +33,12 @@ export default function App() {
   }, []);
   const path = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '';
   let page: React.ReactNode;
-  if (path === '/admin') page = <AdminPage />;
+  if (path === '/admin' || path.startsWith('/admin/')) page = <AdminPage />;
   else if (path === '/veiculos') page = <PageEntrance><VehiclesPage /></PageEntrance>;
   else if (path.startsWith('/veiculos/')) page = <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
   else if (path === '/supermercado') page = <PageEntrance><SupermarketPage /></PageEntrance>;
   else if (path === '/postos' || path === '/postos/2000') page = <PageEntrance><StationsPage second={path === '/postos/2000'} /></PageEntrance>;
   else if (path === '/transportadora') page = <PageEntrance><TransportadoraPage /></PageEntrance>;
   else page = <BusinessHome />;
-  return <><Suspense fallback={<RouteLoading />}>{page}</Suspense>{path !== '/admin' && <SitePolicies />}</>;
+  return <><Suspense fallback={<RouteLoading />}>{page}</Suspense>{!path.startsWith('/admin') && <SitePolicies />}</>;
 }
