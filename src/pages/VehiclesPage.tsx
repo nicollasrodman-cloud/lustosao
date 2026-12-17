@@ -30,9 +30,19 @@ const maxWidth = 1160;
 const waLink = (message: string) => `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 // Where the visitor was in the stock list when they opened a vehicle, so "Voltar" brings them back there.
 const RETURN_KEY = 'lustosao-veiculos-retorno';
-const saveReturnPoint = (y: number) => {
+const saveReturnPoint = (y: number, id?: string) => {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-  try { window.sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y, at: Date.now() })); } catch {}
+  // Remember where the opened car's card sat on screen, so we can put it back in the same spot.
+  const card = id ? document.getElementById('carro-' + id) : null;
+  const top = card ? card.getBoundingClientRect().top : null;
+  try { window.sessionStorage.setItem(RETURN_KEY, JSON.stringify({ y, id, top, at: Date.now() })); } catch {}
+};
+const peekReturnPoint = (): { y: number; id?: string; top: number | null } | null => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(RETURN_KEY) || 'null');
+    return saved && Date.now() - saved.at < 30 * 60 * 1000 && Number.isFinite(saved.y) ? saved : null;
+  } catch { return null; }
 };
 const takeReturnPoint = (): number | null => {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
@@ -129,14 +139,31 @@ export function VehiclesPage() {
   useEffect(() => {
     if (loadingStock || restoredReturn.current) return;
     restoredReturn.current = true;
-    const y = takeReturnPoint();
-    if (y === null) return;
+    const saved = peekReturnPoint();
+    takeReturnPoint();
+    if (!saved) return;
     openedStockAnchor.current = true;
-    // Wait two frames so the stock grid has its final height before jumping back.
-    requestAnimationFrame(() => requestAnimationFrame(() => scrollRef.current?.scrollTo({ y, animated: false })));
+    // Sections above the stock keep settling (images, featured strip), so re-align on the car's card a few times.
+    const node: HTMLElement | null = (scrollRef.current as any)?.getScrollableNode?.() ?? null;
+    let stop = false;
+    const quit = () => { stop = true; };
+    window.addEventListener('wheel', quit, { once: true, passive: true });
+    window.addEventListener('touchstart', quit, { once: true, passive: true });
+    const place = () => {
+      if (stop || !node) return;
+      const card = saved.id ? document.getElementById('carro-' + saved.id) : null;
+      if (card && saved.top !== null) {
+        const delta = card.getBoundingClientRect().top - saved.top;
+        if (Math.abs(delta) > 2) node.scrollTop += delta;
+      } else if (Math.abs(node.scrollTop - saved.y) > 2) node.scrollTop = saved.y;
+    };
+    // Keep it aligned for a few seconds while photos and sections above finish loading.
+    const timer = setInterval(place, 120);
+    requestAnimationFrame(place);
+    setTimeout(() => { clearInterval(timer); window.removeEventListener('wheel', quit); window.removeEventListener('touchstart', quit); }, 4000);
   }, [loadingStock]);
   const openVehicle = (vehicleId: string) => {
-    saveReturnPoint(scrollY.current);
+    saveReturnPoint(scrollY.current, vehicleId);
     goToSite('/veiculos/' + encodeURIComponent(vehicleId));
   };
 
@@ -294,7 +321,7 @@ export function VehiclesPage() {
               {shownVehicles.map((vehicle, cardIndex) => {
                 const id = String(vehicle.id);
                 const favorite = isFavorite(id);
-                return <View key={id} {...motion({ reveal: 'up', delay: (cardIndex % (compact ? 2 : 3)) * 90, tilt: !compact })} style={[styles.publicVehicleCard, compact ? { width: '48%', minWidth: 0, maxWidth: '48%', borderRadius: 13 } : { width: '31%' }]}>
+                return <View key={id} nativeID={'carro-' + id} {...motion({ reveal: 'up', delay: (cardIndex % (compact ? 2 : 3)) * 90, tilt: !compact })} style={[styles.publicVehicleCard, compact ? { width: '48%', minWidth: 0, maxWidth: '48%', borderRadius: 13 } : { width: '31%' }]}>
                   <View style={{ position: 'relative' }}>
                     {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={[styles.publicVehicleImage, compact && { height: 112 }]} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, compact && { height: 112 }, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={compact ? 22 : 33} color="#777" /><Text style={{ color: '#666', fontWeight: '700', fontSize: compact ? 10 : 14 }}>Foto sob consulta</Text></View>}
                     <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: compact ? 7 : 12, right: compact ? 7 : 12, width: compact ? 30 : 42, height: compact ? 30 : 42, borderRadius: compact ? 15 : 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
