@@ -13,40 +13,6 @@ const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replac
 const fromB64url = (value: string) => Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
 const enc = new TextEncoder();
 const json = (value: unknown, status = 200, headers: Record<string,string> = {}) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json", ...headers } });
-const wmLoginUrl = "https://integracao.webmotors.com.br/wsLoginSistemaRevendedor.asmx";
-const wmStockUrl = "https://integracao.webmotors.com.br/wsEstoqueRevendedorWebMotors.asmx";
-const wmNamespace = "www.webmotors.com.br/wsEstoqueRevendedorWebMotors";
-const xmlEscape = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
-const xmlValue = (xml: string, tag: string) => {
-  const match = xml.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i"));
-  return match?.[1]?.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">" ).trim() ?? "";
-};
-async function wmSoap(url: string, operation: string, namespace: string, inner: string) {
-  const envelope = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><${operation} xmlns="${namespace}">${inner}</${operation}></soap:Body></soap:Envelope>`;
-  const response = await fetch(url, { method: "POST", headers: { "content-type": "text/xml; charset=utf-8", SOAPAction: `"${namespace}/${operation}"` }, body: envelope });
-  const text = await response.text();
-  if (!response.ok || /<soap:Fault|<Fault/i.test(text)) throw new Error("A Webmotors recusou a solicitação. Confira a conta e os dados do anúncio.");
-  return text;
-}
-function wmCatalog(xml: string, itemTag: string, codeTags: string[], labelTags: string[]) {
-  return Array.from(xml.matchAll(new RegExp(`<${itemTag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${itemTag}>`, "gi"))).map((match) => {
-    const block = match[1];
-    const value = codeTags.map((tag) => xmlValue(block, tag)).find(Boolean) ?? "";
-    const label = labelTags.map((tag) => xmlValue(block, tag)).find(Boolean) ?? "";
-    const type = xmlValue(block, "TipoAnuncio");
-    return value && label && !/^(string|decimal|int)$/i.test(label) ? { value, label, ...(type && !/^(string)$/i.test(type) ? { type } : {}) } : null;
-  }).filter((item): item is { value: string; label: string } => !!item);
-}
-async function wmCatalogCall(hash: string, operation: string, params = "") {
-  return await wmSoap(wmStockUrl, operation, wmNamespace, `<pHashAutenticacao>${xmlEscape(hash)}</pHashAutenticacao>${params}`);
-}
-async function wmAuthenticate(cnpj: string, email: string, password: string) {
-  const inner = `<cnpj>${xmlEscape(cnpj.replace(/\D/g, ""))}</cnpj><email>${xmlEscape(email)}</email><senha>${xmlEscape(password)}</senha>`;
-  const response = await wmSoap(wmLoginUrl, "autenticar", "www.webmotors.com.br/wsLoginSistemaRevendedor", inner);
-  const hash = xmlValue(response, "HashAutenticacao");
-  if (!hash || hash.toLowerCase() === "string") throw new Error("Não foi possível autenticar. Confira o CNPJ, o e-mail, a senha e a liberação da integração na Webmotors.");
-  return hash;
-}
 
 function cors(origin: string | null) {
   // Only the official site, local dev and this project's own Vercel previews.
@@ -185,88 +151,6 @@ Deno.serve(async (req: Request) => {
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const user = await verifyToken(token);
     if (!user) return json({ error: "Sessão expirada. Entre novamente." }, 401, headers);
-    if (action === "webmotors_authenticate") {
-      const cnpj = String(body.cnpj ?? "");
-      const email = String(body.email ?? "").trim();
-      const password = String(body.password ?? "");
-      if (cnpj.replace(/\D/g, "").length !== 14 || !email || !password) return json({ error: "Informe o CNPJ, o e-mail e a senha da conta de revendedor." }, 400, headers);
-      const hash = await wmAuthenticate(cnpj, email, password);
-      const catalogsXml = await Promise.all(["ObterMarca", "ObterModalidade", "ObterCambio", "ObterCombustivel", "ObterCores", "ObterNumeroPortas"].map((operation) => wmCatalogCall(hash, operation)));
-      const catalogs = {
-        brands: wmCatalog(catalogsXml[0], "MarcaWM", ["CodigoMarca"], ["NomeMarca"]),
-        modalities: wmCatalog(catalogsXml[1], "ModalidadeWM", ["CodigoModalidade"], ["Descricao"]),
-        transmissions: wmCatalog(catalogsXml[2], "TipoCambioWM", ["CodigoCambio"], ["Descricao"]),
-        fuels: wmCatalog(catalogsXml[3], "CombustivelWM", ["CodigoCombustivel"], ["Descricao"]),
-        colors: wmCatalog(catalogsXml[4], "CorWM", ["CodigoCor"], ["Descricao"]),
-        doors: wmCatalog(catalogsXml[5], "NumeroPortasWM", ["CodigoPortas"], ["Descricao"]),
-      };
-      return json({ hash, catalogs }, 200, headers);
-    }
-    if (action === "webmotors_models" || action === "webmotors_versions") {
-      const hash = String(body.hash ?? "");
-      if (!hash || hash.length > 500) return json({ error: "Conecte novamente sua conta Webmotors." }, 400, headers);
-      if (action === "webmotors_models") {
-        const code = String(body.brand_code ?? "").replace(/[^\d]/g, "");
-        if (!code) return json({ error: "Selecione uma marca." }, 400, headers);
-        const xml = await wmCatalogCall(hash, "ObterModelo", `<pCodigoMarca>${code}</pCodigoMarca>`);
-        return json({ options: wmCatalog(xml, "ModeloWM", ["CodigoModelo"], ["NomeModelo"]) }, 200, headers);
-      }
-      const code = String(body.model_code ?? "").replace(/[^\d]/g, "");
-      if (!code) return json({ error: "Selecione um modelo." }, 400, headers);
-      const xml = await wmCatalogCall(hash, "ObterVersao", `<pCodigoModelo>${code}</pCodigoModelo><pDataInicioAtualizacao>2000-01-01T00:00:00</pDataInicioAtualizacao><pDataFimAtualizacao>2099-12-31T23:59:59</pDataFimAtualizacao>`);
-      return json({ options: wmCatalog(xml, "Versao", ["CodigoVersao"], ["NomeVersao"]) }, 200, headers);
-    }
-    if (action === "publish_webmotors") {
-      const hash = String(body.hash ?? "");
-      const v = body.vehicle ?? {};
-      const wm = v.webmotors_data ?? {};
-      const required = ["modality", "brand_code", "model_code", "version_code", "transmission", "doors", "color", "fuel"];
-      const missing = required.filter((field) => !String(wm[field] ?? "").trim());
-      if (!hash || missing.length) return json({ error: missing.length ? "Complete os campos técnicos exigidos pela Webmotors." : "Conecte novamente sua conta Webmotors.", missing }, 400, headers);
-      const yearDigits = String(v.year ?? "").match(/(19|20)\d{2}/g) ?? [];
-      const manufactureYear = Number(wm.manufacture_year || yearDigits[0]);
-      const modelYear = Number(wm.model_year || yearDigits[1] || yearDigits[0]);
-      const km = Number(String(v.mileage ?? "").replace(/\D/g, "")) || 0;
-      const price = Number(v.price);
-      if (!manufactureYear || !modelYear || !price) return json({ error: "Confira ano de fabricação, ano do modelo e preço." }, 400, headers);
-      const adId = String(wm.ad_id ?? "0").replace(/\D/g, "") || "0";
-      const xmlValueTag = (name: string, value: unknown) => `<${name}>${xmlEscape(value)}</${name}>`;
-      const fields = [
-        ["CodigoAnuncio", adId], ["CodigoModalidade", wm.modality], ["TipoAnuncio", wm.ad_type || "Carro"],
-        ["CodigoMarca", wm.brand_code], ["CodigoModelo", wm.model_code], ["CodigoVersao", wm.version_code],
-        ["AnoDoModelo", modelYear], ["AnoFabricacao", manufactureYear], ["Km", km],
-        ["CodigoCambio", wm.transmission], ["DescricaoCambio", wm.transmission_label || ""], ["NrPortas", wm.doors],
-        ["CodigoCor", wm.color], ["DescricaoCor", wm.color_label || ""], ["CodigoCombustivel", wm.fuel], ["DescricaoCombustivel", wm.fuel_label || ""],
-        ["Blindado", ""], ["AdaptadoDeficientesFisicos", ""], ["UnicoDono", ""], ["Alienado", ""],
-        ["IpvaPago", ""], ["NaoAceitaTroca", ""], ["RevisadoOficinaAgendaDoCarro", ""], ["RevisoesEmConcessionaria", ""],
-        ["GarantiaDeFabrica", ""], ["Licenciado", ""], ["Leilao", ""], ["PrecoReal", price], ["PrecoVenda", price],
-        ["Observacao", String(v.description ?? "").slice(0, 2000)],
-      ];
-      const ad = `<pAnuncio>${fields.map(([key, value]) => xmlValueTag(key as string, value)).join("")}</pAnuncio>`;
-      const operation = adId === "0" ? "IncluirCarro" : "AlterarCarro";
-      const resultXml = await wmCatalogCall(hash, operation, ad);
-      const rawId = xmlValue(resultXml, "CodigoAnuncio");
-      const numericId = Number(rawId);
-      const id = Number.isInteger(numericId) && numericId > 0 ? String(numericId) : "";
-      const returnCode = xmlValue(resultXml, "CodigoRetorno");
-      if (!id || !/^\d+$/.test(id) || id === "0" || (returnCode && !["0", "1", "OK"].includes(returnCode.toUpperCase()))) {
-        return json({ error: `A Webmotors não confirmou o anúncio (retorno ${returnCode || "sem código"}). Confira os dados e tente novamente.` }, 502, headers);
-      }
-      const webmotorsData = { ...wm, ad_id: id, status: "published", published_at: new Date().toISOString() };
-      const saveId = String(v.id ?? "");
-      if (!saveId) return json({ error: "O anúncio foi criado, mas não foi possível vincular ao veículo do site." }, 500, headers);
-      const { error: persistError } = await supabase.from("lustosao_vehicles").update({ webmotors_data: webmotorsData, updated_at: new Date().toISOString() }).eq("id", saveId);
-      if (persistError) throw persistError;
-      const imageUrls = Array.isArray(v.image_urls) ? v.image_urls.filter((url: unknown) => typeof url === "string" && /^https:\/\//.test(url)).slice(0, 20) : [];
-      const photoErrors: string[] = [];
-      if (adId === "0") {
-        for (const imageUrl of imageUrls) {
-          try { await wmCatalogCall(hash, "IncluirFotoUrl", `<oUrlImagem>${xmlEscape(imageUrl)}</oUrlImagem><pCodigoAnuncio>${id}</pCodigoAnuncio>`); }
-          catch { photoErrors.push(imageUrl); }
-        }
-      }
-      return json({ success: true, ad_id: id, webmotors_data: webmotorsData, photo_errors: photoErrors }, 200, headers);
-    }
     if (action === "admin_list") {
       const { data, error } = await supabase.from("lustosao_vehicles").select("*").order("created_at", { ascending: false });
       if (error) throw error;
