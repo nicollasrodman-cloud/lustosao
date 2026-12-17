@@ -116,7 +116,7 @@ function Login({ onLogin }: { onLogin: (s: Session) => void; theme: string; setT
     <div className="lx-login-beam" aria-hidden />
     <motion.form ref={scope} onSubmit={submit} className="lx-login-card" noValidate
       initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease }}>
-      <div className="lx-login-mark"><span>L</span></div>
+      <img className="lx-login-logo" src="/images/logo-lustosao-veiculos-branca.png" alt="Lustosão Veículos" />
       <h1 className="lx-login-title">Entrar no painel</h1>
       <p className="lx-login-sub">Informe seus dados para acessar a gestão da loja.</p>
       <label className="lx-login-field">
@@ -335,8 +335,8 @@ function SideBar({ route, go, counts, collapsed, onLogout }: { route: Route; go:
   };
   return <aside className="lx-side" aria-label="Menu do painel">
     <div className="lx-brand">
-      <div className="lx-logo">L</div>
-      <div className="lx-brand-text lx-hide-c">Lustosão<small>Veículos · Gestão</small></div>
+      <div className="lx-logo lx-logo-mini">L</div>
+      <span className="lx-brand-img lx-hide-c"><img src="/images/logo-lustosao-veiculos-branca.png" alt="Lustosão Veículos" /></span>
     </div>
     <nav className="lx-nav" ref={navRef}>
       <motion.span className="lx-item-bg" style={indicator} aria-hidden />

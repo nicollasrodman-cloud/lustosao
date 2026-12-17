@@ -20,6 +20,12 @@ export const ADMIN_CSS = `
 .lx[data-collapsed=true] .lx-side{width:80px}
 .lx-brand{display:flex;align-items:center;gap:12px;padding:8px;min-height:48px}
 .lx-logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:900;font-size:16px;flex-shrink:0}
+.lx-logo-mini{display:none}
+.lx[data-collapsed=true] .lx-logo-mini{display:grid}
+.lx-brand-img{display:flex;align-items:center;padding:6px 10px;border-radius:12px}
+.lx-brand-img img{width:168px;height:auto;display:block}
+.lx[data-theme=light] .lx-brand-img{background:#141414}
+.lx-login-logo{align-self:center;width:200px;height:auto;margin-bottom:4px;filter:drop-shadow(0 6px 18px rgba(255,160,0,.18))}
 .lx-brand-text{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:-.01em}
 .lx-brand-text small{display:block;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
 .lx-nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;overflow-x:hidden;margin:8px -4px 0;padding:0 4px}
