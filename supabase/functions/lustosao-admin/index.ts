@@ -148,6 +148,31 @@ Deno.serve(async (req: Request) => {
       const vehicles = (data ?? []).map(({ featured_enabled, ...v }) => ({ ...v, featured: v.featured && featured_enabled !== false }));
       return json({ vehicles }, 200, headers);
     }
+    if (action === "evaluation_submit") {
+      // Public "Avalie seu carro" form. Photos go to a private bucket through one-time upload links.
+      const clip = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+      const name = clip(body.name, 80), phone = clip(body.phone, 30).replace(/[^0-9()+ -]/g, ""), car = clip(body.car, 120);
+      const answers = Array.isArray(body.answers) ? body.answers.slice(0, 6).map((a: any) => ({ q: clip(a?.q, 120), a: clip(a?.a, 80) })) : [];
+      const photos = Math.max(0, Math.min(8, Math.floor(Number(body.photo_count) || 0)));
+      if (name.length < 2 || phone.replace(/\D/g, "").length < 10 || car.length < 2 || answers.length !== 6 || answers.some((a: any) => !a.q || !a.a)) {
+        return json({ error: "Preencha nome, WhatsApp, o carro e todas as respostas." }, 400, headers);
+      }
+      const ipHash = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("lx-eval:" + clientIp(req))))).slice(0, 32);
+      const since = new Date(Date.now() - 3600e3).toISOString();
+      const { count } = await supabase.from("lustosao_evaluations").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gt("created_at", since);
+      if ((count ?? 0) >= 5) return json({ error: "Recebemos vários envios seus. Tente de novo em uma hora ou fale pelo WhatsApp." }, 429, headers);
+      const id = crypto.randomUUID();
+      const paths = Array.from({ length: photos }, (_, i) => `${id}/${i + 1}.jpg`);
+      const { error } = await supabase.from("lustosao_evaluations").insert({ id, name, phone, car, answers, photo_paths: paths, ip_hash: ipHash });
+      if (error) throw error;
+      const uploads: string[] = [];
+      for (const path of paths) {
+        const { data, error: upErr } = await supabase.storage.from("lustosao-avaliacoes").createSignedUploadUrl(path);
+        if (upErr) throw upErr;
+        uploads.push(data.signedUrl);
+      }
+      return json({ success: true, uploads }, 200, headers);
+    }
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const user = await verifyToken(token);
     if (!user) return json({ error: "Sessão expirada. Entre novamente." }, 401, headers);
@@ -289,6 +314,39 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       const { data: publicData } = supabase.storage.from("lustosao-veiculos").getPublicUrl(path);
       return json({ image_url: publicData.publicUrl }, 200, headers);
+    }
+    if (action === "evaluations_list") {
+      const { data, error } = await supabase.from("lustosao_evaluations").select("id,created_at,status,name,phone,car,answers,photo_paths").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      const rows = data ?? [];
+      const all = rows.flatMap(r => r.photo_paths ?? []);
+      const signed = new Map<string, string>();
+      if (all.length) {
+        const { data: links } = await supabase.storage.from("lustosao-avaliacoes").createSignedUrls(all, 3600);
+        for (const l of links ?? []) if (l.signedUrl && !l.error) signed.set(l.path ?? "", l.signedUrl);
+      }
+      return json({ evaluations: rows.map(r => ({ ...r, photos: (r.photo_paths ?? []).map((p: string) => signed.get(p)).filter(Boolean) })) }, 200, headers);
+    }
+    if (action === "evaluations_count") {
+      const { count, error } = await supabase.from("lustosao_evaluations").select("id", { count: "exact", head: true }).eq("status", "nova");
+      if (error) throw error;
+      return json({ count: count ?? 0 }, 200, headers);
+    }
+    if (action === "evaluation_status") {
+      const status = String(body.status ?? "");
+      if (!["nova", "em_analise", "respondida"].includes(status)) return json({ error: "Situação inválida." }, 400, headers);
+      const { error } = await supabase.from("lustosao_evaluations").update({ status }).eq("id", String(body.id ?? ""));
+      if (error) throw error;
+      return json({ success: true }, 200, headers);
+    }
+    if (action === "evaluation_delete") {
+      const id = String(body.id ?? "");
+      const { data } = await supabase.from("lustosao_evaluations").select("photo_paths,name,car").eq("id", id).maybeSingle();
+      if (data?.photo_paths?.length) await supabase.storage.from("lustosao-avaliacoes").remove(data.photo_paths);
+      const { error } = await supabase.from("lustosao_evaluations").delete().eq("id", id);
+      if (error) throw error;
+      if (data) await logActivity(user, "delete", "evaluation", id, `Excluiu avaliação de ${data.name} (${data.car})`);
+      return json({ success: true }, 200, headers);
     }
     if (action === "appointments_list") {
       const from = Date.parse(String(body.from ?? "")), to = Date.parse(String(body.to ?? ""));

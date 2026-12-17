@@ -20,13 +20,13 @@ export type HeroVehicle = { featured?: boolean; id: string; brand: string; model
 type Props = {
   compact: boolean; wide: boolean; minHeight: number; maxWidth: number; images: string[];
   vehicles: HeroVehicle[]; loading: boolean; reduceMotion: boolean;
-  onStock: () => void; onWhatsApp: () => void; onOpenVehicle: (id: string) => void;
+  onStock: () => void; onWhatsApp: () => void; onEvaluate: () => void; onOpenVehicle: (id: string) => void;
 };
 
 const web = (style: Record<string, unknown>) => (Platform.OS === 'web' ? (style as ViewStyle) : null);
 const isDemo = (v: HeroVehicle) => !!v.description?.includes('DEMONSTRAÇÃO — NÃO ESTÁ À VENDA');
 
-export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehicles, loading, reduceMotion, onStock, onWhatsApp, onOpenVehicle }: Props) {
+export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehicles, loading, reduceMotion, onStock, onWhatsApp, onEvaluate, onOpenVehicle }: Props) {
   // Slow Ken Burns zoom + crossfade between the two store photos.
   const zoom = useSharedValue(1);
   const fade = useSharedValue(0);
@@ -103,6 +103,10 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <FontAwesome name="whatsapp" size={19} color={INK} />
               <Text style={styles.secondaryText}>Falar com um vendedor</Text>
             </AnimatedPressable>
+            <AnimatedPressable onPress={onEvaluate} accessibilityRole="button" accessibilityLabel="Avalie seu carro aqui" style={[styles.evaluate, compact && { width: '100%' }]} {...motion({ magnetic: true, ripple: 'dark' })}>
+              <Feather name="clipboard" size={18} color={BLACK} />
+              <Text style={styles.evaluateText}>Avalie seu carro aqui</Text>
+            </AnimatedPressable>
           </Animated.View>
 
           <Animated.View entering={enter(680)} style={[styles.trust, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'flex-start' : 'center' }]}>
@@ -134,6 +138,10 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
             <AnimatedPressable onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar com um vendedor no WhatsApp" style={[styles.secondary, compact && { width: '100%' }, web({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' })]} {...motion({ magnetic: true, ripple: 'light' })}>
               <FontAwesome name="whatsapp" size={19} color={INK} />
               <Text style={styles.secondaryText}>Falar com um vendedor</Text>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={onEvaluate} accessibilityRole="button" accessibilityLabel="Avalie seu carro aqui" style={[styles.evaluate, compact && { width: '100%' }]} {...motion({ magnetic: true, ripple: 'dark' })}>
+              <Feather name="clipboard" size={18} color={BLACK} />
+              <Text style={styles.evaluateText}>Avalie seu carro aqui</Text>
             </AnimatedPressable>
           </Animated.View>
 
@@ -186,10 +194,12 @@ const styles = StyleSheet.create({
   title: { color: INK, fontFamily: font, fontWeight: '500', letterSpacing: -1.2 },
   titleAccent: { color: BRONZE },
   lead: { color: 'rgba(23,19,10,0.78)', fontFamily: font, fontWeight: '400', maxWidth: 560, marginTop: 20 },
-  actions: { gap: 12, marginTop: 30, alignItems: 'stretch' },
+  actions: { gap: 12, marginTop: 30, alignItems: 'stretch', flexWrap: 'wrap' },
   primary: { minHeight: 58, paddingLeft: 26, paddingRight: 8, borderRadius: 999, backgroundColor: BLACK, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   primaryText: { color: WHITE, fontFamily: font, fontWeight: '800', fontSize: 16 },
   primaryIcon: { width: 42, height: 42, borderRadius: 21, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' },
+  evaluate: { minHeight: 58, paddingHorizontal: 24, borderRadius: 999, backgroundColor: '#FFC107', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  evaluateText: { color: BLACK, fontFamily: font, fontWeight: '800', fontSize: 16 },
   secondary: { minHeight: 58, paddingHorizontal: 24, borderRadius: 999, backgroundColor: 'rgba(23,19,10,0.06)', borderWidth: 1, borderColor: 'rgba(23,19,10,0.28)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   secondaryText: { color: INK, fontFamily: font, fontWeight: '700', fontSize: 16 },
   trust: { gap: 18, marginTop: 30 },

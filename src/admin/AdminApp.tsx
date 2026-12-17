@@ -1,7 +1,7 @@
 import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
 import {
-  CalendarDays, Car, CarFront, CheckCircle2, ChevronRight, Clock, ExternalLink, Images, LayoutDashboard,
+  CalendarDays, Car, ClipboardCheck, CarFront, CheckCircle2, ChevronRight, Clock, ExternalLink, Images, LayoutDashboard,
   Lock, LogOut, Moon, PlusCircle, Search, Star, Sun, BadgeCheck, User, X, ImageOff,
 } from 'lucide-react';
 import { ADMIN_CSS } from './styles';
@@ -14,9 +14,10 @@ const VehicleForm = lazy(() => import('./pages/VehicleForm'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const FeaturedPage = lazy(() => import('./pages/FeaturedPage'));
 const AgendaPage = lazy(() => import('./pages/AgendaPage'));
+const EvaluationsPage = lazy(() => import('./pages/EvaluationsPage'));
 
 // ---- Routing (/admin/...) ---------------------------------------------------
-export type Route = { name: 'dashboard' | 'estoque' | 'novo' | 'editar' | 'galeria' | 'destaques' | 'agenda'; filter?: string; id?: string };
+export type Route = { name: 'dashboard' | 'estoque' | 'novo' | 'editar' | 'galeria' | 'destaques' | 'agenda' | 'avaliacoes'; filter?: string; id?: string };
 const BASE = '/admin';
 function parse(pathname: string): Route {
   const p = pathname.replace(/\/+$/, '').replace(/^\/admin\/?/, '').split('/').filter(Boolean);
@@ -29,6 +30,7 @@ function parse(pathname: string): Route {
   if (p[0] === 'galeria') return { name: 'galeria', id: p[1] ? decodeURIComponent(p[1]) : undefined };
   if (p[0] === 'destaques') return { name: 'destaques' };
   if (p[0] === 'agenda') return { name: 'agenda' };
+  if (p[0] === 'avaliacoes') return { name: 'avaliacoes' };
   return { name: 'dashboard' };
 }
 export function routePath(r: Route) {
@@ -39,6 +41,7 @@ export function routePath(r: Route) {
     case 'galeria': return `${BASE}/galeria${r.id ? `/${encodeURIComponent(r.id)}` : ''}`;
     case 'destaques': return `${BASE}/destaques`;
     case 'agenda': return `${BASE}/agenda`;
+    case 'avaliacoes': return `${BASE}/avaliacoes`;
     default: return BASE;
   }
 }
@@ -147,6 +150,17 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   }, [session, expire]);
 
   const call = useCallback(<T,>(action: string, data: Record<string, unknown> = {}) => api<T>(action, data, session.token), [session.token]);
+  // "Avalie seu carro" requests: checked every 20s, with a heads-up when a new one arrives.
+  const [newEvals, setNewEvals] = useState(0);
+  const lastEvals = useRef<number | null>(null);
+  const checkEvals = useCallback(async () => {
+    try {
+      const r = await call<{ count: number }>('evaluations_count');
+      if (lastEvals.current !== null && r.count > lastEvals.current) toast('success', 'Nova avaliação de carro recebida!');
+      lastEvals.current = r.count; setNewEvals(r.count);
+    } catch { /* offline or expired: the next check tries again */ }
+  }, [call, toast]);
+  useEffect(() => { checkEvals(); const t = setInterval(checkEvals, 20000); return () => clearInterval(t); }, [checkEvals]);
   const reload = useCallback(async () => {
     try { const r = await call<{ vehicles: Vehicle[] }>('admin_list'); setVehicles(r.vehicles); }
     catch (e) { if ((e as ApiError).status !== 401) toast('error', (e as Error).message); }
@@ -196,11 +210,11 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   const counts = useMemo(() => ({
     all: vehicles.length, disponivel: vehicles.filter((v) => v.status === 'disponivel').length,
     reservado: vehicles.filter((v) => v.status === 'reservado').length, vendido: vehicles.filter((v) => v.status === 'vendido').length,
-    featured: vehicles.filter((v) => v.featured).length,
-  }), [vehicles]);
+    featured: vehicles.filter((v) => v.featured).length, evals: newEvals,
+  }), [vehicles, newEvals]);
   const key = `${route.name}-${route.filter ?? ''}-${route.id ?? ''}`;
   const name = session.username ? session.username[0].toUpperCase() + session.username.slice(1) : '';
-  const title = { dashboard: 'Dashboard', estoque: 'Estoque de veículos', novo: 'Cadastrar veículo', editar: 'Editar veículo', galeria: 'Galeria de fotos', destaques: 'Veículos em destaque', agenda: 'Agenda semanal' }[route.name];
+  const title = { dashboard: 'Dashboard', estoque: 'Estoque de veículos', novo: 'Cadastrar veículo', editar: 'Editar veículo', galeria: 'Galeria de fotos', destaques: 'Veículos em destaque', agenda: 'Agenda semanal', avaliacoes: 'Avaliações de carros' }[route.name];
 
   return <StoreCtx.Provider value={store}>
     <SideBar route={route} go={go} counts={counts} collapsed={collapsed} onLogout={logout} />
@@ -241,6 +255,7 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
               {route.name === 'galeria' && <GalleryPage id={route.id} />}
               {route.name === 'destaques' && <FeaturedPage />}
               {route.name === 'agenda' && <AgendaPage />}
+              {route.name === 'avaliacoes' && <EvaluationsPage onSeen={checkEvals} />}
             </Suspense>
           </motion.div>
         </AnimatePresence>
@@ -299,6 +314,7 @@ function SideBar({ route, go, counts, collapsed, onLogout }: { route: Route; go:
       <Item d={{ id: 'gal', label: 'Galeria de fotos', icon: <Images size={18} />, route: { name: 'galeria' }, match: (r) => r.name === 'galeria' }} />
       <Item d={{ id: 'feat', label: 'Veículos em destaque', icon: <Star size={18} />, route: { name: 'destaques' }, count: counts.featured, match: (r) => r.name === 'destaques' }} />
       <Item d={{ id: 'ag', label: 'Agenda semanal', icon: <CalendarDays size={18} />, route: { name: 'agenda' }, match: (r) => r.name === 'agenda' }} />
+      <Item d={{ id: 'ev', label: 'Avaliações de carros', icon: <ClipboardCheck size={18} />, route: { name: 'avaliacoes' }, count: counts.evals || undefined, match: (r) => r.name === 'avaliacoes' }} />
     </nav>
     <div className="lx-side-foot">
       <motion.a whileTap={{ scale: 0.97 }} className="lx-item" href="/veiculos" target="_blank" rel="noopener" title={collapsed ? 'Visualizar website' : undefined}><ExternalLink size={18} /><span className="lx-hide-c">Visualizar website</span></motion.a>

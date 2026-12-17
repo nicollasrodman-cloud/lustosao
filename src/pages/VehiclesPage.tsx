@@ -11,6 +11,7 @@ import { AnimatedPressable } from '../components/AnimatedPressable';
 import { BackButton } from '../components/BackButton';
 import { GlassButton } from '../components/GlassButton';
 import { FitImage } from '../components/FitImage';
+import { EvaluateCar } from '../components/EvaluateCar';
 import { LazyImage } from '../components/LazyImage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from '../data';
@@ -99,6 +100,7 @@ export function VehiclesPage() {
   const [showTop, setShowTop] = useState(false);
   const [activeSection, setActiveSection] = useState('inicio');
   const navLock = useRef(0);
+  const [evaluating, setEvaluating] = useState(false);
   const viewportHeight = useRef(height);
   const scrollY = useRef(0);
   const [loadingStock, setLoadingStock] = useState(true);
@@ -233,7 +235,7 @@ export function VehiclesPage() {
           <VehiclesHero compact={compact} wide={wide} maxWidth={maxWidth} images={HERO_IMAGES} vehicles={vehicles} loading={loadingStock} reduceMotion={reduceMotion}
             minHeight={compact ? 0 : Math.max(height, 720)}
             onStock={() => goTo('estoque')} onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}
-            onOpenVehicle={openVehicle} />
+            onEvaluate={() => setEvaluating(true)} onOpenVehicle={openVehicle} />
         </View>
 
         <FeaturedStrip items={vehicles.filter(v => v.featured)} compact={compact} maxWidth={maxWidth} onOpen={openVehicle} />
@@ -538,6 +540,7 @@ export function VehiclesPage() {
       {compact && showTop && activeSection !== 'estoque' && <AnimatedPressable onPress={() => goTo('estoque')} accessibilityRole="button" accessibilityLabel="Ver veículos em estoque" style={{ position: 'absolute', zIndex: 30, bottom: 70, alignSelf: 'center', left: '50%', transform: [{ translateX: -78 }], width: 156, height: 46, borderRadius: 23, backgroundColor: BLACK, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, boxShadow: '0 8px 24px rgba(0,0,0,.28)' } as any}>
         <Feather name="search" size={16} color={YELLOW} /><Text style={{ color: WHITE, fontWeight: '800', fontSize: 14 }}>Ver estoque</Text>
       </AnimatedPressable>}
+      <EvaluateCar open={evaluating} onClose={() => setEvaluating(false)} />
       <BackToTop visible={showTop} onPress={() => smoothScrollTo(scrollRef.current, scrollY.current, 0, reduceMotion)} right={compact ? 16 : 26} bottom={(compact ? 16 : 26) + 70} />
       <AnimatedPressable onPress={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} accessibilityRole="button" accessibilityLabel="Falar pelo WhatsApp" style={[styles.floatingWhats, { right: compact ? 16 : 26, bottom: compact ? 16 : 26 }]} {...motion({ magnetic: true, ripple: 'dark' })}>
         <FontAwesome name="whatsapp" size={25} color={BLACK} />
