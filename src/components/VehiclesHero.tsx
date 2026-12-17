@@ -44,7 +44,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
   // The panel's highlight nº 1 (list arrives sorted with highlights first), else the first car with a photo.
   const featured = available.find((v) => v.featured) ?? available.find((v) => v.image_url) ?? available[0];
   const enter = (delay: number) => (reduceMotion ? undefined : FadeInDown.delay(delay).duration(600).easing(Easing.out(Easing.cubic)));
-  const titleSize = compact ? 44 : wide ? 82 : 66;
+  const titleSize = compact ? 30 : wide ? 82 : 66;
 
   return (
     <View style={[styles.hero, { minHeight }]} {...motion({ spotlight: true })}>
@@ -52,13 +52,75 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GOLD }, web({ backgroundImage: 'linear-gradient(160deg, #FFFFFF 0%, #FFFFFF 55%, #F7F3EA 100%)' })]} />
 
       <View style={[styles.grid, { maxWidth, paddingHorizontal: compact ? 20 : 34, paddingTop: compact ? 108 : 132, paddingBottom: compact ? 76 : 96, flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32 }]}>
+        {compact ? <>
+          {/* Phone: title on the left, featured car card beside it; text and buttons below. */}
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', width: '100%' }}>
+            <View style={{ flex: 1, minWidth: 0, zIndex: 2 }}>
+          <Animated.Text entering={enter(220)} accessibilityRole="header" style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02, marginTop: 0 }]}>Encontre seu</Animated.Text>
+          <Animated.View entering={enter(300)}>
+            <RotatingWord words={WORDS} style={[styles.title, styles.titleAccent, { fontSize: titleSize, lineHeight: titleSize * 1.08 }]} />
+          </Animated.View>
+          <Animated.Text entering={enter(380)} style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02 }]}>em Marabá.</Animated.Text>
+            </View>
+            <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(600).easing(Easing.out(Easing.cubic))} style={{ width: compact ? '44%' : 380, alignSelf: 'center', zIndex: 2 }}>
+          <View style={[styles.featured, compact && { padding: 10, borderRadius: 18 }, web({ backdropFilter: 'blur(18px) saturate(160%)', WebkitBackdropFilter: 'blur(18px) saturate(160%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -30px rgba(0,0,0,.8)' })]} {...motion({ tilt: true })}>
+            <Text style={[styles.featuredKicker, compact && { fontSize: 9, letterSpacing: 1 }]}>{featured ? (compact ? 'EM DESTAQUE' : 'EM DESTAQUE NO ESTOQUE') : 'MARCAS COM QUE TRABALHAMOS'}</Text>
+            {loading ? <View style={{ gap: 12, marginTop: 14 }}>
+              <View style={[styles.skeleton, { height: 210 }]} {...motion({ shimmer: true })} />
+              <View style={[styles.skeleton, { height: 22, width: '70%' }]} {...motion({ shimmer: true })} />
+              <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
+            </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
+              <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
+                {featured.image_url ? <Image source={{ uri: featured.image_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
+              </View>
+              <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
+              <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>
+              <Text style={[styles.featuredMeta, compact && { fontSize: 11 }]}>{featured.year}{featured.mileage ? ` · ${featured.mileage}` : ''}</Text>
+              <View style={[styles.featuredFoot, compact && { marginTop: 8 }]}>
+                <Text style={[styles.featuredPrice, compact && { fontSize: 15 }]} numberOfLines={1}>R$ {Number(featured.promo_price || featured.price).toLocaleString('pt-BR')}</Text>
+                <View style={[styles.featuredGo, compact && { width: 28, height: 28 }]}><Feather name="arrow-up-right" size={18} color={BLACK} /></View>
+              </View>
+            </AnimatedPressable> : <View style={styles.brandGrid}>
+              {['fiat', 'toyota', 'jeep', 'ram'].map((brand) => (
+                <View key={brand} style={styles.brandCell}><Image source={{ uri: `https://cdn.simpleicons.org/${brand}/FFFFFF` }} resizeMode="contain" style={{ width: 54, height: 54 }} accessibilityLabel={brand} /></View>
+              ))}
+            </View>}
+          </View>
+        </Animated.View>
+          </View>
+          <View style={{ width: '100%', zIndex: 2 }}>
+          <Animated.Text entering={enter(480)} style={[styles.lead, { fontSize: compact ? 16 : 19, lineHeight: compact ? 25 : 30 }]}>
+            Revenda independente de Fiat, Toyota, Jeep e RAM. Atendimento próximo, financiamento e avaliação do seu usado na mesma conversa.
+          </Animated.Text>
+
+          <Animated.View entering={enter(580)} style={[styles.actions, { flexDirection: compact ? 'column' : 'row' }]}>
+            <AnimatedPressable onPress={onStock} accessibilityRole="button" accessibilityLabel="Ver estoque" style={[styles.primary, compact && { width: '100%' }]} {...motion({ magnetic: true, ripple: 'light' })}>
+              <Text style={styles.primaryText}>Ver estoque</Text>
+              <View style={styles.primaryIcon}><Feather name="arrow-down-right" size={18} color={BLACK} /></View>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={onWhatsApp} accessibilityRole="button" accessibilityLabel="Falar com um vendedor no WhatsApp" style={[styles.secondary, compact && { width: '100%' }, web({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' })]} {...motion({ magnetic: true, ripple: 'light' })}>
+              <FontAwesome name="whatsapp" size={19} color={INK} />
+              <Text style={styles.secondaryText}>Falar com um vendedor</Text>
+            </AnimatedPressable>
+          </Animated.View>
+
+          <Animated.View entering={enter(680)} style={[styles.trust, { flexDirection: compact ? 'column' : 'row', alignItems: compact ? 'flex-start' : 'center' }]}>
+            {[
+              { icon: 'award' as const, text: 'Fiat · Toyota · Jeep · RAM' },
+              { icon: 'credit-card' as const, text: 'Financiamento' },
+              { icon: 'refresh-cw' as const, text: 'Avaliamos seu usado' },
+            ].map((item) => (
+              <View key={item.text} style={styles.trustItem}><Feather name={item.icon} size={15} color={BRONZE} /><Text style={styles.trustText}>{item.text}</Text></View>
+            ))}
+          </Animated.View>
+          </View>
+        </> : <>
         <View style={{ flex: wide ? 1 : undefined, maxWidth: 700, zIndex: 2 }}>
           <Animated.Text entering={enter(220)} accessibilityRole="header" style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02, marginTop: 0 }]}>Encontre seu</Animated.Text>
           <Animated.View entering={enter(300)}>
             <RotatingWord words={WORDS} style={[styles.title, styles.titleAccent, { fontSize: titleSize, lineHeight: titleSize * 1.08 }]} />
           </Animated.View>
           <Animated.Text entering={enter(380)} style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.02 }]}>em Marabá.</Animated.Text>
-
           <Animated.Text entering={enter(480)} style={[styles.lead, { fontSize: compact ? 16 : 19, lineHeight: compact ? 25 : 30 }]}>
             Revenda independente de Fiat, Toyota, Jeep e RAM. Atendimento próximo, financiamento e avaliação do seu usado na mesma conversa.
           </Animated.Text>
@@ -85,23 +147,23 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
           </Animated.View>
         </View>
 
-        {wide && <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(600).easing(Easing.out(Easing.cubic))} style={{ width: 380, alignSelf: 'center', zIndex: 2 }}>
-          <View style={[styles.featured, web({ backdropFilter: 'blur(18px) saturate(160%)', WebkitBackdropFilter: 'blur(18px) saturate(160%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -30px rgba(0,0,0,.8)' })]} {...motion({ tilt: true })}>
-            <Text style={styles.featuredKicker}>{featured ? 'EM DESTAQUE NO ESTOQUE' : 'MARCAS COM QUE TRABALHAMOS'}</Text>
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(520).duration(600).easing(Easing.out(Easing.cubic))} style={{ width: compact ? '44%' : 380, alignSelf: 'center', zIndex: 2 }}>
+          <View style={[styles.featured, compact && { padding: 10, borderRadius: 18 }, web({ backdropFilter: 'blur(18px) saturate(160%)', WebkitBackdropFilter: 'blur(18px) saturate(160%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -30px rgba(0,0,0,.8)' })]} {...motion({ tilt: true })}>
+            <Text style={[styles.featuredKicker, compact && { fontSize: 9, letterSpacing: 1 }]}>{featured ? (compact ? 'EM DESTAQUE' : 'EM DESTAQUE NO ESTOQUE') : 'MARCAS COM QUE TRABALHAMOS'}</Text>
             {loading ? <View style={{ gap: 12, marginTop: 14 }}>
               <View style={[styles.skeleton, { height: 210 }]} {...motion({ shimmer: true })} />
               <View style={[styles.skeleton, { height: 22, width: '70%' }]} {...motion({ shimmer: true })} />
               <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
             </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
-              <View style={styles.featuredImageWrap}>
+              <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
                 {featured.image_url ? <Image source={{ uri: featured.image_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
               </View>
-              <Text style={styles.featuredBrand}>{featured.brand}</Text>
-              <Text style={styles.featuredModel} numberOfLines={1}>{featured.model}</Text>
-              <Text style={styles.featuredMeta}>{featured.year}{featured.mileage ? ` · ${featured.mileage}` : ''}</Text>
-              <View style={styles.featuredFoot}>
-                <Text style={styles.featuredPrice}>R$ {Number(featured.promo_price || featured.price).toLocaleString('pt-BR')}</Text>
-                <View style={styles.featuredGo}><Feather name="arrow-up-right" size={18} color={BLACK} /></View>
+              <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
+              <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>
+              <Text style={[styles.featuredMeta, compact && { fontSize: 11 }]}>{featured.year}{featured.mileage ? ` · ${featured.mileage}` : ''}</Text>
+              <View style={[styles.featuredFoot, compact && { marginTop: 8 }]}>
+                <Text style={[styles.featuredPrice, compact && { fontSize: 15 }]} numberOfLines={1}>R$ {Number(featured.promo_price || featured.price).toLocaleString('pt-BR')}</Text>
+                <View style={[styles.featuredGo, compact && { width: 28, height: 28 }]}><Feather name="arrow-up-right" size={18} color={BLACK} /></View>
               </View>
             </AnimatedPressable> : <View style={styles.brandGrid}>
               {['fiat', 'toyota', 'jeep', 'ram'].map((brand) => (
@@ -109,7 +171,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               ))}
             </View>}
           </View>
-        </Animated.View>}
+        </Animated.View>
+        </>}
       </View>
 
     </View>

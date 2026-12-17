@@ -70,10 +70,16 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
         <View style={[styles.inner, { maxWidth, paddingHorizontal: compact ? 16 : 28 }]}>
           <View style={styles.left}>
             <BackButton small plain onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
-            <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
-              <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={{ width: compact ? 118 : 150, height: compact ? 40 : 48 }} />
-            </AnimatedPressable>
+            {!compact && <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
+              <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={{ width: 150, height: 48 }} />
+            </AnimatedPressable>}
           </View>
+          {/* Phone: logo centered in the bar. */}
+          {compact && <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+            <AnimatedPressable pressDepth={0} onPress={() => onNavigate('inicio')} accessibilityRole="link" accessibilityLabel="Lustosão Veículos, ir ao início">
+              <Image source={{ uri: '/images/logo-lustosao-veiculos-branca.png' }} resizeMode="contain" style={{ width: 118, height: 40 }} />
+            </AnimatedPressable>
+          </View>}
           {!compact && <View style={styles.nav} accessibilityRole={'navigation' as any}>
             {navItems.filter((item) => item.id !== 'inicio').map((item) => (
               <AnimatedPressable pressDepth={0} key={item.id} onPress={() => onNavigate(item.id)} accessibilityRole="link" accessibilityState={{ selected: activeId === item.id }} aria-current={activeId === item.id ? 'location' : undefined}
