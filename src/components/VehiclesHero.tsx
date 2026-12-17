@@ -115,10 +115,6 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
         </Animated.View>}
       </View>
 
-      {!compact && <AnimatedPressable onPress={onStock} accessibilityRole="button" accessibilityLabel="Rolar até o estoque" style={styles.cue}>
-        <View style={styles.mouse}><Animated.View style={[styles.mouseDot, cueStyle]} /></View>
-        <Text style={styles.cueText}>Role para ver o estoque</Text>
-      </AnimatedPressable>}
     </View>
   );
 }
