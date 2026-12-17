@@ -16,6 +16,7 @@ import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from '../data';
 import { POSTO_MAPS_URL } from '../location';
 import { useVehicleFavorites } from '../useVehicleFavorites';
 import { GlassHeader } from '../components/GlassHeader';
+import { IntroMotion } from '../components/IntroMotion';
 import { VehiclesHero } from '../components/VehiclesHero';
 import { FeaturedStrip } from '../components/FeaturedStrip';
 import { ReviewsShowcase } from '../components/ReviewsShowcase';
@@ -165,6 +166,7 @@ export function VehiclesPage() {
   return (
     <View style={styles.app}>
       <StatusBar barStyle="light-content" />
+      <IntroMotion />
       <GlassHeader compact={compact} solid={headerSolid} maxWidth={maxWidth} navItems={navItems} activeId={activeSection} onNavigate={goTo} onVisit={goToSite}
         onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))} />
       {!reduceMotion && <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, height: 3, backgroundColor: YELLOW, zIndex: 50 }, progressStyle]} />}
