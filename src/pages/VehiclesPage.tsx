@@ -54,6 +54,14 @@ const takeReturnPoint = (): number | null => {
     return saved && Date.now() - saved.at < 30 * 60 * 1000 && Number.isFinite(saved.y) ? saved.y : null;
   } catch { return null; }
 };
+// Opening a car happens inside the page (no reload), so it shows instantly; the list stays mounted below.
+export const navigateTo = (path: string) => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+  window.history.pushState({ lx: true }, '', path);
+  window.dispatchEvent(new Event('lx-nav'));
+};
+// Last stock list fetched, so the detail page can draw right away.
+let stockCache: any[] | null = null;
 const goToSite = (path: string) => { if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(path); else Linking.openURL(path); };
 /** Vehicles chosen as highlights in the admin panel come first, in the chosen order. */
 function featuredFirst<T extends { featured?: boolean; featured_order?: number | null }>(list: T[]) {
@@ -125,7 +133,7 @@ export function VehiclesPage() {
   useEffect(() => {
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
       .then((response) => response.ok ? response.json() : { vehicles: [] })
-      .then((result) => setVehicles(featuredFirst(result.vehicles || [])))
+      .then((result) => { stockCache = result.vehicles || []; setVehicles(featuredFirst(result.vehicles || [])); })
       .catch(() => setVehicles([]))
       .finally(() => setLoadingStock(false));
   }, []);
@@ -165,6 +173,7 @@ export function VehiclesPage() {
     setTimeout(() => { clearInterval(timer); window.removeEventListener('wheel', quit); window.removeEventListener('touchstart', quit); }, 4000);
   }, [loadingStock]);
   const openVehicle = (vehicleId: string) => {
+    if (Platform.OS === 'web') { navigateTo('/veiculos/' + encodeURIComponent(vehicleId)); return; }
     saveReturnPoint(scrollY.current, vehicleId);
     goToSite('/veiculos/' + encodeURIComponent(vehicleId));
   };
@@ -550,8 +559,8 @@ export function VehicleDetailPage({ id }: { id: string }) {
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const compact = width < 740;
-  const [vehicles, setVehicles] = useState<VehicleDetailRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [vehicles, setVehicles] = useState<VehicleDetailRecord[]>(() => (stockCache as VehicleDetailRecord[]) || []);
+  const [loading, setLoading] = useState(() => !stockCache);
   const [selected, setSelected] = useState(0);
   const [zoom, setZoom] = useState(false);
   const { isFavorite, toggleFavorite } = useVehicleFavorites();
@@ -559,11 +568,18 @@ export function VehicleDetailPage({ id }: { id: string }) {
     let live = true;
     fetch(LUSTOSAO_API_URL, { method: 'POST', headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY }, body: JSON.stringify({ action: 'public_vehicles' }) })
       .then(response => { if (!response.ok) throw Error('Falha ao carregar estoque'); return response.json(); })
-      .then(result => { if (live) setVehicles(result.vehicles || []); })
+      .then(result => { stockCache = result.vehicles || []; if (live) setVehicles(result.vehicles || []); })
       .catch(() => { if (live) setVehicles([]); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
   }, []);
+  const backToStock = () => {
+    if (Platform.OS === 'web' && window.history.state?.lx) window.history.back();
+    else if (Platform.OS === 'web') navigateTo('/veiculos');
+    else goToSite('/veiculos');
+  };
+  const openOther = (otherId: string) => { if (Platform.OS === 'web') navigateTo('/veiculos/' + encodeURIComponent(otherId)); else goToSite('/veiculos/' + encodeURIComponent(otherId)); };
+  useEffect(() => { setSelected(0); }, [id]);
   const vehicle = vehicles.find(v => v.id === id);
   const photos = vehicle ? Array.from(new Set([...(vehicle.image_urls || []), vehicle.image_url].filter(Boolean))) : [];
   const gallery = photos.length ? photos : [];
@@ -573,11 +589,11 @@ export function VehicleDetailPage({ id }: { id: string }) {
   return <View style={{ flex: 1, backgroundColor: '#0A0A0A', minHeight: '100vh' as any }}>
     <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
       <View style={{ backgroundColor: '#101010', borderBottomWidth: 1, borderBottomColor: '#303030', paddingHorizontal: compact ? 18 : 38, paddingVertical: 19, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
-        <BackButton small plain onPress={() => goToSite('/veiculos')} accessibilityLabel="Voltar ao estoque de veículos" />
+        <BackButton small plain onPress={backToStock} accessibilityLabel="Voltar ao estoque de veículos" />
         <Text style={{ color: YELLOW, fontWeight: '900', fontSize: compact ? 15 : 20 }}>LUSTOSÃO VEÍCULOS</Text>
       </View>
       {loading ? <Text style={{ color: white, padding: 32, textAlign: 'center' }}>Carregando detalhes do veículo...</Text> : !vehicle ? <View style={{ padding: 35, alignItems: 'center', gap: 16 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Veículo não disponível</Text><Text style={{ color: '#BBB', textAlign: 'center' }}>Este anúncio pode ter sido removido ou desativado.</Text><GlassButton onPress={() => goToSite('/veiculos')} textStyle={styles.buttonText}>Ver estoque</GlassButton></View> :
-      <Animated.View entering={reducedMotion ? undefined : FadeInDown.duration(360).withInitialValues({ opacity: 0, transform: [{ translateY: 10 }] })} style={{ width: '100%', maxWidth: 1380, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
+      <Animated.View style={{ width: '100%', maxWidth: 1380, alignSelf: 'center', paddingHorizontal: compact ? 18 : 30, paddingTop: 34 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
           <Text accessibilityRole="header" style={{ color: white, fontSize: compact ? 36 : 54, fontWeight: '900', flex: 1 }}>{headline}</Text>
           <AnimatedPressable onPress={() => toggleFavorite(String(vehicle?.id || id))} accessibilityRole="button" accessibilityLabel={isFavorite(String(vehicle?.id || id)) ? 'Remover dos favoritos' : 'Salvar nos favoritos'} accessibilityState={{ selected: isFavorite(String(vehicle?.id || id)) }} style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: isFavorite(String(vehicle?.id || id)) ? '#C3313A' : '#555', backgroundColor: isFavorite(String(vehicle?.id || id)) ? '#251416' : '#151515' }}>
@@ -610,7 +626,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
         </View>
         {!!vehicle.options?.length && <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: '#333', paddingTop: 25 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Opcionais</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>{vehicle.options.map(o => <View key={o} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderColor: '#3A3A3A', borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8 }}><Feather name="check" size={14} color={YELLOW} /><Text style={{ color: '#E5E5E5', fontSize: 13 }}>{o}</Text></View>)}</View></View>}
         {!!vehicle.description && <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: '#333', paddingTop: 25 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800' }}>Sobre este veículo</Text><Text style={{ color: '#D2D2D2', lineHeight: 26, marginTop: 12 }}>{vehicle.description}</Text></View>}
-        {related.length > 0 && <View style={{ marginTop: 44 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800', marginBottom: 20 }}>Outros veículos da marca</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 15 }}>{related.map(v => <AnimatedPressable key={v.id} onPress={() => goToSite('/veiculos/' + encodeURIComponent(v.id))} style={{ width: compact ? '100%' : '31%', backgroundColor: '#202020', borderRadius: 13, overflow: 'hidden' }}>{v.image_url ? <Image source={{ uri: v.image_url }} style={{ width: '100%', height: 170 }}/> : <View style={{ height: 170, justifyContent: 'center', alignItems: 'center' }}><Feather name="camera-off" size={28} color="#AAA"/></View>}<View style={{ padding: 15 }}><Text style={{ color: white, fontWeight: '800', fontSize: 17 }}>{v.brand} {v.model}</Text><Text style={{ color: YELLOW, fontWeight: '800', marginTop: 8 }}>{brl(salePrice(v))}</Text></View></AnimatedPressable>)}</View></View>}
+        {related.length > 0 && <View style={{ marginTop: 44 }}><Text style={{ color: white, fontSize: 24, fontWeight: '800', marginBottom: 20 }}>Outros veículos da marca</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 15 }}>{related.map(v => <AnimatedPressable key={v.id} onPress={() => openOther(v.id)} style={{ width: compact ? '100%' : '31%', backgroundColor: '#202020', borderRadius: 13, overflow: 'hidden' }}>{v.image_url ? <Image source={{ uri: v.image_url }} style={{ width: '100%', height: 170 }}/> : <View style={{ height: 170, justifyContent: 'center', alignItems: 'center' }}><Feather name="camera-off" size={28} color="#AAA"/></View>}<View style={{ padding: 15 }}><Text style={{ color: white, fontWeight: '800', fontSize: 17 }}>{v.brand} {v.model}</Text><Text style={{ color: YELLOW, fontWeight: '800', marginTop: 8 }}>{brl(salePrice(v))}</Text></View></AnimatedPressable>)}</View></View>}
       </Animated.View>}
     </ScrollView>
     <Modal visible={zoom && !!vehicle} transparent animationType="fade" onRequestClose={() => setZoom(false)}>

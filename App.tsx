@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 import { BusinessHome } from './src/pages/BusinessHome';
 import { PageEntrance } from './src/components/PageEntrance';
@@ -31,11 +31,25 @@ export default function App() {
     fontLink.href = 'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800,900&display=swap';
     documentObject.head.appendChild(fontLink);
   }, []);
-  const path = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '';
+  const readPath = () => (Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '');
+  const [path, setPath] = useState(readPath);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const sync = () => setPath(readPath());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('lx-nav', sync);
+    return () => { window.removeEventListener('popstate', sync); window.removeEventListener('lx-nav', sync); };
+  }, []);
   let page: React.ReactNode;
   if (path === '/admin' || path.startsWith('/admin/')) page = <AdminPage />;
-  else if (path === '/veiculos') page = <PageEntrance><VehiclesPage /></PageEntrance>;
-  else if (path.startsWith('/veiculos/')) page = <VehicleDetailPage id={decodeURIComponent(path.slice('/veiculos/'.length))} />;
+  else if (path === '/veiculos' || path.startsWith('/veiculos/')) {
+    // The stock list stays mounted under the car page, so going back is instant and keeps the scroll.
+    const id = path.startsWith('/veiculos/') ? decodeURIComponent(path.slice('/veiculos/'.length)) : '';
+    page = <>
+      <PageEntrance><VehiclesPage /></PageEntrance>
+      {!!id && <View style={{ position: 'fixed' as any, top: 0, left: 0, right: 0, bottom: 0, zIndex: 60, backgroundColor: '#0A0A0A' }}><VehicleDetailPage key={id} id={id} /></View>}
+    </>;
+  }
   else if (path === '/supermercado') page = <PageEntrance><SupermarketPage /></PageEntrance>;
   else if (path === '/postos' || path === '/postos/2000') page = <PageEntrance><StationsPage second={path === '/postos/2000'} /></PageEntrance>;
   else if (path === '/transportadora') page = <PageEntrance><TransportadoraPage /></PageEntrance>;
