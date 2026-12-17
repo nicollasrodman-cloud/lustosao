@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AnimatedPressable } from './AnimatedPressable';
+import { FitImage } from './FitImage';
 import { motion } from '../web/motion';
 
 type Item = { id: string | number; brand: string; model: string; year: string; mileage?: string; price: number | string; promo_price?: number | null; image_url?: string };
@@ -29,7 +30,7 @@ export function FeaturedStrip({ items, compact, maxWidth, onOpen }: {
             <View key={String(v.id)} {...motion({ reveal: 'up', delay: Math.min(index, 4) * 80, hover: 'lift' })} style={[styles.card, { width: cardWidth }, Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as any) : null]}>
               <AnimatedPressable onPress={() => onOpen(String(v.id))} accessibilityRole="link" accessibilityLabel={`Ver ${v.brand} ${v.model}, em destaque`}>
                 <View style={[styles.imageWrap, { height: compact ? 160 : 200 }]}>
-                  {v.image_url ? <Image source={{ uri: v.image_url }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={`${v.brand} ${v.model}`} /> : <View style={styles.noPhoto}><Feather name="camera-off" size={26} color="#777" /></View>}
+                  {v.image_url ? <FitImage uri={v.image_url} style={StyleSheet.absoluteFill} accessibilityLabel={`${v.brand} ${v.model}`} /> : <View style={styles.noPhoto}><Feather name="camera-off" size={26} color="#777" /></View>}
                   <View style={styles.badge}><Feather name="star" size={12} color="#111" /><Text style={styles.badgeText}>{index === 0 ? 'Destaque nº 1' : 'Destaque'}</Text></View>
                 </View>
                 <View style={styles.body}>

@@ -3,6 +3,7 @@ import { Image, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-n
 import { Feather, FontAwesome } from '@expo/vector-icons';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { AnimatedPressable } from './AnimatedPressable';
+import { FitImage } from './FitImage';
 import { RotatingWord } from './RotatingWord';
 import { motion } from '../web/motion';
 
@@ -71,7 +72,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
             </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
               <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
-                {featured.image_url ? <Image source={{ uri: featured.image_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
+                {featured.image_url ? <FitImage uri={featured.image_url} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
               </View>
               <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
               <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>
@@ -156,7 +157,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
             </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
               <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
-                {featured.image_url ? <Image source={{ uri: featured.image_url }} resizeMode="cover" style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
+                {featured.image_url ? <FitImage uri={featured.image_url} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
               </View>
               <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
               <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>

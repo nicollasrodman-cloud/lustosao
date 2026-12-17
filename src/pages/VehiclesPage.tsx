@@ -10,6 +10,7 @@ import { AutoCarousel } from '../components/AutoCarousel';
 import { AnimatedPressable } from '../components/AnimatedPressable';
 import { BackButton } from '../components/BackButton';
 import { GlassButton } from '../components/GlassButton';
+import { FitImage } from '../components/FitImage';
 import { LazyImage } from '../components/LazyImage';
 import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 import { BUSINESS, DELIVERY_IMAGES, HERO_IMAGES } from '../data';
@@ -323,7 +324,7 @@ export function VehiclesPage() {
                 const favorite = isFavorite(id);
                 return <View key={id} nativeID={'carro-' + id} {...motion({ reveal: 'up', delay: (cardIndex % (compact ? 2 : 3)) * 90, tilt: !compact })} style={[styles.publicVehicleCard, compact ? { width: '48%', minWidth: 0, maxWidth: '48%', borderRadius: 13 } : { width: '31%' }]}>
                   <View style={{ position: 'relative' }}>
-                    {vehicle.image_url ? <LazyImage source={{ uri: vehicle.image_url }} style={[styles.publicVehicleImage, compact && { height: 112 }]} resizeMode="cover" accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, compact && { height: 112 }, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={compact ? 22 : 33} color="#777" /><Text style={{ color: '#666', fontWeight: '700', fontSize: compact ? 10 : 14 }}>Foto sob consulta</Text></View>}
+                    {vehicle.image_url ? <FitImage lazy uri={vehicle.image_url} style={[styles.publicVehicleImage, compact && { height: 112 }]} accessibilityLabel={`${vehicle.brand} ${vehicle.model}`} /> : <View style={[styles.publicVehicleImage, compact && { height: 112 }, { alignItems: 'center', justifyContent: 'center', gap: 10 }]}><Feather name="camera-off" size={compact ? 22 : 33} color="#777" /><Text style={{ color: '#666', fontWeight: '700', fontSize: compact ? 10 : 14 }}>Foto sob consulta</Text></View>}
                     <AnimatedPressable onPress={() => toggleFavorite(id)} accessibilityRole="button" accessibilityLabel={favorite ? `Remover ${vehicle.brand} ${vehicle.model} dos favoritos` : `Salvar ${vehicle.brand} ${vehicle.model} nos favoritos`} accessibilityState={{ selected: favorite }} style={{ position: 'absolute', top: compact ? 7 : 12, right: compact ? 7 : 12, width: compact ? 30 : 42, height: compact ? 30 : 42, borderRadius: compact ? 15 : 21, backgroundColor: 'rgba(255,255,255,.95)', alignItems: 'center', justifyContent: 'center', elevation: 3 }}>
                       <Feather name="heart" size={compact ? 15 : 19} color={favorite ? '#C3313A' : '#333'} />
                     </AnimatedPressable>
@@ -583,7 +584,7 @@ export function VehicleDetailPage({ id }: { id: string }) {
         <View style={{ flexDirection: compact ? 'column' : 'row', gap: 26, marginTop: 28 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <AnimatedPressable onPress={() => { if (gallery.length) setZoom(true); }} accessibilityLabel="Ampliar foto do veículo" style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#222' }}>
-              {gallery.length ? <Image source={{ uri: gallery[selected] || vehicle.image_url }} style={{ width: '100%', height: compact ? Math.round(width * .74) : Math.min(590, Math.round(width * .42)) }} resizeMode="cover" /> : <View style={{ height: compact ? Math.round(width * .74) : Math.min(590, Math.round(width * .42)), justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
+              {gallery.length ? <FitImage uri={gallery[selected] || vehicle.image_url} style={{ width: '100%', height: compact ? Math.round(width * .62) : Math.min(460, Math.round(width * .32)) }} /> : <View style={{ height: compact ? Math.round(width * .62) : Math.min(460, Math.round(width * .32)), justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
               {gallery.length > 0 && <View style={{ position: 'absolute', bottom: 16, right: 16, backgroundColor: 'rgba(0,0,0,.8)', borderRadius: 8, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="maximize" size={15} color={white}/><Text style={{ color: white, fontSize: 12 }}>Ampliar · {selected + 1}/{gallery.length}</Text></View>}
             </AnimatedPressable>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 13 }}>
