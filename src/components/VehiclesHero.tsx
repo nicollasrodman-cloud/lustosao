@@ -9,7 +9,7 @@ import { motion } from '../web/motion';
 const YELLOW = '#FFC107';
 const BLACK = '#0A0A0A';
 const WHITE = '#FFFFFF';
-const GOLD = '#E3C58B';
+const GOLD = '#FFFFFF';
 const INK = '#17130A';
 const BRONZE = '#80550C';
 const font = 'Satoshi, Arial, sans-serif';
@@ -48,8 +48,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 
   return (
     <View style={[styles.hero, { minHeight }]} {...motion({ spotlight: true })}>
-      {/* Golden-beige background with a very soft gradient. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GOLD }, web({ backgroundImage: 'linear-gradient(160deg, #EDD7A6 0%, #E3C58B 55%, #D8B475 100%)' })]} />
+      {/* White background with a barely visible warm gradient. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: GOLD }, web({ backgroundImage: 'linear-gradient(160deg, #FFFFFF 0%, #FFFFFF 55%, #F7F3EA 100%)' })]} />
 
       <View style={[styles.grid, { maxWidth, paddingHorizontal: compact ? 20 : 34, paddingTop: compact ? 108 : 132, paddingBottom: compact ? 76 : 96, flexDirection: wide ? 'row' : 'column', gap: wide ? 56 : 32 }]}>
         <View style={{ flex: wide ? 1 : undefined, maxWidth: 700, zIndex: 2 }}>
@@ -119,7 +119,7 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
 const styles = StyleSheet.create({
   hero: { width: '100%', overflow: 'hidden', backgroundColor: GOLD, justifyContent: 'center' },
   grid: { width: '100%', alignSelf: 'center', alignItems: 'center', justifyContent: 'space-between' },
-  title: { color: INK, fontFamily: font, fontWeight: '900', letterSpacing: -1.6 },
+  title: { color: INK, fontFamily: font, fontWeight: '500', letterSpacing: -1.2 },
   titleAccent: { color: BRONZE },
   lead: { color: 'rgba(23,19,10,0.78)', fontFamily: font, fontWeight: '400', maxWidth: 560, marginTop: 20 },
   actions: { gap: 12, marginTop: 30, alignItems: 'stretch' },
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   trust: { gap: 18, marginTop: 30 },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   trustText: { color: 'rgba(23,19,10,0.82)', fontFamily: font, fontWeight: '600', fontSize: 13 },
-  featured: { borderRadius: 28, padding: 18, backgroundColor: 'rgba(22,22,22,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
+  featured: { borderRadius: 28, padding: 18, backgroundColor: 'rgba(18,18,18,0.92)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   featuredKicker: { color: YELLOW, fontFamily: font, fontWeight: '800', fontSize: 11, letterSpacing: 1.6 },
   featuredImageWrap: { height: 210, borderRadius: 18, overflow: 'hidden', backgroundColor: '#1D1D1D', marginTop: 14 },
   featuredBrand: { color: 'rgba(255,255,255,0.6)', fontFamily: font, fontWeight: '700', fontSize: 11, letterSpacing: 1.2, marginTop: 16, textTransform: 'uppercase' },

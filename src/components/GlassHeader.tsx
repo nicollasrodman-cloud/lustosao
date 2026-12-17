@@ -66,7 +66,7 @@ export function GlassHeader({ compact, solid, maxWidth, navItems, activeId, onNa
     <View style={styles.wrap} pointerEvents="box-none">
       {menu !== 'none' && <Pressable accessibilityLabel="Fechar menu" onPress={close} style={[StyleSheet.absoluteFill, { height: 4000 }]} />}
       <GlassView glassEffectStyle="regular" colorScheme="dark" tintColor="rgba(10,10,10,0.4)"
-        style={[styles.bar, { height, backgroundColor: solid ? 'rgba(12,12,12,0.72)' : 'rgba(12,12,12,0.6)', borderBottomColor: solid ? 'rgba(255,255,255,0.12)' : 'transparent' }, webGlass(solid)]}>
+        style={[styles.bar, { height, backgroundColor: solid ? 'rgba(12,12,12,0.86)' : 'rgba(12,12,12,0.86)', borderBottomColor: solid ? 'rgba(255,255,255,0.12)' : 'transparent' }, webGlass(solid)]}>
         <View style={[styles.inner, { maxWidth, paddingHorizontal: compact ? 16 : 28 }]}>
           <View style={styles.left}>
             <BackButton small onPress={() => onVisit('/')} accessibilityLabel="Voltar à página inicial" />
