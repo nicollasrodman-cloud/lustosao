@@ -46,7 +46,7 @@ export default function EvaluationsPage({ onSeen }: { onSeen: () => void }) {
 
   return <>
     <div className="lx-head">
-      <div><h1 className="lx-h1">Avaliações de carros</h1><p className="lx-lead">Pedidos enviados pelo botão "Avalie seu carro aqui" do site. Chegam sozinhos aqui, sem recarregar.</p></div>
+      <div><h1 className="lx-h1">Avaliações</h1><p className="lx-lead">Pedidos enviados pelo botão "Avalie seu carro aqui" do site. Chegam sozinhos aqui, sem recarregar.</p></div>
     </div>
     <div style={{ marginBottom: 16 }}>
       <Segmented value={filter} onChange={setFilter} options={[

@@ -214,7 +214,7 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
   }), [vehicles, newEvals]);
   const key = `${route.name}-${route.filter ?? ''}-${route.id ?? ''}`;
   const name = session.username ? session.username[0].toUpperCase() + session.username.slice(1) : '';
-  const title = { dashboard: 'Dashboard', estoque: 'Estoque de veículos', novo: 'Cadastrar veículo', editar: 'Editar veículo', galeria: 'Galeria de fotos', destaques: 'Veículos em destaque', agenda: 'Agenda semanal', avaliacoes: 'Avaliações de carros' }[route.name];
+  const title = { dashboard: 'Dashboard', estoque: 'Estoque de veículos', novo: 'Cadastrar veículo', editar: 'Editar veículo', galeria: 'Galeria de fotos', destaques: 'Veículos em destaque', agenda: 'Agenda semanal', avaliacoes: 'Avaliações' }[route.name];
 
   return <StoreCtx.Provider value={store}>
     <SideBar route={route} go={go} counts={counts} collapsed={collapsed} onLogout={logout} />
@@ -314,7 +314,7 @@ function SideBar({ route, go, counts, collapsed, onLogout }: { route: Route; go:
       <Item d={{ id: 'gal', label: 'Galeria de fotos', icon: <Images size={18} />, route: { name: 'galeria' }, match: (r) => r.name === 'galeria' }} />
       <Item d={{ id: 'feat', label: 'Veículos em destaque', icon: <Star size={18} />, route: { name: 'destaques' }, count: counts.featured, match: (r) => r.name === 'destaques' }} />
       <Item d={{ id: 'ag', label: 'Agenda semanal', icon: <CalendarDays size={18} />, route: { name: 'agenda' }, match: (r) => r.name === 'agenda' }} />
-      <Item d={{ id: 'ev', label: 'Avaliações de carros', icon: <ClipboardCheck size={18} />, route: { name: 'avaliacoes' }, count: counts.evals || undefined, match: (r) => r.name === 'avaliacoes' }} />
+      <Item d={{ id: 'ev', label: 'Avaliações', icon: <ClipboardCheck size={18} />, route: { name: 'avaliacoes' }, count: counts.evals || undefined, match: (r) => r.name === 'avaliacoes' }} />
     </nav>
     <div className="lx-side-foot">
       <motion.a whileTap={{ scale: 0.97 }} className="lx-item" href="/veiculos" target="_blank" rel="noopener" title={collapsed ? 'Visualizar website' : undefined}><ExternalLink size={18} /><span className="lx-hide-c">Visualizar website</span></motion.a>
