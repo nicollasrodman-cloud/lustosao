@@ -189,11 +189,18 @@ export function VehiclesPage() {
     return () => cancelAnimationFrame(frame);
   }, [positions.estoque, reduceMotion]);
 
+  const liveTop = (id: string): number | undefined => {
+    if (Platform.OS !== 'web') return positions[id];
+    const el = document.getElementById('secao-' + id);
+    const node: HTMLElement | null = (scrollRef.current as any)?.getScrollableNode?.() ?? null;
+    if (!el || !node) return positions[id];
+    return el.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop;
+  };
   const setPosition = (id: string, y: number) => setPositions((old) => ({ ...old, [id]: y }));
   const goTo = (id: string) => {
     setActiveSection(id);
     navLock.current = Date.now() + 1100;
-    const y = id === 'inicio' ? 0 : Math.max(0, (positions[id] ?? 0) - (compact ? 74 : 86));
+    const y = id === 'inicio' ? 0 : Math.max(0, (liveTop(id) ?? 0) - (compact ? 74 : 86));
     smoothScrollTo(scrollRef.current, scrollY.current, y, reduceMotion);
   };
 
@@ -222,7 +229,7 @@ export function VehiclesPage() {
           // Section that sits right under the floating header is the active one.
           const probe = contentOffset.y + (compact ? 66 : 78) + 40;
           let current = 'inicio';
-          navItems.forEach((item) => { const top = positions[item.id]; if (top !== undefined && top <= probe) current = item.id; });
+          navItems.forEach((item) => { const top = liveTop(item.id); if (top !== undefined && top <= probe) current = item.id; });
           if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 4) current = 'contato';
           if (Date.now() > navLock.current) setActiveSection(current);
           setHeaderSolid(contentOffset.y > 36);
@@ -231,7 +238,7 @@ export function VehiclesPage() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
+        <View nativeID={'secao-inicio'} onLayout={(e) => setPosition('inicio', e.nativeEvent.layout.y)}>
           <VehiclesHero compact={compact} wide={wide} maxWidth={maxWidth} images={HERO_IMAGES} vehicles={vehicles} loading={loadingStock} reduceMotion={reduceMotion}
             minHeight={compact ? 0 : Math.max(height, 720)}
             onStock={() => goTo('estoque')} onWhatsApp={() => Linking.openURL(waLink('Olá! Gostaria de falar com um vendedor da Lustosão Veículos.'))}
@@ -240,7 +247,7 @@ export function VehiclesPage() {
 
         <FeaturedStrip items={vehicles.filter(v => v.featured)} compact={compact} maxWidth={maxWidth} onOpen={openVehicle} />
 
-        <View onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
+        <View nativeID={'secao-estoque'} onLayout={(e) => setPosition('estoque', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View {...motion({ reveal: 'up' })} style={[styles.sectionHeader, compact && styles.sectionHeaderCompact, compact ? { alignItems: 'center' } : null]}>
               <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.sectionTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Veículos em estoque</Text></View>
@@ -366,7 +373,7 @@ export function VehiclesPage() {
           </View>
         </View>
 
-        <View onLayout={(e) => setPosition('entregas', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
+        <View nativeID={'secao-entregas'} onLayout={(e) => setPosition('entregas', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View {...motion({ reveal: 'up' })} style={[styles.sectionHeader, compact && styles.sectionHeaderCompact, compact ? { width: '100%', alignItems: 'center', justifyContent: 'center' } : null]}>
               <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.sectionTitle, styles.whiteTitle, { fontSize: compact ? 34 : 56, lineHeight: compact ? 41 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Entregas da loja</Text></View>
@@ -389,7 +396,7 @@ export function VehiclesPage() {
           </View>
         </View>
 
-        <View onLayout={(e) => setPosition('sobre', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
+        <View nativeID={'secao-sobre'} onLayout={(e) => setPosition('sobre', e.nativeEvent.layout.y)} style={[styles.section, styles.darkSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, styles.aboutLayout, { gap: compact ? 24 : 56, paddingHorizontal: compact ? 20 : 30, flexDirection: 'column', alignItems: 'center' }]}>
             <View {...motion({ reveal: 'up' })} style={[styles.aboutTextCol, { paddingVertical: compact ? 0 : 20, width: '100%', maxWidth: 780, alignItems: 'center' }]}>
 
@@ -447,7 +454,7 @@ export function VehiclesPage() {
           </View>
         </View>
 
-        <View onLayout={(e) => setPosition('avaliacoes', e.nativeEvent.layout.y)} style={[styles.section, styles.testimonialSection, compact && styles.sectionCompact]}>
+        <View nativeID={'secao-avaliacoes'} onLayout={(e) => setPosition('avaliacoes', e.nativeEvent.layout.y)} style={[styles.section, styles.testimonialSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30, flexDirection: wide ? 'row' : 'column', alignItems: 'center', gap: wide ? 64 : 28 }]}>
             <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%', alignItems: wide ? 'flex-start' : 'center' }} {...motion({ reveal: 'left' })}>
               <Text style={[styles.kicker, { textAlign: wide ? 'left' : 'center' }]}>AVALIAÇÕES DE CLIENTES</Text>
@@ -498,7 +505,7 @@ export function VehiclesPage() {
           </View>
         </View>
 
-        <View onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
+        <View nativeID={'secao-contato'} onLayout={(e) => setPosition('contato', e.nativeEvent.layout.y)} style={[styles.section, styles.lightSection, compact && styles.sectionCompact]}>
           <View style={[styles.container, { paddingHorizontal: compact ? 20 : 30 }]}>
             <View style={[styles.sectionHeader, compact && styles.sectionHeaderCompact, compact ? { alignItems: 'center' } : null]}>
               <View style={compact ? { width: '100%', alignItems: 'center' } : undefined}><Text style={[styles.kicker, compact ? { textAlign: 'center' } : null]}>FALE COM O LUSTOSÃO</Text><Text style={[styles.sectionTitle, { fontSize: compact ? 36 : 56, lineHeight: compact ? 44 : 64, width: compact ? '100%' : undefined, textAlign: compact ? 'center' : 'left' }]}>Vamos conversar?</Text></View>
