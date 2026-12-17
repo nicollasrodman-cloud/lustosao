@@ -29,8 +29,8 @@ export function FeaturedStrip({ items, compact, maxWidth, onOpen }: {
           {items.map((v, index) => (
             <View key={String(v.id)} {...motion({ reveal: 'up', delay: Math.min(index, 4) * 80, hover: 'lift' })} style={[styles.card, { width: cardWidth }, Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as any) : null]}>
               <AnimatedPressable onPress={() => onOpen(String(v.id))} accessibilityRole="link" accessibilityLabel={`Ver ${v.brand} ${v.model}, em destaque`}>
-                <View style={[styles.imageWrap, { height: compact ? 160 : 200 }]}>
-                  {v.image_url ? <FitImage uri={v.image_url} style={StyleSheet.absoluteFill} accessibilityLabel={`${v.brand} ${v.model}`} /> : <View style={styles.noPhoto}><Feather name="camera-off" size={26} color="#777" /></View>}
+                <View style={styles.imageWrap}>
+                  {v.image_url ? <FitImage uri={v.image_url} accessibilityLabel={`${v.brand} ${v.model}`} /> : <View style={styles.noPhoto}><Feather name="camera-off" size={26} color="#777" /></View>}
                   <View style={styles.badge}><Feather name="star" size={12} color="#111" /><Text style={styles.badgeText}>{index === 0 ? 'Destaque nº 1' : 'Destaque'}</Text></View>
                 </View>
                 <View style={styles.body}>
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   rowInner: { flexDirection: 'row', gap: 18, paddingBottom: 8 },
   card: { borderRadius: 20, overflow: 'hidden', backgroundColor: '#181818', borderWidth: 1, borderColor: '#2A2A2A' },
   imageWrap: { backgroundColor: '#222', position: 'relative' },
-  noPhoto: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  noPhoto: { height: 180, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: YELLOW, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   badgeText: { color: '#111', fontFamily: font, fontWeight: '800', fontSize: 11 },
   body: { padding: 16 },

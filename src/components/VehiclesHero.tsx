@@ -71,8 +71,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <View style={[styles.skeleton, { height: 22, width: '70%' }]} {...motion({ shimmer: true })} />
               <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
             </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
-              <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
-                {featured.image_url ? <FitImage uri={featured.image_url} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
+              <View style={[styles.featuredImageWrap, compact && { marginTop: 8, borderRadius: 12 }]}>
+                {featured.image_url ? <FitImage uri={featured.image_url} /> : <View style={{ height: compact ? 92 : 210, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
               </View>
               <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
               <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>
@@ -156,8 +156,8 @@ export function VehiclesHero({ compact, wide, minHeight, maxWidth, images, vehic
               <View style={[styles.skeleton, { height: 22, width: '70%' }]} {...motion({ shimmer: true })} />
               <View style={[styles.skeleton, { height: 18, width: '45%' }]} {...motion({ shimmer: true })} />
             </View> : featured ? <AnimatedPressable onPress={() => onOpenVehicle(String(featured.id))} accessibilityRole="link" accessibilityLabel={`Ver ${featured.brand} ${featured.model}`}>
-              <View style={[styles.featuredImageWrap, compact && { height: 92, marginTop: 8, borderRadius: 12 }]}>
-                {featured.image_url ? <FitImage uri={featured.image_url} style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
+              <View style={[styles.featuredImageWrap, compact && { marginTop: 8, borderRadius: 12 }]}>
+                {featured.image_url ? <FitImage uri={featured.image_url} /> : <View style={{ height: compact ? 92 : 210, alignItems: 'center', justifyContent: 'center' }}><Feather name="camera" size={30} color="#777" /></View>}
               </View>
               <Text style={[styles.featuredBrand, compact && { marginTop: 8, fontSize: 9 }]}>{featured.brand}</Text>
               <Text style={[styles.featuredModel, compact && { fontSize: 15 }]} numberOfLines={1}>{featured.model}</Text>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   trustText: { color: 'rgba(23,19,10,0.82)', fontFamily: font, fontWeight: '600', fontSize: 13 },
   featured: { borderRadius: 28, padding: 18, backgroundColor: 'rgba(18,18,18,0.92)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   featuredKicker: { color: YELLOW, fontFamily: font, fontWeight: '800', fontSize: 11, letterSpacing: 1.6 },
-  featuredImageWrap: { height: 210, borderRadius: 18, overflow: 'hidden', backgroundColor: '#1D1D1D', marginTop: 14 },
+  featuredImageWrap: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#1D1D1D', marginTop: 14 },
   featuredBrand: { color: 'rgba(255,255,255,0.6)', fontFamily: font, fontWeight: '700', fontSize: 11, letterSpacing: 1.2, marginTop: 16, textTransform: 'uppercase' },
   featuredModel: { color: WHITE, fontFamily: font, fontWeight: '900', fontSize: 24, marginTop: 3 },
   featuredMeta: { color: 'rgba(255,255,255,0.65)', fontFamily: font, fontSize: 13, marginTop: 4 },
