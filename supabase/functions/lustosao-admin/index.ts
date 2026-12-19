@@ -112,6 +112,12 @@ Deno.serve(async (req: Request) => {
       const [salt, expected, iter] = data.password_hash.split(":");
       const actual = await derive(password, fromB64url(salt), Number(iter));
       if (!same(actual, fromB64url(expected))) return await fail();
+      if (Number(iter) < 600000) {
+        const newSalt = crypto.getRandomValues(new Uint8Array(16));
+        const newHash = await derive(password, newSalt, 600000);
+        const { error: upgradeError } = await supabase.from("lustosao_admin_users").update({ password_hash: `${b64url(newSalt)}:${b64url(newHash)}:600000` }).eq("username", username).eq("password_hash", data.password_hash);
+        if (upgradeError) console.error("password hash upgrade failed", upgradeError.message);
+      }
       await clearAttempts(keys);
       return json({ token: await signToken(username), username }, 200, headers);
     }
