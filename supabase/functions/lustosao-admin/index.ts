@@ -144,9 +144,9 @@ Deno.serve(async (req: Request) => {
       // Only what the website needs: never plate, internal notes or anything about appointments.
       const { data, error } = await supabase.from("lustosao_vehicles")
         .select("id,brand,model,version,year,manufacture_year,model_year,mileage,color,fuel,transmission,price,promo_price,options,vehicle_type,description,image_url,image_urls,image_slots,status,featured,featured_enabled,featured_order")
-        .eq("active", true).in("status", ["disponivel", "reservado"]).order("created_at", { ascending: false });
+        .eq("active", true).in("status", ["disponivel", "reservado", "vendido"]).order("created_at", { ascending: false });
       if (error) throw error;
-      const vehicles = (data ?? []).map(({ featured_enabled, ...v }) => ({ ...v, featured: v.featured && featured_enabled !== false }));
+      const vehicles = (data ?? []).map(({ featured_enabled, ...v }) => ({ ...v, featured: v.status !== "vendido" && v.featured && featured_enabled !== false }));
       return json({ vehicles }, 200, headers);
     }
     if (action === "evaluation_submit") {

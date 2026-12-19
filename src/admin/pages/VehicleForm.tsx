@@ -1,3 +1,4 @@
+import { SoldStamp } from '../../components/SoldStamp';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Eye, FileText, Plus, Save, Send, Trash2, X } from 'lucide-react';
@@ -152,7 +153,7 @@ export default function VehicleForm({ id }: { id?: string }) {
             <select className="lx-select" value={form.status} onChange={(e) => set('status', e.target.value as VehicleStatus)}>{(['disponivel', 'reservado', 'vendido', 'rascunho'] as VehicleStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
           </Field>
           <div className="lx-field"><span className="lx-label">Visível no site</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44 }}><Switch checked={form.active} onChange={(v) => set('active', v)} label="Visível no site" /><span className="lx-muted">{form.active ? (form.status === 'vendido' || isDraft ? 'Não aparece por causa do status' : 'Aparece no catálogo') : 'Oculto'}</span></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44 }}><Switch checked={form.active} onChange={(v) => set('active', v)} label="Visível no site" /><span className="lx-muted">{form.active ? (isDraft ? 'Rascunho oculto' : form.status === 'vendido' ? 'Aparece no catálogo com o selo VENDIDO' : 'Aparece no catálogo') : 'Oculto'}</span></div>
           </div>
         </div>
         <datalist id="lx-colors">{COLORS.map((c) => <option key={c} value={c} />)}</datalist>
@@ -207,7 +208,8 @@ function Completeness({ form }: { form: Form }) {
 export function AdPreview({ form }: { form: Pick<Form, 'brand' | 'model' | 'version' | 'manufacture_year' | 'model_year' | 'mileage' | 'price' | 'promo_price' | 'image_urls' | 'status' | 'description'> }) {
   const year = form.manufacture_year && form.model_year && form.manufacture_year !== form.model_year ? `${form.manufacture_year}/${form.model_year}` : form.model_year || form.manufacture_year || '—';
   return <div className="lx-ad" style={{ margin: '0 auto' }}>
-    <div className="lx-ad-img">{form.image_urls[0] ? <img src={form.image_urls[0]} alt="" /> : 'Sem foto'}
+    <div className="lx-ad-img">{form.image_urls[0] ? <img src={form.image_urls[0]} alt="" style={{ filter: form.status === 'vendido' ? 'grayscale(100%)' : undefined }} /> : 'Sem foto'}
+      {form.status === 'vendido' && <SoldStamp />}
       {form.status === 'reservado' && <span className="lx-badge" style={{ position: 'absolute', top: 12, left: 12, background: '#111', color: '#FFC107', border: 0 }}>Reservado</span>}
     </div>
     <div className="lx-ad-body">
