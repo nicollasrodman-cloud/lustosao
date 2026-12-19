@@ -620,8 +620,10 @@ export function VehicleDetailPage({ id }: { id: string }) {
         <View style={{ flexDirection: compact ? 'column' : 'row', gap: 26, marginTop: 28 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <AnimatedPressable onPress={() => { if (gallery.length) setZoom(true); }} accessibilityLabel="Ampliar foto do veículo" style={{ alignItems: 'center' }}>
-              {gallery.length ? <FitImage uri={gallery[selected] || vehicle.image_url} maxHeight={compact ? Math.round(height * .6) : Math.min(560, Math.round(height * .66))} style={[{ borderRadius: 18 }, soldPhoto]} /> : <View style={{ height: compact ? Math.round(width * .62) : Math.min(460, Math.round(width * .32)), justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
+              <View style={{ width: '100%', maxWidth: gallery.length ? Math.round((compact ? Math.round(height * .6) : Math.min(560, Math.round(height * .66))) * 4 / 3) : undefined, borderRadius: 18, overflow: 'hidden' }}>
+                {gallery.length ? <FitImage uri={gallery[selected] || vehicle.image_url} style={[{ borderRadius: 18 }, soldPhoto]} /> : <View style={{ height: compact ? Math.round(width * .62) : Math.min(460, Math.round(width * .32)), justifyContent: 'center', alignItems: 'center', gap: 12 }}><Feather name="camera-off" size={48} color="#999"/><Text style={{ color: '#CCC', fontWeight: '700' }}>Fotos em breve</Text></View>}
               {sold && <SoldStamp large={!compact} />}
+              </View>
               {gallery.length > 0 && <View style={{ position: 'absolute', bottom: 16, right: 16, backgroundColor: 'rgba(0,0,0,.8)', borderRadius: 8, padding: 10, flexDirection: 'row', gap: 8, alignItems: 'center' }}><Feather name="maximize" size={15} color={white}/><Text style={{ color: white, fontSize: 12 }}>Ampliar · {selected + 1}/{gallery.length}</Text></View>}
             </AnimatedPressable>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 13 }}>
@@ -648,8 +650,11 @@ export function VehicleDetailPage({ id }: { id: string }) {
     </ScrollView>
     <Modal visible={zoom && !!vehicle} transparent animationType="fade" onRequestClose={() => setZoom(false)}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.96)', justifyContent: 'center', alignItems: 'center', padding: 15 }}>
-        {gallery.length > 0 && <Image source={{ uri: gallery[selected] }} resizeMode="contain" style={[{ width: '100%', height: Math.min(height * .78, 820) }, soldPhoto]}/>}
-        {sold && <SoldStamp large={!compact} />}
+        {gallery.length > 0 && (sold ? <div style={{ position: 'relative', maxWidth: '100%' }}>
+          <img src={gallery[selected]} alt={headline} style={{ display: 'block', maxWidth: '100%', maxHeight: Math.min(height * .78, 820), filter: 'grayscale(100%)' }} />
+          <SoldStamp large={!compact} />
+        </div> : <Image source={{ uri: gallery[selected] }} resizeMode="contain" style={{ width: '100%', height: Math.min(height * .78, 820) }}/>)}
+
         <AnimatedPressable onPress={() => setZoom(false)} accessibilityLabel="Fechar foto" style={{ position: 'absolute', top: 22, right: 22, padding: 13, backgroundColor: '#272727', borderRadius: 30 }}><Feather name="x" size={25} color={white}/></AnimatedPressable>
         {gallery.length > 1 && <View style={{ flexDirection: 'row', gap: 40, position: 'absolute', bottom: 25 }}><AnimatedPressable onPress={() => setSelected((selected - 1 + gallery.length) % gallery.length)}><Feather name="chevron-left" size={36} color={white}/></AnimatedPressable><Text style={{ color: white, alignSelf: 'center' }}>{selected + 1}/{gallery.length}</Text><AnimatedPressable onPress={() => setSelected((selected + 1) % gallery.length)}><Feather name="chevron-right" size={36} color={white}/></AnimatedPressable></View>}
       </View>
