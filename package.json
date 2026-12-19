@@ -31,5 +31,10 @@
   "devDependencies": {
     "@types/react": "~19.2.2",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
