@@ -81,6 +81,13 @@ async function logActivity(username: string, action: string, entity: string, ent
   if (error) console.error("activity log failed", error.message);
 }
 
+const evaluationFields = ["name", "phone", "car", "answers"];
+const appointmentFields = ["title", "client_name", "phone", "notes"];
+async function privateFields<T>(rows: T, fields: string[], encrypt: boolean): Promise<T> {
+  const { data, error } = await supabase.rpc("lustosao_private_fields", { p_rows: rows, p_fields: fields, p_encrypt: encrypt });
+  if (error) throw error;
+  return data as T;
+}
 Deno.serve(async (req: Request) => {
   const headers = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
@@ -128,12 +135,14 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Preencha nome, WhatsApp, o carro e todas as respostas." }, 400, headers);
       }
       const ipHash = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode("lx-eval:" + clientIp(req))))).slice(0, 32);
+      if (!await claimAttempt(`evaluation:${ipHash}`)) return json({ error: "Muitos envios. Tente novamente mais tarde." }, 429, headers);
       const since = new Date(Date.now() - 3600e3).toISOString();
-      const { count } = await supabase.from("lustosao_evaluations").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gt("created_at", since);
+      const { count, error: rateError } = await supabase.from("lustosao_evaluations").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gt("created_at", since);
+      if (rateError) throw rateError;
       if ((count ?? 0) >= 5) return json({ error: "Recebemos vários envios seus. Tente de novo em uma hora ou fale pelo WhatsApp." }, 429, headers);
       const id = crypto.randomUUID();
       const paths = Array.from({ length: photos }, (_, i) => `${id}/${i + 1}.jpg`);
-      const { error } = await supabase.from("lustosao_evaluations").insert({ id, name, phone, car, answers, photo_paths: paths, ip_hash: ipHash });
+      const { error } = await supabase.from("lustosao_evaluations").insert(await privateFields({ id, name, phone, car, answers, photo_paths: paths, ip_hash: ipHash }, evaluationFields, true));
       if (error) throw error;
       const uploads: string[] = [];
       for (const path of paths) {
@@ -282,7 +291,10 @@ Deno.serve(async (req: Request) => {
       const mime = String(body.mime_type ?? "");
       const allowed = ["image/jpeg", "image/png", "image/webp"];
       const bytes = fromB64url(String(body.file_base64 ?? ""));
-      if (!allowed.includes(mime) || bytes.length > 6 * 1024 * 1024 || bytes.length === 0) return json({ error: "Envie uma imagem JPG, PNG ou WebP de até 6 MB." }, 400, headers);
+      const magic = mime === "image/jpeg" ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 :
+        mime === "image/png" ? bytes.slice(0, 8).join(",") === "137,80,78,71,13,10,26,10" :
+        mime === "image/webp" && new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
+      if (!allowed.includes(mime) || bytes.length > 6 * 1024 * 1024 || !magic) return json({ error: "Envie uma imagem JPG, PNG ou WebP de até 6 MB." }, 400, headers);
       const ext = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
       const path = `${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("lustosao-veiculos").upload(path, bytes, { contentType: mime, upsert: false });
@@ -293,7 +305,7 @@ Deno.serve(async (req: Request) => {
     if (action === "evaluations_list") {
       const { data, error } = await supabase.from("lustosao_evaluations").select("id,created_at,status,name,phone,car,answers,photo_paths").order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
-      const rows = data ?? [];
+      const rows = await privateFields(data ?? [], evaluationFields, false);
       const all = rows.flatMap(r => r.photo_paths ?? []);
       const signed = new Map<string, string>();
       if (all.length) {
@@ -320,7 +332,7 @@ Deno.serve(async (req: Request) => {
       if (data?.photo_paths?.length) await supabase.storage.from("lustosao-avaliacoes").remove(data.photo_paths);
       const { error } = await supabase.from("lustosao_evaluations").delete().eq("id", id);
       if (error) throw error;
-      if (data) await logActivity(user, "delete", "evaluation", id, `Excluiu avaliação de ${data.name} (${data.car})`);
+      if (data) await logActivity(user, "delete", "evaluation", id, "Excluiu avaliação");
       return json({ success: true }, 200, headers);
     }
     if (action === "appointments_list") {
@@ -328,7 +340,7 @@ Deno.serve(async (req: Request) => {
       if (!from || !to || to <= from || to - from > 62 * 864e5) return json({ error: "Período inválido." }, 400, headers);
       const { data, error } = await supabase.from("lustosao_appointments").select("*").lt("starts_at", new Date(to).toISOString()).gt("ends_at", new Date(from).toISOString()).order("starts_at");
       if (error) throw error;
-      return json({ appointments: data ?? [] }, 200, headers);
+      return json({ appointments: await privateFields(data ?? [], appointmentFields, false) }, 200, headers);
     }
     if (action === "save_appointment") {
       const a = body.appointment ?? {};
@@ -345,20 +357,21 @@ Deno.serve(async (req: Request) => {
       if (!row.title) return json({ error: "Informe o título do compromisso.", fields: ["title"] }, 400, headers);
       if (!row.starts_at || !row.ends_at || ends <= starts) return json({ error: "O horário final precisa ser depois do inicial.", fields: ["time"] }, 400, headers);
       const id = a.id ? String(a.id) : "";
+      const encryptedRow = await privateFields(row, appointmentFields, true);
       const result = id
-        ? await supabase.from("lustosao_appointments").update(row).eq("id", id).select().maybeSingle()
-        : await supabase.from("lustosao_appointments").insert({ ...row, created_by: user }).select().single();
+        ? await supabase.from("lustosao_appointments").update(encryptedRow).eq("id", id).select().maybeSingle()
+        : await supabase.from("lustosao_appointments").insert({ ...encryptedRow, created_by: user }).select().single();
       if (result.error) throw result.error;
       if (!result.data) return json({ error: "Compromisso não encontrado." }, 404, headers);
-      await logActivity(user, id ? "update" : "create", "appointment", result.data.id, `${id ? "Atualizou" : "Agendou"} “${row.title}”`);
-      return json({ appointment: result.data }, 200, headers);
+      await logActivity(user, id ? "update" : "create", "appointment", result.data.id, id ? "Atualizou compromisso" : "Agendou compromisso");
+      return json({ appointment: await privateFields(result.data, appointmentFields, false) }, 200, headers);
     }
     if (action === "delete_appointment") {
       const id = String(body.id ?? "");
       const { data, error } = await supabase.from("lustosao_appointments").delete().eq("id", id).select("id,title").maybeSingle();
       if (error) throw error;
       if (!data) return json({ error: "Compromisso não encontrado." }, 404, headers);
-      await logActivity(user, "delete", "appointment", id, `Excluiu o compromisso “${data.title}”`);
+      await logActivity(user, "delete", "appointment", id, "Excluiu compromisso");
       return json({ success: true }, 200, headers);
     }
     return json({ error: "Ação inválida." }, 400, headers);

@@ -16,6 +16,7 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(API, {method:'POST',headers:{
       'content-type':'application/json',
+      apikey: 'sb_publishable_lyLPUsX8TPMahLH1gabivA_NVIw0pWB',
       ...(token ? {authorization:'Bearer ' + token} : {}),
       'x-forwarded-for': String(req.headers['x-forwarded-for'] || '').split(',')[0]
     },body:JSON.stringify(body)});
