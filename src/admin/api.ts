@@ -62,6 +62,25 @@ let onExpired: () => void = () => {};
 export function setExpiredHandler(handler: () => void) { onExpired = handler; }
 
 export async function api<T = any>(action: string, data: Record<string, unknown> = {}, token?: string): Promise<T> {
+  if (action === 'login') {
+    let challenge: {nonce: string} | undefined;
+    try { challenge = await api<{nonce: string}>('login_challenge', {username: data.username}); }
+    catch (error) { if (!(error instanceof ApiError && error.status === 400 && error.message === 'Ação inválida.')) throw error; }
+    if (challenge) {
+      const encoder = new TextEncoder();
+      const deadline = Date.now() + 120000;
+      let solution = '';
+      for (let start = 0; start < 10000000 && Date.now() < deadline && !solution; start += 256) {
+        const results = await Promise.all(Array.from({length: 256}, (_, offset) =>
+          crypto.subtle.digest('SHA-256', encoder.encode(challenge!.nonce + ':' + (start + offset)))
+        ));
+        const match = results.findIndex(buffer => { const hash = new Uint8Array(buffer); return hash[0] === 0 && hash[1] === 0; });
+        if (match >= 0) solution = String(start + match);
+      }
+      if (!solution) throw new ApiError('Não foi possível concluir a verificação de segurança. Tente novamente.', 400);
+      data = {...data, challenge_nonce: challenge.nonce, challenge_proof: solution};
+    }
+  }
   let response: Response;
   try {
     response = await fetch('/api/lustosao-session', {

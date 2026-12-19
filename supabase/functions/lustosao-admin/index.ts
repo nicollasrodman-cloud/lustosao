@@ -100,9 +100,28 @@ Deno.serve(async (req: Request) => {
     try { body = await req.json(); } catch { return json({ error: "JSON inválido." }, 400, headers); }
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") return json({ error: "Solicitação inválida." }, 400, headers);
     const action = body.action;
+    if (action === "login_challenge") {
+      const username = String(body.username ?? "").trim().toLowerCase().slice(0, 80);
+      if (!username) return json({ error: "Informe o usuário." }, 400, headers);
+      if (!await claimAttempt(`challenge:${clientIp(req)}`)) return json({ error: "Muitas solicitações. Aguarde até 15 minutos." }, 429, headers);
+      const nonce = b64url(crypto.getRandomValues(new Uint8Array(24)));
+      const now = new Date().toISOString();
+      await supabase.from("lustosao_login_challenges").delete().lt("expires_at", now);
+      const { error } = await supabase.from("lustosao_login_challenges").insert({ nonce, username, expires_at: new Date(Date.now() + 180000).toISOString() });
+      if (error) throw error;
+      return json({ nonce }, 200, headers);
+    }
     if (action === "login") {
       const username = String(body.username ?? "").trim().toLowerCase().slice(0, 80);
       const password = String(body.password ?? "").slice(0, 200);
+      const nonce = String(body.challenge_nonce ?? "");
+      const proof = String(body.challenge_proof ?? "");
+      if (!/^[A-Za-z0-9_-]{32}$/.test(nonce) || !/^\d{1,9}$/.test(proof)) return json({ error: "Verificação de segurança necessária. Atualize a página e tente novamente." }, 400, headers);
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(nonce + ":" + proof)));
+      if (digest[0] !== 0 || digest[1] !== 0) return json({ error: "Verificação de segurança inválida." }, 400, headers);
+      const { data: challenge, error: challengeError } = await supabase.from("lustosao_login_challenges").delete().eq("nonce", nonce).eq("username", username).gt("expires_at", new Date().toISOString()).select("nonce").maybeSingle();
+      if (challengeError) throw challengeError;
+      if (!challenge) return json({ error: "Verificação de segurança expirada. Tente novamente." }, 400, headers);
       const keys = [`user:${username.toLowerCase()}`, `ip:${clientIp(req)}`];
       const [userAllowed, ipAllowed] = await Promise.all(keys.map(claimAttempt));
       if (!userAllowed || !ipAllowed) return json({ error: "Muitas tentativas. Aguarde até 15 minutos." }, 429, { ...headers, "retry-after": "900" });
@@ -118,7 +137,7 @@ Deno.serve(async (req: Request) => {
         const { error: upgradeError } = await supabase.from("lustosao_admin_users").update({ password_hash: `${b64url(newSalt)}:${b64url(newHash)}:600000` }).eq("username", username).eq("password_hash", data.password_hash);
         if (upgradeError) console.error("password hash upgrade failed", upgradeError.message);
       }
-      await clearAttempts(keys);
+      await clearAttempts([...keys, `challenge:${clientIp(req)}`]);
       return json({ token: await signToken(username), username }, 200, headers);
     }
     if (action === "ping") return json({ ok: true }, 200, headers);
