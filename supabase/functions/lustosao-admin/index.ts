@@ -12,7 +12,7 @@ const supabase = createClient(url, serviceKey, { auth: { persistSession: false, 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const fromB64url = (value: string) => Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
 const enc = new TextEncoder();
-const json = (value: unknown, status = 200, headers: Record<string,string> = {}) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json", ...headers } });
+const json = (value: unknown, status = 200, headers: Record<string,string> = {}) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff", ...headers } });
 
 function cors(origin: string | null) {
   // Only the official site, local dev and this project's own Vercel previews.
@@ -25,44 +25,18 @@ function cors(origin: string | null) {
   };
 }
 
-// Brute-force protection: after MAX_FAILURES wrong passwords for the same user or IP
-// inside WINDOW_MS, logins from that key are refused for LOCK_MS.
-const MAX_FAILURES = 5;
-const WINDOW_MS = 15 * 60 * 1000;
-const LOCK_MS = 15 * 60 * 1000;
-type Attempt = { key: string; failures: number; window_start: string; locked_until: string | null };
+// Reserve attempts atomically before password verification.
+async function claimAttempt(key: string) {
+  const { data, error } = await supabase.rpc("lustosao_claim_login_attempt", { p_key: key });
+  if (error) throw error;
+  return data === true;
+}
 function clientIp(req: Request) {
-  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("cf-connecting-ip") || "unknown";
-}
-async function readAttempts(keys: string[]): Promise<Attempt[] | null> {
-  const { data, error } = await supabase.from("lustosao_login_attempts").select("key,failures,window_start,locked_until").in("key", keys);
-  if (error) { console.error("login attempts unavailable", error.message); return null; }
-  return (data ?? []) as Attempt[];
-}
-function lockedUntil(attempts: Attempt[]) {
-  const now = Date.now();
-  return attempts.map(a => a.locked_until ? Date.parse(a.locked_until) : 0).filter(t => t > now).sort((a, b) => b - a)[0] ?? 0;
-}
-async function recordFailure(keys: string[], existing: Attempt[]) {
-  const now = Date.now();
-  const rows = keys.map((key) => {
-    const old = existing.find(a => a.key === key);
-    const fresh = !old || now - Date.parse(old.window_start) > WINDOW_MS;
-    const failures = fresh ? 1 : old!.failures + 1;
-    return {
-      key, failures,
-      window_start: fresh ? new Date(now).toISOString() : old!.window_start,
-      locked_until: failures >= MAX_FAILURES ? new Date(now + LOCK_MS).toISOString() : (old?.locked_until ?? null),
-    };
-  });
-  const { error } = await supabase.from("lustosao_login_attempts").upsert(rows, { onConflict: "key" });
-  if (error) console.error("could not record login failure", error.message);
+  return req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 }
 async function clearAttempts(keys: string[]) {
-  const { error } = await supabase.from("lustosao_login_attempts").delete().in("key", keys);
-  if (error) console.error("could not clear login attempts", error.message);
+  await supabase.from("lustosao_login_attempts").delete().in("key", keys);
 }
-
 async function derive(password: string, salt: Uint8Array, iterations: number) {
   const material = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations }, material, 256));
@@ -72,27 +46,24 @@ function same(a: Uint8Array, b: Uint8Array) {
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
+async function hashToken(token: string) {
+  return b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(token))));
+}
 async function signToken(username: string) {
-  const header = b64url(enc.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })));
-  const payload = b64url(enc.encode(JSON.stringify({ sub: username, exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60 })));
-  const input = `${header}.${payload}`;
-  const key = await crypto.subtle.importKey("raw", enc.encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return `${input}.${b64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(input))))}`;
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const { error } = await supabase.from("lustosao_admin_sessions").insert({
+    token_hash: await hashToken(token), username, expires_at: new Date(Date.now() + 8 * 3600e3).toISOString(),
+  });
+  if (error) throw error;
+  return token;
 }
-// Returns the signed-in username, or null. The user must still exist and be active,
-// so deactivating someone in lustosao_admin_users ends their sessions right away.
 async function verifyToken(token: string): Promise<string | null> {
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  const key = await crypto.subtle.importKey("raw", enc.encode(serviceKey), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-  const valid = await crypto.subtle.verify("HMAC", key, fromB64url(parts[2]), enc.encode(parts.slice(0,2).join(".")));
-  if (!valid) return null;
-  const payload = JSON.parse(new TextDecoder().decode(fromB64url(parts[1])));
-  if (typeof payload.sub !== "string" || !(payload.exp > Math.floor(Date.now() / 1000))) return null;
-  const { data } = await supabase.from("lustosao_admin_users").select("username,active").eq("username", payload.sub).maybeSingle();
-  return data?.active ? payload.sub : null;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const { data: session } = await supabase.from("lustosao_admin_sessions").select("username").eq("token_hash", await hashToken(token)).gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (!session) return null;
+  const { data } = await supabase.from("lustosao_admin_users").select("username,active").eq("username", session.username).maybeSingle();
+  return data?.active ? session.username : null;
 }
-
 // Deletes photos of this bucket that no vehicle uses anymore.
 async function removeFiles(urls: string[]) {
   const marker = "/storage/v1/object/public/lustosao-veiculos/";
@@ -115,28 +86,26 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   try {
     if (!url || !serviceKey) return json({ error: "Configuração do servidor incompleta." }, 500, headers);
-    const body = await req.json();
+    if (req.method !== "POST") return json({ error: "Método inválido." }, 405, headers);
+    const length = Number(req.headers.get("content-length") || 0);
+    if (length > 9 * 1024 * 1024) return json({ error: "Solicitação muito grande." }, 413, headers);
+    let body: any;
+    try { body = await req.json(); } catch { return json({ error: "JSON inválido." }, 400, headers); }
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.action !== "string") return json({ error: "Solicitação inválida." }, 400, headers);
     const action = body.action;
     if (action === "login") {
       const username = String(body.username ?? "").trim().toLowerCase().slice(0, 80);
       const password = String(body.password ?? "").slice(0, 200);
       const keys = [`user:${username.toLowerCase()}`, `ip:${clientIp(req)}`];
-      const attempts = await readAttempts(keys);
-      const lockEnd = attempts ? lockedUntil(attempts) : 0;
-      if (lockEnd) {
-        const minutes = Math.max(1, Math.ceil((lockEnd - Date.now()) / 60000));
-        return json({ error: `Muitas tentativas. Tente novamente em ${minutes} min.` }, 429, { ...headers, "retry-after": String(minutes * 60) });
-      }
-      const fail = async () => {
-        if (attempts) await recordFailure(keys, attempts);
-        return json({ error: "Usuário ou senha inválidos." }, 401, headers);
-      };
+      const [userAllowed, ipAllowed] = await Promise.all(keys.map(claimAttempt));
+      if (!userAllowed || !ipAllowed) return json({ error: "Muitas tentativas. Aguarde até 15 minutos." }, 429, { ...headers, "retry-after": "900" });
+      const fail = () => json({ error: "Usuário ou senha inválidos." }, 401, headers);
       const { data, error } = await supabase.from("lustosao_admin_users").select("username,password_hash,active").eq("username", username).maybeSingle();
       if (error || !data?.active) return await fail();
       const [salt, expected, iter] = data.password_hash.split(":");
       const actual = await derive(password, fromB64url(salt), Number(iter));
       if (!same(actual, fromB64url(expected))) return await fail();
-      if (attempts?.length) await clearAttempts(keys);
+      await clearAttempts(keys);
       return json({ token: await signToken(username), username }, 200, headers);
     }
     if (action === "ping") return json({ ok: true }, 200, headers);
@@ -177,6 +146,11 @@ Deno.serve(async (req: Request) => {
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const user = await verifyToken(token);
     if (!user) return json({ error: "Sessão expirada. Entre novamente." }, 401, headers);
+    if (action === "logout") {
+      const { error } = await supabase.from("lustosao_admin_sessions").delete().eq("token_hash", await hashToken(token));
+      if (error) throw error;
+      return json({ success: true }, 200, headers);
+    }
     if (action === "admin_list") {
       const { data, error } = await supabase.from("lustosao_vehicles").select("*").order("created_at", { ascending: false });
       if (error) throw error;

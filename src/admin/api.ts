@@ -1,4 +1,3 @@
-import { LUSTOSAO_API_URL, LUSTOSAO_PUBLISHABLE_KEY } from '../config';
 
 export type VehicleStatus = 'disponivel' | 'reservado' | 'vendido' | 'rascunho';
 export type Vehicle = {
@@ -35,22 +34,19 @@ export const APPOINTMENT_STATUS: Record<AppointmentStatus, string> = { agendado:
 const SESSION_KEY = 'lustosao-admin-session';
 export type Session = { token: string; username: string; expiresAt: number };
 
-function tokenExpiry(token: string) {
-  try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 as number; } catch { return 0; }
-}
 export function readSession(): Session | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const s = JSON.parse(raw);
-    const expiresAt = Math.min(s.expiresAt || Infinity, tokenExpiry(s.token || ''));
-    if (s.token && expiresAt > Date.now()) return { token: s.token, username: s.username || '', expiresAt };
-  } catch { /* corrupted: fall through */ }
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s.token === 'cookie' && s.expiresAt > Date.now()) return s;
+    }
+  } catch { /* invalid metadata */ }
   window.localStorage.removeItem(SESSION_KEY);
   return null;
 }
-export function saveSession(token: string, username: string): Session {
-  const session = { token, username, expiresAt: tokenExpiry(token) || Date.now() + 3 * 3600e3 };
+export function saveSession(_token: string, username: string): Session {
+  const session = { token: 'cookie', username, expiresAt: Date.now() + 8 * 3600e3 };
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   return session;
 }
@@ -68,9 +64,10 @@ export function setExpiredHandler(handler: () => void) { onExpired = handler; }
 export async function api<T = any>(action: string, data: Record<string, unknown> = {}, token?: string): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(LUSTOSAO_API_URL, {
+    response = await fetch('/api/lustosao-session', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', apikey: LUSTOSAO_PUBLISHABLE_KEY, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      headers: { 'content-type': 'application/json', 'x-lustosao-admin': '1' },
+      credentials: 'same-origin',
       body: JSON.stringify({ action, ...data }),
     });
   } catch {

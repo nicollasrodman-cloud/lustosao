@@ -235,6 +235,8 @@ function Shell({ session, theme, setTheme, onLogout }: { session: Session; theme
 
   async function logout() {
     if (dirty.current && !window.confirm('Há alterações não salvas. Deseja sair mesmo assim?')) return;
+    try { await api('logout', {}, session.token); }
+    catch (error) { if (!(error instanceof ApiError && error.status === 401)) { window.alert('Não foi possível encerrar a sessão no servidor. Tente novamente.'); return; } }
     dirty.current = false;
     onLogout();
     history.replaceState(null, '', BASE);
